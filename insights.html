@@ -111,6 +111,11 @@
 
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .08 });
   document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  setTimeout(function () {
+    document.querySelectorAll('.reveal:not(.in)').forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('in'); io.unobserve(el); }
+    });
+  }, 1200);
 
   // Stats
   var slides = all.reduce(function (s, d) { return s + d.slides; }, 0);

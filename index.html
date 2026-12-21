@@ -387,6 +387,12 @@
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  // Safety net: never leave on-screen content hidden if the observer is slow to fire
+  setTimeout(function () {
+    document.querySelectorAll('.reveal:not(.in)').forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('in'); var c = el.querySelector('[data-count]'); if (c) countUp(c); io.unobserve(el); }
+    });
+  }, 1200);
 
   // Rotating headline word
   var words = ['governed', 'agentic', 'reliable', 'cost-aware', 'compliant'], wi = 0;

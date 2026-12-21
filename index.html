@@ -31,6 +31,7 @@
       <a href="#approach">Approach</a>
       <a href="#experience">Experience</a>
       <a href="#articles">Insights</a>
+      <a href="news.html" class="nav-live"><span class="live-dot"></span>Live News</a>
     </div>
     <div class="nav-right">
       <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
@@ -50,6 +51,7 @@
   <a href="#approach">Approach</a>
   <a href="#experience">Experience</a>
   <a href="insights.html">Insights library</a>
+  <a href="news.html">Live tech news</a>
   <a href="#contact">Contact</a>
 </div>
 
@@ -275,6 +277,18 @@
   </div>
 </section>
 
+<section id="news">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">Live news</span>
+      <h2>What's happening in <span class="grad-text">AI &amp; cybersecurity</span></h2>
+      <p>The latest headlines from 20+ global sources on AI, hacking and emerging tech, refreshed every 30 minutes. <span class="news-updated" id="newsUpdated"></span></p>
+    </div>
+    <div class="news-strip" id="newsStrip"></div>
+    <div class="view-all reveal"><a class="btn btn-primary" href="news.html">Open the live news feed <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
 <section id="articles">
   <div class="wrap">
     <div class="section-head reveal">
@@ -361,7 +375,7 @@
       if (e.isIntersecting) links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id); });
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['services','industries','approach','experience','articles'].forEach(function (id) { spy.observe(document.getElementById(id)); });
+  ['services','industries','approach','experience','news','articles'].forEach(function (id) { spy.observe(document.getElementById(id)); });
 
   // Count-up
   function countUp(el) {
@@ -454,6 +468,27 @@
       if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
     });
   });
+
+  // Live news strip: newest AI and security headlines
+  fetch('news/news.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    var esc = window.Insights.esc, strip = document.getElementById('newsStrip');
+    var mins = Math.max(1, Math.round((Date.now() - new Date(d.updated)) / 60000));
+    document.getElementById('newsUpdated').textContent = 'Updated ' + (mins < 60 ? mins + ' min' : Math.round(mins / 60) + ' h') + ' ago.';
+    var pick = [], seen = {};
+    ['security', 'ai', 'security', 'ai', 'tech', 'ai'].forEach(function (t) {
+      var it = d.items.find(function (i) { return !seen[i.id] && i.tags.indexOf(t) > -1; });
+      if (it) { seen[it.id] = 1; pick.push([t, it]); }
+    });
+    pick.forEach(function (p, n) {
+      var t = p[0], it = p[1], a = document.createElement('a');
+      a.className = 'news-item reveal t-' + t; a.style.setProperty('--d', (n % 3) * .06 + 's');
+      a.href = /^https?:/.test(it.url) ? it.url : '#'; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+      var s = (Date.now() - new Date(it.published)) / 36e5;
+      a.innerHTML = '<div class="ni-meta"><span class="ni-src">' + esc(it.source) + '</span><span class="ni-time">' + (s < 1 ? Math.max(1, Math.round(s * 60)) + 'm ago' : s < 24 ? Math.round(s) + 'h ago' : Math.round(s / 24) + 'd ago') + '</span></div>' +
+        '<h3>' + esc(it.title) + '</h3><div class="ni-tags"><span class="ntag t-' + t + '">' + (t === 'security' ? 'Security' : t === 'ai' ? 'AI' : 'Tech') + '</span></div>';
+      strip.appendChild(a); io.observe(a);
+    });
+  }).catch(function () { document.getElementById('news').style.display = 'none'; });
 
   // Insights: topic tiles + latest decks
   var I = window.Insights, cat = window.CATALOG || [];

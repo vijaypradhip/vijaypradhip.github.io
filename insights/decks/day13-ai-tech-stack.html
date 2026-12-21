@@ -1,0 +1,786 @@
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #06B6D4;
+    --accent-dim: rgba(6, 182, 212, 0.15);
+    --accent-mid: rgba(6, 182, 212, 0.25);
+    --text: #E8ECF1;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --card-bg: rgba(255, 255, 255, 0.04);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-bg-accent: rgba(6, 182, 212, 0.06);
+    --card-border-accent: rgba(6, 182, 212, 0.2);
+    --green: #22C55E;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --purple: #A78BFA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .carousel-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 24px;
+    justify-content: center;
+    background: #1a1a2e;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .slide-content {
+    padding: 40px 36px 48px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 5px 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .layer-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 5px 12px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .card-accent {
+    background: var(--card-bg-accent);
+    border: 1px solid var(--card-border-accent);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .icon-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 18px;
+    text-align: center;
+    padding: 4px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .divider {
+    width: 32px;
+    height: 2px;
+    background: var(--accent);
+    margin: 12px 0;
+  }
+
+  .why-box {
+    background: var(--card-bg-accent);
+    border-left: 2px solid var(--accent);
+    padding: 12px 14px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .why-box .label {
+    font-size: 10px;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .why-box p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .stat-highlight {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+  }
+
+  .pipeline-step .step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--accent);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pipeline-step .step-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .monitor-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .monitor-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .monitor-card .monitor-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .monitor-card .monitor-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .monitor-card .monitor-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .governance-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .governance-item:last-child {
+    border-bottom: none;
+  }
+
+  .governance-check {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--green);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.65;
+    font-style: italic;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .infra-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .infra-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .infra-card .infra-icon {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .infra-card .infra-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .infra-card .infra-type {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .data-flow-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .data-flow-box .flow-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .data-flow-box .flow-role {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .exp-visual {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .exp-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 11px;
+  }
+
+  .exp-row:last-child { border-bottom: none; }
+
+  .exp-header {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .exp-val { color: var(--text-secondary); }
+  .exp-best { color: var(--green); font-weight: 500; }
+</style>
+
+<div class="carousel-container">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide">
+    <div class="slide-content">
+      <div style="margin-top: 40px;">
+        <div class="tag" style="margin-bottom: 28px;">BEHIND THE SCENES</div>
+        <h1 style="font-size: 36px; margin-bottom: 20px;">Our Enterprise<br>AI Tech Stack</h1>
+        <div class="divider" style="margin-bottom: 20px;"></div>
+        <p style="font-size: 17px; color: var(--text-secondary); line-height: 1.7; max-width: 420px;">
+          What powers AI at scale across 5 business units and 1,000+ users.
+        </p>
+      </div>
+      <div style="margin-top: auto;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--accent-dim); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center;">
+            <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: var(--accent);">VP</span>
+          </div>
+          <div>
+            <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 15px; color: var(--text);">Vijay Pradeep</div>
+            <div style="font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-muted);">Senior AI Architect</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">01 / 08</div>
+  </div>
+
+  <!-- SLIDE 2: LAYER 1 - INFRASTRUCTURE -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 1 -- INFRASTRUCTURE</div>
+      <h2 style="font-size: 24px; margin-bottom: 20px;">Cloud Foundation</h2>
+
+      <div class="infra-grid" style="margin-bottom: 16px;">
+        <div class="infra-card">
+          <div class="infra-icon">[EKS]</div>
+          <div class="infra-name">EKS</div>
+          <div class="infra-type">Orchestration</div>
+        </div>
+        <div class="infra-card">
+          <div class="infra-icon">[SM]</div>
+          <div class="infra-name">SageMaker</div>
+          <div class="infra-type">Training</div>
+        </div>
+        <div class="infra-card">
+          <div class="infra-icon">[BR]</div>
+          <div class="infra-name">Bedrock</div>
+          <div class="infra-type">Foundation LLMs</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span class="icon-text" style="color: var(--text);">AWS &mdash; Primary Cloud</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted);">multi-region</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(34,197,94,0.1); color: var(--green); padding: 3px 8px; border-radius: 3px;">HIPAA</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(34,197,94,0.1); color: var(--green); padding: 3px 8px; border-radius: 3px;">SOC 2</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(34,197,94,0.1); color: var(--green); padding: 3px 8px; border-radius: 3px;">GxP-ready</span>
+        </div>
+      </div>
+
+      <div class="card-accent" style="margin-bottom: 14px;">
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+          <span class="stat-highlight" style="font-size: 32px;">60%</span>
+          <span style="font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text-secondary);">GPU cost savings</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">via spot instances + auto-scaling training jobs</p>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>Multi-region for data residency. HIPAA-compliant from day one. Spot instances make GPU training economically viable.</p>
+      </div>
+    </div>
+    <div class="slide-counter">02 / 08</div>
+  </div>
+
+  <!-- SLIDE 3: LAYER 2 - DATA & FEATURE STORE -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 2 -- DATA &amp; FEATURE STORE</div>
+      <h2 style="font-size: 24px; margin-bottom: 20px;">Data Pipeline</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+        <div class="data-flow-box">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); margin-bottom: 4px;">SOURCE</div>
+          <div class="flow-name">Raw Data Lakes + APIs</div>
+          <div class="flow-role">S3, Kafka, internal APIs</div>
+        </div>
+        <div class="flow-arrow">|</div>
+        <div class="data-flow-box" style="border-color: var(--card-border-accent); background: var(--card-bg-accent);">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 4px;">WAREHOUSE</div>
+          <div class="flow-name" style="color: var(--accent);">Snowflake</div>
+          <div class="flow-role">Central analytical store</div>
+        </div>
+        <div class="flow-arrow">|</div>
+        <div class="data-flow-box" style="border-color: var(--card-border-accent); background: var(--card-bg-accent);">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 4px;">FEATURE STORE</div>
+          <div class="flow-name" style="color: var(--accent);">Feast</div>
+          <div class="flow-role">Online + offline feature serving</div>
+        </div>
+        <div class="flow-arrow">|</div>
+        <div class="data-flow-box">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--green); margin-bottom: 4px;">QUALITY GATE</div>
+          <div class="flow-name">Great Expectations</div>
+          <div class="flow-role">Automated data validation</div>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>Feature parity between training and serving. Same feature definitions, no training-serving skew. Great Expectations catches schema drift before it reaches models.</p>
+      </div>
+    </div>
+    <div class="slide-counter">03 / 08</div>
+  </div>
+
+  <!-- SLIDE 4: LAYER 3 - MODEL DEVELOPMENT -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 3 -- MODEL DEVELOPMENT</div>
+      <h2 style="font-size: 24px; margin-bottom: 16px;">Training &amp; Experimentation</h2>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+        <div class="card" style="padding: 12px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[PT]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">PyTorch</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Training framework</div>
+        </div>
+        <div class="card" style="padding: 12px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[HF]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">HuggingFace</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Model hub + fine-tuning</div>
+        </div>
+        <div class="card" style="padding: 12px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[LC]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">LangChain</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">LLM orchestration</div>
+        </div>
+        <div class="card" style="padding: 12px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[ML]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">MLflow</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Experiment tracking</div>
+        </div>
+      </div>
+
+      <div class="exp-visual" style="margin-bottom: 14px;">
+        <div style="font-size: 10px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; font-weight: 500;">MLflow Experiment #247</div>
+        <div class="exp-row">
+          <span class="exp-header">Run</span>
+          <span class="exp-header">LR</span>
+          <span class="exp-header">Epochs</span>
+          <span class="exp-header">F1</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-val">run-01</span>
+          <span class="exp-val">1e-4</span>
+          <span class="exp-val">10</span>
+          <span class="exp-val">0.847</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-val">run-02</span>
+          <span class="exp-val">3e-5</span>
+          <span class="exp-val">15</span>
+          <span class="exp-val">0.891</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-best">run-03</span>
+          <span class="exp-best">5e-5</span>
+          <span class="exp-best">20</span>
+          <span class="exp-best">0.923 *</span>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>MLflow gives us full reproducibility. Every experiment versioned with hyperparams, metrics, and artifacts. No more "which model is in prod?"</p>
+      </div>
+    </div>
+    <div class="slide-counter">04 / 08</div>
+  </div>
+
+  <!-- SLIDE 5: LAYER 4 - DEPLOYMENT & SERVING -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 4 -- DEPLOYMENT &amp; SERVING</div>
+      <h2 style="font-size: 24px; margin-bottom: 16px;">Production Pipeline</h2>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;">
+        <div class="card" style="padding: 12px; text-align: center;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[DK]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">Docker</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Containerization</div>
+        </div>
+        <div class="card" style="padding: 12px; text-align: center;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[K8]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">Kubernetes</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Orchestration</div>
+        </div>
+        <div class="card" style="padding: 12px; text-align: center;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[SC]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">Seldon Core</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">Model serving</div>
+        </div>
+        <div class="card" style="padding: 12px; text-align: center;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--accent); margin-bottom: 6px;">[FA]</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500;">FastAPI</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 10px; color: var(--text-muted);">API layer</div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+        <div class="pipeline-step">
+          <div class="step-num">1</div>
+          <div class="step-text">Git push triggers CI/CD</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">2</div>
+          <div class="step-text">Docker build + security scan</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">3</div>
+          <div class="step-text">Canary deploy (5% traffic)</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">4</div>
+          <div class="step-text">Monitor metrics, auto-promote or rollback</div>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>Seldon handles A/B testing, canary deployments, and model explanations out of the box. Zero custom inference code.</p>
+      </div>
+    </div>
+    <div class="slide-counter">05 / 08</div>
+  </div>
+
+  <!-- SLIDE 6: LAYER 5 - MONITORING & OBSERVABILITY -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 5 -- MONITORING</div>
+      <h2 style="font-size: 24px; margin-bottom: 16px;">Observability Stack</h2>
+
+      <div class="monitor-row" style="margin-bottom: 10px;">
+        <div class="monitor-card" style="border-color: var(--card-border-accent);">
+          <div class="monitor-icon" style="color: var(--accent);">[EV]</div>
+          <div class="monitor-name">Evidently AI</div>
+          <div class="monitor-desc">Drift detection<br>Data quality</div>
+        </div>
+        <div class="monitor-card">
+          <div class="monitor-icon" style="color: var(--amber);">[PR]</div>
+          <div class="monitor-name">Prometheus</div>
+          <div class="monitor-desc">Metrics<br>Time series</div>
+        </div>
+      </div>
+      <div class="monitor-row" style="margin-bottom: 16px;">
+        <div class="monitor-card">
+          <div class="monitor-icon" style="color: var(--green);">[GR]</div>
+          <div class="monitor-name">Grafana</div>
+          <div class="monitor-desc">Dashboards<br>Visualization</div>
+        </div>
+        <div class="monitor-card">
+          <div class="monitor-icon" style="color: var(--red);">[PD]</div>
+          <div class="monitor-name">PagerDuty</div>
+          <div class="monitor-desc">Alerting<br>On-call</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; font-weight: 500;">Alert Rules (per model)</div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-secondary);">Data drift &gt; threshold</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--amber); background: rgba(245,158,11,0.1); padding: 2px 6px; border-radius: 3px;">WARN</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-secondary);">Latency P99 &gt; 500ms</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--red); background: rgba(239,68,68,0.1); padding: 2px 6px; border-radius: 3px;">CRIT</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-secondary);">Accuracy drop &gt; 3%</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--red); background: rgba(239,68,68,0.1); padding: 2px 6px; border-radius: 3px;">CRIT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>Custom dashboards per model. Drift alerts fire before accuracy degrades. PagerDuty routes to the right on-call engineer.</p>
+      </div>
+    </div>
+    <div class="slide-counter">06 / 08</div>
+  </div>
+
+  <!-- SLIDE 7: LAYER 6 - GOVERNANCE -->
+  <div class="slide">
+    <div class="slide-content">
+      <div class="layer-badge">LAYER 6 -- GOVERNANCE</div>
+      <h2 style="font-size: 24px; margin-bottom: 16px;">Audit-Ready from Day One</h2>
+
+      <div class="card" style="margin-bottom: 14px; padding: 14px 16px;">
+        <div class="governance-item">
+          <span class="governance-check">[ok]</span>
+          <div>
+            <h3 style="font-size: 13px; color: var(--text);">Custom Model Registry</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Central catalog of every model version, owner, and approval status</p>
+          </div>
+        </div>
+        <div class="governance-item">
+          <span class="governance-check">[ok]</span>
+          <div>
+            <h3 style="font-size: 13px; color: var(--text);">Automated Model Cards</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Auto-generated documentation: training data, performance, limitations</p>
+          </div>
+        </div>
+        <div class="governance-item">
+          <span class="governance-check">[ok]</span>
+          <div>
+            <h3 style="font-size: 13px; color: var(--text);">Bias Testing in CI/CD</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Fairness metrics run on every PR. Blocks deploy if thresholds fail.</p>
+          </div>
+        </div>
+        <div class="governance-item">
+          <span class="governance-check">[ok]</span>
+          <div>
+            <h3 style="font-size: 13px; color: var(--text);">W&amp;B Lineage Tracking</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Full data-to-deployment lineage via Weights &amp; Biases</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-accent" style="margin-bottom: 14px; padding: 14px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; font-weight: 500;">Governance Pipeline</div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text); background: var(--card-bg); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--card-border);">PR</span>
+          <span style="color: var(--accent); font-size: 12px;">&#8594;</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text); background: var(--card-bg); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--card-border);">Bias test</span>
+          <span style="color: var(--accent); font-size: 12px;">&#8594;</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text); background: var(--card-bg); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--card-border);">Model card</span>
+          <span style="color: var(--accent); font-size: 12px;">&#8594;</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text); background: var(--card-bg); padding: 4px 8px; border-radius: 3px; border: 1px solid var(--card-border);">Review</span>
+          <span style="color: var(--accent); font-size: 12px;">&#8594;</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--green); background: rgba(34,197,94,0.1); padding: 4px 8px; border-radius: 3px; border: 1px solid rgba(34,197,94,0.2);">Deploy</span>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <span class="label">WHY THIS CHOICE</span>
+        <p>Every deployment is audit-ready. Regulators get model cards, lineage graphs, and bias reports without engineers scrambling.</p>
+      </div>
+    </div>
+    <div class="slide-counter">07 / 08</div>
+  </div>
+
+  <!-- SLIDE 8: CTA -->
+  <div class="slide">
+    <div class="slide-content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="max-width: 420px;">
+        <div class="divider" style="margin: 0 auto 28px;"></div>
+        <p class="cta-quote" style="margin-bottom: 36px;">
+          "There's no perfect stack.<br><br>
+          There's the stack that your team can operate, debug at 2 AM, and explain to auditors."
+        </p>
+        <div class="divider" style="margin: 0 auto 36px;"></div>
+
+        <div class="follow-btn" style="margin-bottom: 28px;">
+          + &nbsp; Follow for more
+        </div>
+
+        <div style="margin-top: 20px;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 15px; color: var(--text);">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-muted); margin-top: 4px;">Senior AI Architect</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 8px;">#AIArchitecture #MLOps #TechStack #EnterpriseAI</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">08 / 08</div>
+  </div>
+
+</div>

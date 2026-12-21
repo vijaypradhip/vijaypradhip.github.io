@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Embedding Models Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#0E141C;
+    --accent:#10B981;
+    --accent-dim:rgba(16,185,129,0.14);
+    --accent-line:rgba(16,185,129,0.35);
+    --text:#E9EDF2;
+    --text-dim:#8B96A5;
+    --text-faint:#5B6572;
+    --card:#121821;
+    --card-border:#1E2732;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070a;}
+  .sheet{display:flex;flex-direction:column;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(16,185,129,0.10) 0%, transparent 45%),
+      radial-gradient(circle at 8% 95%, rgba(16,185,129,0.06) 0%, transparent 40%),
+      var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+  }
+  h1,h2,h3,.font-head{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .content{position:relative;z-index:2;padding:40px 40px 0 40px;}
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:14px 40px 20px 40px;
+    z-index:3;
+  }
+  .footer-line{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(16,185,129,0) 100%);
+    margin-bottom:12px;
+  }
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+  .footer-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .dotgrid{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+    z-index:1;
+  }
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border:1px solid var(--accent-line);
+    padding:4px 10px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+  }
+  .h2{font-size:27px;margin-top:16px;color:#fff;line-height:1.25;}
+  .sub{font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    line-height:1.7;
+    white-space:pre;
+    color:var(--text-dim);
+  }
+  .k{color:#10B981;} .s{color:#F59E0B;} .c{color:#5B6572;} .b{color:#60A5FA;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- SLIDE 1 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:80px;">
+    <div class="tag">RAG DEEP DIVE</div>
+    <h1 style="font-size:40px;line-height:1.12;margin-top:26px;color:#fff;">Embedding Models Explained</h1>
+    <div style="width:64px;height:3px;background:var(--accent);margin:22px 0;"></div>
+    <p style="font-weight:500;font-size:22px;color:#fff;line-height:1.4;max-width:440px;font-family:'Space Grotesk',sans-serif;">How Text Becomes <span style="color:var(--accent);">Searchable Meaning</span></p>
+    <p style="font-weight:400;font-size:16px;color:var(--text-dim);line-height:1.5;max-width:420px;margin-top:12px;">What an embedding is, how it is trained, and how to choose one.</p>
+    <div style="position:relative;height:120px;margin-top:36px;">
+      <svg width="460" height="120" viewBox="0 0 460 120">
+        <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+        <rect x="0" y="30" width="120" height="36" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="60" y="53" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">refund policy</text>
+        <path d="M122,48 H148" stroke="#10B981" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="150" y="24" width="90" height="48" rx="6" fill="#0E1A15" stroke="#10B981"/>
+        <text x="195" y="53" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">encoder</text>
+        <path d="M242,48 H268" stroke="#10B981" stroke-width="1.5" marker-end="url(#a1)"/>
+        <g fill="#10B981" fill-opacity="0.85">
+          <rect x="272" y="38" width="14" height="20" rx="2"/>
+          <rect x="292" y="30" width="14" height="36" rx="2"/>
+          <rect x="312" y="42" width="14" height="12" rx="2"/>
+          <rect x="332" y="22" width="14" height="52" rx="2"/>
+          <rect x="352" y="34" width="14" height="28" rx="2"/>
+          <rect x="372" y="40" width="14" height="16" rx="2"/>
+          <rect x="392" y="28" width="14" height="40" rx="2"/>
+          <rect x="412" y="36" width="14" height="24" rx="2"/>
+        </g>
+        <text x="432" y="53" font-family="IBM Plex Mono" font-size="12" fill="#8B96A5">…</text>
+        <text x="272" y="98" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">fixed-length vector</text>
+        <text x="0" y="116" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">illustrative values, not from a real model</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">THE IDEA</div>
+    <h2 class="h2">An Embedding Turns Meaning Into Distance</h2>
+    <p class="sub">A fixed-length vector per text. The closer two vectors are, the more similar the meaning.</p>
+
+    <svg width="460" height="206" viewBox="0 0 460 206" style="margin-top:14px;display:block;">
+      <rect x="0.5" y="0.5" width="459" height="205" rx="8" fill="#0E141C" stroke="#1E2732"/>
+      <ellipse cx="125" cy="92" rx="112" ry="62" fill="#10B981" fill-opacity="0.07" stroke="#10B981" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+      <ellipse cx="345" cy="142" rx="105" ry="46" fill="#F59E0B" fill-opacity="0.06" stroke="#F59E0B" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+      <circle cx="60" cy="58" r="6" fill="#10B981"/>
+      <text x="72" y="62" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">refund policy</text>
+      <circle cx="100" cy="94" r="6" fill="#10B981"/>
+      <text x="112" y="98" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">money back</text>
+      <circle cx="56" cy="128" r="6" fill="#10B981"/>
+      <text x="68" y="132" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">return an item</text>
+      <circle cx="300" cy="120" r="6" fill="#F59E0B"/>
+      <text x="312" y="124" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">database down</text>
+      <circle cx="318" cy="160" r="6" fill="#F59E0B"/>
+      <text x="330" y="164" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">server outage</text>
+      <text x="14" y="22" font-family="IBM Plex Mono" font-size="11" fill="#10B981">close together</text>
+      <text x="446" y="22" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">far apart</text>
+      <text x="14" y="194" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">illustrative 2D sketch, not real model output</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:14px;">
+      <div class="card" style="flex:1;padding:12px 14px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">NEAR</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">"refund policy" sits close to "money back": same meaning, different words.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px 14px;">
+        <div class="lbl" style="color:#F59E0B;">FAR</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">"refund policy" sits far from "server outage": unrelated topics.</div>
+      </div>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:12px;line-height:1.5;">Real embeddings have hundreds to thousands of dimensions.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">TRAINING</div>
+    <h2 class="h2">Contrastive Learning: Pull Together, Push Apart</h2>
+    <p class="sub">Train on pairs. Matching pairs get closer, non-matching ones get farther.</p>
+
+    <svg width="460" height="180" viewBox="0 0 460 180" style="margin-top:14px;display:block;">
+      <defs>
+        <marker id="a3g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker>
+        <marker id="a3o" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F59E0B"/></marker>
+      </defs>
+      <circle cx="230" cy="90" r="30" fill="#0E1A15" stroke="#10B981" stroke-width="1.5"/>
+      <text x="230" y="94" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">query</text>
+      <rect x="360" y="72" width="100" height="36" rx="6" fill="#121821" stroke="#10B981"/>
+      <text x="410" y="94" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">positive</text>
+      <path d="M356,90 H268" stroke="#10B981" stroke-width="2" marker-end="url(#a3g)"/>
+      <text x="312" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">pull closer</text>
+      <rect x="0" y="10" width="100" height="36" rx="6" fill="#121821" stroke="#F59E0B"/>
+      <text x="50" y="32" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">negative</text>
+      <rect x="0" y="134" width="100" height="36" rx="6" fill="#121821" stroke="#F59E0B"/>
+      <text x="50" y="156" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">negative</text>
+      <path d="M206,70 L126,38" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a3o)"/>
+      <path d="M206,110 L126,142" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a3o)"/>
+      <text x="0" y="94" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">push apart</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:12px;">
+      <div class="card" style="flex:1;padding:12px 14px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">IN-BATCH NEGATIVES</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Other passages in the same batch serve as free negatives for each query.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px 14px;border-color:rgba(245,158,11,0.35);">
+        <div class="lbl" style="color:#F59E0B;">HARD NEGATIVES</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Passages that look relevant but are not. They teach fine distinctions.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">POOLING</div>
+    <h2 class="h2">From Many Token Vectors to One</h2>
+    <p class="sub">The encoder outputs one vector per token. Pooling collapses them into a single text vector.</p>
+
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <div class="card" style="flex:1;padding:12px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">MEAN</div>
+        <svg width="119" height="92" viewBox="0 0 119 92" style="display:block;margin-top:8px;">
+          <defs><marker id="a4a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+          <rect x="0" y="0" width="25" height="22" rx="4" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="31" y="0" width="25" height="22" rx="4" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="62" y="0" width="25" height="22" rx="4" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="93" y="0" width="25" height="22" rx="4" fill="#0E1A15" stroke="#10B981"/>
+          <path d="M12,24 L50,56" stroke="#10B981" stroke-width="1.3" marker-end="url(#a4a)"/>
+          <path d="M43,24 L54,56" stroke="#10B981" stroke-width="1.3" marker-end="url(#a4a)"/>
+          <path d="M74,24 L64,56" stroke="#10B981" stroke-width="1.3" marker-end="url(#a4a)"/>
+          <path d="M105,24 L68,56" stroke="#10B981" stroke-width="1.3" marker-end="url(#a4a)"/>
+          <rect x="29" y="62" width="62" height="24" rx="4" fill="#10B981" fill-opacity="0.85"/>
+          <text x="60" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">average</text>
+        </svg>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:8px;line-height:1.45;">Average all token vectors. A common, robust default.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px;">
+        <div class="lbl" style="color:#60A5FA;">CLS TOKEN</div>
+        <svg width="119" height="92" viewBox="0 0 119 92" style="display:block;margin-top:8px;">
+          <defs><marker id="a4b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#60A5FA"/></marker></defs>
+          <rect x="0" y="0" width="25" height="22" rx="4" fill="#0E141C" stroke="#60A5FA"/>
+          <text x="12.5" y="15" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#60A5FA">CLS</text>
+          <rect x="31" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <rect x="62" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <rect x="93" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <path d="M12,24 L50,56" stroke="#60A5FA" stroke-width="1.3" marker-end="url(#a4b)"/>
+          <rect x="29" y="62" width="62" height="24" rx="4" fill="#60A5FA" fill-opacity="0.85"/>
+          <text x="60" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">first</text>
+        </svg>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:8px;line-height:1.45;">Use the special first token as the summary of the text.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px;">
+        <div class="lbl" style="color:#F59E0B;">LAST TOKEN</div>
+        <svg width="119" height="92" viewBox="0 0 119 92" style="display:block;margin-top:8px;">
+          <defs><marker id="a4c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F59E0B"/></marker></defs>
+          <rect x="0" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <rect x="31" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <rect x="62" y="0" width="25" height="22" rx="4" fill="#121821" stroke="#1E2732"/>
+          <rect x="93" y="0" width="25" height="22" rx="4" fill="#1A1710" stroke="#F59E0B"/>
+          <path d="M105,24 L70,56" stroke="#F59E0B" stroke-width="1.3" marker-end="url(#a4c)"/>
+          <rect x="29" y="62" width="62" height="24" rx="4" fill="#F59E0B" fill-opacity="0.85"/>
+          <text x="60" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">last</text>
+        </svg>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:8px;line-height:1.45;">Decoder-based embedders: the final token has seen all the text.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:500;">Match the pooling to the model.</span> Using the wrong one at inference quietly degrades quality.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">DIMENSIONS</div>
+    <h2 class="h2">More Dimensions, More Detail, More Storage</h2>
+    <p class="sub">Matryoshka training lets you truncate a vector with graceful quality loss.</p>
+
+    <svg width="460" height="130" viewBox="0 0 460 130" style="margin-top:14px;display:block;">
+      <rect x="0.5" y="0.5" width="459" height="99" rx="6" fill="#121821" stroke="#1E2732"/>
+      <text x="450" y="18" text-anchor="end" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">1024 dims</text>
+      <rect x="0.5" y="12.5" width="229" height="75" rx="5" fill="#0E1A15" stroke="#10B981" stroke-opacity="0.4"/>
+      <text x="222" y="30" text-anchor="end" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">512</text>
+      <rect x="0.5" y="24.5" width="114" height="51" rx="4" fill="#0E1A15" stroke="#10B981" stroke-opacity="0.7"/>
+      <text x="107" y="42" text-anchor="end" font-family="IBM Plex Mono" font-size="12" fill="#10B981">256</text>
+      <rect x="0.5" y="36.5" width="56" height="27" rx="3" fill="#10B981" fill-opacity="0.85" stroke="#10B981"/>
+      <text x="49" y="54" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">128</text>
+      <text x="124" y="60" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">1024 → 256: 4x smaller</text>
+      <text x="0" y="120" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">box width proportional to dimensions</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:14px;">
+      <div class="card" style="flex:1;padding:12px 14px;">
+        <div class="lbl" style="color:#60A5FA;">THE TRADE-OFF</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">1024 float32 values is about 4 KB per vector. At 256 it is about 1 KB.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px 14px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">MATRYOSHKA (MRL)</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Early dimensions carry the most signal, so you can keep just the first N.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);font-weight:500;">Only for models trained this way.</span> Re-normalize after truncating, then test on your data.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">TASK TYPES</div>
+    <h2 class="h2">Symmetric vs Asymmetric Tasks</h2>
+    <p class="sub">Is the input the same kind of text as what you compare it to? The answer shapes how you embed.</p>
+
+    <div style="display:flex;gap:12px;margin-top:16px;">
+      <div class="card" style="flex:1;padding:14px 15px;">
+        <div class="lbl" style="color:#60A5FA;">SYMMETRIC</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;">
+          <div><span style="color:#fff;font-weight:500;">Similar to similar</span></div>
+          <div style="margin-top:5px;"><span style="color:#60A5FA;">▸</span> Deduplication</div>
+          <div style="margin-top:3px;"><span style="color:#60A5FA;">▸</span> Clustering</div>
+          <div style="margin-top:3px;"><span style="color:#60A5FA;">▸</span> Sentence similarity</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;padding:14px 15px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">ASYMMETRIC</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;">
+          <div><span style="color:#fff;font-weight:500;">Short query to long passage</span></div>
+          <div style="margin-top:5px;"><span style="color:var(--accent);">▸</span> Semantic search</div>
+          <div style="margin-top:3px;"><span style="color:var(--accent);">▸</span> RAG retrieval</div>
+          <div style="margin-top:3px;"><span style="color:var(--accent);">▸</span> Question answering</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:18px;">INSTRUCTION / PREFIX-STYLE EMBEDDERS</div>
+    <div class="card" style="margin-top:8px;padding:12px 16px;">
+      <div class="code"><span class="k">query:</span> how do I get a refund?
+<span class="b">passage:</span> Refunds are issued within 14 days…</div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:500;">Follow the model card.</span> Some models expect prefixes or an instruction. Skipping them lowers retrieval quality.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">CHOOSING</div>
+    <h2 class="h2">Benchmarks Are a Starting Point, Not a Verdict</h2>
+    <p class="sub">Leaderboards like MTEB help you shortlist. Then check what actually fits.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;width:460px;">
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">Language coverage</span><br>Do your languages work?</div></div>
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">Domain fit</span><br>Legal, medical, code, jargon?</div></div>
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">Max input length</span><br>Longer than your chunks?</div></div>
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">Dimension</span><br>Storage and search cost.</div></div>
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">License</span><br>Allowed for your product?</div></div>
+      <div class="card" style="width:225px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:14px;line-height:1.3;">✓</span><div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;"><span style="color:#fff;font-weight:500;">Cost and latency</span><br>Per call, per million docs.</div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;padding:13px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:500;">Best test:</span> build a small set of real queries with known answers and compare 2 to 3 candidates on it.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">FINE-TUNING</div>
+    <h2 class="h2">Fine-Tune Embeddings on Your Own Triples</h2>
+    <p class="sub">Often the biggest RAG quality lever when your domain has its own jargon.</p>
+
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:#60A5FA;font-size:12px;line-height:1.5;width:78px;flex:none;">QUERY</div><div style="font-size:13px;color:var(--text-dim);line-height:1.45;flex:1;">A real question from your search logs, or a synthetic one.</div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;border-color:var(--accent-line);"><div class="mono" style="color:var(--accent);font-size:12px;line-height:1.5;width:78px;flex:none;">POSITIVE</div><div style="font-size:13px;color:var(--text-dim);line-height:1.45;flex:1;">The passage that correctly answers it.</div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;border-color:rgba(245,158,11,0.35);"><div class="mono" style="color:#F59E0B;font-size:12px;line-height:1.5;width:78px;flex:none;">HARD NEG.</div><div style="font-size:13px;color:var(--text-dim);line-height:1.45;flex:1;">A passage that looks close but is wrong, often mined from top retrieved results.</div></div>
+    </div>
+
+    <svg width="460" height="50" viewBox="0 0 460 50" style="margin-top:12px;display:block;">
+      <defs><marker id="a8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+      <rect x="0" y="8" width="120" height="30" rx="6" fill="#121821" stroke="#1E2732"/>
+      <text x="60" y="27" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">triples</text>
+      <path d="M122,23 H168" stroke="#10B981" stroke-width="1.5" marker-end="url(#a8)"/>
+      <rect x="170" y="8" width="120" height="30" rx="6" fill="#0E1A15" stroke="#10B981"/>
+      <text x="230" y="27" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">fine-tune</text>
+      <path d="M292,23 H338" stroke="#10B981" stroke-width="1.5" marker-end="url(#a8)"/>
+      <rect x="340" y="8" width="120" height="30" rx="6" fill="#121821" stroke="#1E2732"/>
+      <text x="400" y="27" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">re-evaluate</text>
+    </svg>
+
+    <div class="card" style="margin-top:10px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);font-weight:500;">Hold out a test set</span> of queries before training, so you can prove the gain.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">PRODUCTION</div>
+    <h2 class="h2">Production Gotchas</h2>
+    <p class="sub">Five ways embeddings quietly break a RAG system.</p>
+
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;border-color:rgba(245,158,11,0.35);"><div class="mono" style="color:#F59E0B;font-size:13px;line-height:1.4;">1</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Never mix models in one index</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Vectors from different models or versions are not comparable.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">2</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Upgrades mean re-embedding</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Budget for the full corpus. Keep the old index until the new one is verified.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">3</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Normalize for cosine</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Unit-length vectors make dot product and cosine agree.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">4</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Chunk length vs model max length</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Text past the limit is truncated, so its meaning is silently lost.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">5</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Multilingual drift</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Quality can vary by language. Test each one you serve.</div></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:110px;">
+    <div class="tag">TAKEAWAY</div>
+    <h2 style="font-size:30px;margin-top:20px;color:#fff;line-height:1.3;max-width:450px;">
+      Your RAG is only as smart <span style="color:var(--accent);">as its embeddings.</span>
+    </h2>
+    <div class="card" style="margin-top:36px;padding:22px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#fff;">Follow for more AI architecture breakdowns</div>
+        <div style="font-size:12.5px;color:var(--text-faint);margin-top:4px;">RAG · embeddings · production systems</div>
+      </div>
+      <div class="mono" style="font-size:20px;color:var(--accent);">→</div>
+    </div>
+    <div style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="tag">#RAG</span>
+      <span class="tag">#Embeddings</span>
+      <span class="tag">#AIArchitecture</span>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:28px;line-height:1.5;max-width:440px;">Diagrams are illustrative sketches, not real model output.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

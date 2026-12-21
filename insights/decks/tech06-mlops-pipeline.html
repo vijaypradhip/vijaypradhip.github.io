@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MLOps Pipeline Architecture — LinkedIn Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#10151D;
+    --accent:#06B6D4;
+    --accent-dim:rgba(6,182,212,0.14);
+    --accent-line:rgba(6,182,212,0.35);
+    --text:#F1F5F9;
+    --text-dim:#93A1B0;
+    --text-faint:#5B6B7C;
+    --card:#111820;
+    --card-border:#1E2A36;
+    --danger:#F97066;
+    --amber:#F5B546;
+    --green:#34D399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;gap:0;}
+  .slide{
+    width:540px;height:675px;position:relative;overflow:hidden;
+    background:var(--bg);
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;
+  }
+  .slide::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:27px 27px;
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;
+    background:radial-gradient(circle, rgba(6,182,212,0.35), transparent 70%);
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent);
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--accent);}
+
+  .content{position:relative;z-index:2;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;}
+
+  h1.big{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:40px;line-height:1.12;letter-spacing:-0.5px;color:var(--text);
+  }
+  h2.head{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:27px;line-height:1.2;color:var(--text);letter-spacing:-0.3px;
+  }
+  p.sub{font-size:14.5px;color:var(--text-dim);line-height:1.55;font-weight:400;}
+
+  /* footer */
+  .footer{
+    position:relative;z-index:2;
+    padding:14px 40px 26px 40px;
+  }
+  .footer-line{height:1px;width:100%;background:linear-gradient(90deg, var(--accent) 0%, rgba(6,182,212,0.06) 60%);margin-bottom:12px;}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:0.3px;}
+  .footer-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.5px;
+    padding:5px 10px;border-radius:20px;
+    background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);
+    width:fit-content;
+  }
+
+  /* generic pipeline flow (vertical) */
+  .flow{display:flex;flex-direction:column;gap:0;margin-top:6px;}
+  .flow-step{
+    display:flex;align-items:center;gap:14px;
+    padding:13px 16px;
+    background:var(--card);border:1px solid var(--card-border);border-radius:10px;
+  }
+  .flow-step .num{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);
+    width:26px;height:26px;flex:none;border-radius:6px;
+    background:var(--accent-dim);border:1px solid var(--accent-line);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .flow-step .label{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--text);}
+  .flow-step .desc{font-size:11.5px;color:var(--text-dim);margin-top:1px;}
+  .flow-connector{
+    width:1px;height:16px;background:var(--card-border);margin-left:29px;
+    position:relative;
+  }
+  .flow-connector::after{
+    content:"";position:absolute;bottom:-1px;left:-3px;
+    width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;
+    border-top:5px solid var(--text-faint);
+  }
+
+  /* cards grid */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr;gap:12px;}
+  .card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:12px;
+    padding:16px 18px;
+  }
+  .card .title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--accent);}
+  .card .desc{font-size:12px;color:var(--text-dim);margin-top:5px;line-height:1.5;}
+
+  code, .mono{font-family:'IBM Plex Mono',monospace;}
+
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim);
+    border:1px solid var(--card-border);padding:4px 9px;border-radius:6px;background:#0D131A;
+  }
+
+  /* slide-specific helper */
+  .quote{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;line-height:1.32;color:var(--text);
+  }
+  .quote .hl{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 — TITLE -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;right:-140px;"></div>
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;left:-100px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ MLOPS SERIES · 01/10</div>
+    <div style="height:26px;"></div>
+    <h1 class="big">MLOps Pipeline<br>Architecture</h1>
+    <div style="height:14px;"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:2px;background:var(--accent);"></div>
+      <p class="sub" style="font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:0.5px;">CI/CD FOR MACHINE LEARNING</p>
+    </div>
+    <div style="height:34px;"></div>
+    <p class="sub" style="max-width:400px;">How production ML teams ship models the way software teams ship code — versioned, tested, automated, and monitored.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;display:flex;gap:10px;">
+      <div class="pill">DATA CI</div>
+      <div class="pill">MODEL CI</div>
+      <div class="pill">CODE CI</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 — MATURITY LEVELS -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-100px;left:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">MLOPS MATURITY MODEL</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Four levels of MLOps maturity</h2>
+    <p class="sub" style="margin-top:8px;">Most orgs think they're at Level 2. Most are at Level 0.</p>
+
+    <div style="height:20px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+
+      <div class="card" style="border-left:3px solid var(--danger);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="title" style="color:var(--danger);font-size:15px;">Level 0 — Manual</div>
+          <div class="desc">Jupyter notebooks, manual handoff, no versioning</div>
+        </div>
+        <div class="mono" style="font-size:20px;color:var(--danger);opacity:0.5;">00</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--amber);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="title" style="color:var(--amber);font-size:15px;">Level 1 — ML Pipeline</div>
+          <div class="desc">Automated training pipeline, manual deployment</div>
+        </div>
+        <div class="mono" style="font-size:20px;color:var(--amber);opacity:0.5;">01</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--accent);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="title" style="color:var(--accent);font-size:15px;">Level 2 — CI/CD Pipeline</div>
+          <div class="desc">Automated build, test &amp; deploy for pipelines</div>
+        </div>
+        <div class="mono" style="font-size:20px;color:var(--accent);opacity:0.5;">02</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--green);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="title" style="color:var(--green);font-size:15px;">Level 3 — Full Automation</div>
+          <div class="desc">Auto retrain, auto deploy, continuous monitoring</div>
+        </div>
+        <div class="mono" style="font-size:20px;color:var(--green);opacity:0.5;">03</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 — THE ML PIPELINE -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">END-TO-END FLOW</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">The ML pipeline, stage by stage</h2>
+    <p class="sub" style="margin-top:8px;">Seven stages — each one a testable, versioned, automatable unit.</p>
+
+    <div style="height:16px;"></div>
+    <div class="flow">
+      <div class="flow-step"><div class="num">1</div><div><div class="label">Data Ingestion</div><div class="desc">Pull from warehouses, streams, APIs</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="num">2</div><div><div class="label">Validation</div><div class="desc">Schema checks, null &amp; range checks</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="num">3</div><div><div class="label">Preprocessing</div><div class="desc">Cleaning, feature engineering</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="num">4</div><div><div class="label">Training</div><div class="desc">Hyperparameter search, distributed jobs</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="num">5</div><div><div class="label">Evaluation</div><div class="desc">Metrics vs. baseline, bias checks</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step"><div class="num">6</div><div><div class="label">Deploy</div><div class="desc">Registry promotion, canary rollout</div></div></div>
+      <div class="flow-connector"></div>
+      <div class="flow-step" style="border-color:var(--accent-line);background:var(--accent-dim);"><div class="num" style="background:var(--accent);color:#05070A;">7</div><div><div class="label" style="color:var(--accent);">Monitor</div><div class="desc">Drift, latency, performance decay</div></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 — DATA VERSIONING -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">FOUNDATION LAYER</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Data versioning</h2>
+    <p class="sub" style="margin-top:8px;">You can't reproduce a model if you can't reproduce its data.</p>
+
+    <div style="height:20px;"></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="title">DVC</div>
+        <div class="desc">Git-like versioning for datasets and models — diff, checkout, and branch data the same way you branch code.</div>
+      </div>
+      <div class="card">
+        <div class="title">LakeFS</div>
+        <div class="desc">Git-for-data at the object-store layer — atomic commits and branches across petabyte-scale lakes.</div>
+      </div>
+      <div class="card">
+        <div class="title">Delta Lake</div>
+        <div class="desc">ACID transactions and time travel on top of your data lake — query any historical snapshot on demand.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;margin-bottom:18px;">
+      <div class="quote" style="font-size:19px;">Treat datasets <span class="hl">like code</span> — versioned, diffable, and rollback-able.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 — EXPERIMENT TRACKING -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-110px;left:-110px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">RUN INSTRUMENTATION</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Experiment tracking</h2>
+    <p class="sub" style="margin-top:8px;">If a run isn't logged, it didn't happen.</p>
+
+    <div style="height:22px;"></div>
+    <div class="grid2">
+      <div class="card"><div class="title" style="font-size:15px;">MLflow</div><div class="desc">Open source, self-hosted, model registry built-in</div></div>
+      <div class="card"><div class="title" style="font-size:15px;">W&amp;B</div><div class="desc">Rich dashboards, team collaboration, sweeps</div></div>
+    </div>
+    <div style="height:12px;"></div>
+    <div class="card"><div class="title" style="font-size:15px;">Neptune</div><div class="desc">Metadata store built for large-scale experimentation and audit trails</div></div>
+
+    <div style="height:24px;"></div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;">Every run logs</div>
+    <div style="height:10px;"></div>
+    <div class="badge-row">
+      <div class="pill">HYPERPARAMS</div>
+      <div class="pill">METRICS</div>
+      <div class="pill">ARTIFACTS</div>
+      <div class="pill">CODE VERSION</div>
+      <div class="pill">DATA VERSION</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 — MODEL REGISTRY -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">MODEL LIFECYCLE</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Model registry</h2>
+    <p class="sub" style="margin-top:8px;">One versioned source of truth. No models on laptops.</p>
+
+    <div style="height:26px;"></div>
+    <div style="display:flex;flex-direction:column;align-items:stretch;gap:0;">
+
+      <div class="card" style="border-left:3px solid var(--text-faint);">
+        <div class="title" style="color:var(--text-dim);font-size:15px;">Staging</div>
+        <div class="desc">Newly registered version, running offline eval &amp; shadow tests</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 0 10px 20px;">
+        <div style="width:1px;height:20px;background:var(--card-border);"></div>
+        <div class="tag" style="padding:3px 9px;font-size:9.5px;">✓ APPROVAL GATE</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--accent);background:var(--accent-dim);">
+        <div class="title" style="font-size:15px;">Production</div>
+        <div class="desc" style="color:#C7D6DF;">Serving live traffic, tracked by version &amp; endpoint</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 0 10px 20px;">
+        <div style="width:1px;height:20px;background:var(--card-border);"></div>
+        <div class="tag" style="padding:3px 9px;font-size:9.5px;background:transparent;border-color:var(--card-border);color:var(--text-faint);">↓ SUPERSEDED</div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--text-faint);opacity:0.7;">
+        <div class="title" style="color:var(--text-faint);font-size:15px;">Archived</div>
+        <div class="desc">Retired version, retained for audit &amp; rollback</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 — CI/CD FOR ML -->
+<div class="slide">
+  <div class="glow" style="width:320px;height:320px;bottom:-120px;left:-80px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE CORE INSIGHT</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">CI/CD for ML isn't one pipeline</h2>
+    <p class="sub" style="margin-top:8px;">Software CI/CD tests code. ML needs to test code, data, and model together.</p>
+
+    <div style="height:24px;"></div>
+    <div class="grid3">
+      <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="mono" style="color:var(--accent);font-size:13px;width:20px;">01</div>
+        <div><div class="title" style="font-size:15px;">Code CI</div><div class="desc">Unit tests, linting, integration tests on pipeline code</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="mono" style="color:var(--accent);font-size:13px;width:20px;">02</div>
+        <div><div class="title" style="font-size:15px;">Data CI</div><div class="desc">Schema validation, drift checks, data quality gates</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="mono" style="color:var(--accent);font-size:13px;width:20px;">03</div>
+        <div><div class="title" style="font-size:15px;">Model CI</div><div class="desc">Performance thresholds, fairness checks, regression tests</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;margin-bottom:20px;">
+      <div style="width:100%;height:1px;background:var(--card-border);margin-bottom:18px;"></div>
+      <div class="quote">Three pipelines, <span class="hl">not one.</span></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 — MODEL SERVING PATTERNS -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">INFERENCE LAYER</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Model serving patterns</h2>
+    <p class="sub" style="margin-top:8px;">Choose the pattern by latency budget, not by habit.</p>
+
+    <div style="height:20px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title" style="font-size:15px;">Batch</div>
+        <div class="desc">High throughput, minutes-to-hours latency. Nightly scoring jobs.</div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:15px;">Real-time API</div>
+        <div class="desc">Low latency, request/response. REST or gRPC endpoints.</div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:15px;">Streaming</div>
+        <div class="desc">Continuous inference on event streams. Kafka, Flink.</div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:15px;">Embedded</div>
+        <div class="desc">On-device inference. No network round trip, offline-capable.</div>
+      </div>
+    </div>
+
+    <div style="height:26px;"></div>
+    <div class="mono" style="font-size:10.5px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Latency vs. Throughput</div>
+    <div style="position:relative;height:70px;border-left:1px solid var(--card-border);border-bottom:1px solid var(--card-border);">
+      <div style="position:absolute;left:8%;bottom:8px;width:9px;height:9px;border-radius:50%;background:var(--green);" title="Embedded"></div>
+      <div style="position:absolute;left:32%;bottom:20px;width:9px;height:9px;border-radius:50%;background:var(--accent);" title="Real-time"></div>
+      <div style="position:absolute;left:60%;bottom:38px;width:9px;height:9px;border-radius:50%;background:var(--amber);" title="Streaming"></div>
+      <div style="position:absolute;left:85%;bottom:56px;width:9px;height:9px;border-radius:50%;background:var(--danger);" title="Batch"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;">
+      <span class="mono" style="font-size:9px;color:var(--text-faint);">LOW LATENCY</span>
+      <span class="mono" style="font-size:9px;color:var(--text-faint);">HIGH THROUGHPUT</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 — MONITORING -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">CLOSING THE LOOP</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Monitoring &amp; the retrain loop</h2>
+    <p class="sub" style="margin-top:8px;">Deployment isn't the finish line — it's where the real testing starts.</p>
+
+    <div style="height:18px;"></div>
+    <div class="grid2">
+      <div class="card"><div class="title" style="font-size:14.5px;">Data Drift</div><div class="desc">Input distribution shifts from training data</div></div>
+      <div class="card"><div class="title" style="font-size:14.5px;">Model Drift</div><div class="desc">Prediction quality degrades over time</div></div>
+    </div>
+    <div style="height:12px;"></div>
+    <div class="card"><div class="title" style="font-size:14.5px;">Concept Drift</div><div class="desc">The relationship between inputs and target changes — yesterday's patterns stop holding</div></div>
+
+    <div style="height:24px;"></div>
+    <div class="mono" style="font-size:10.5px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">The feedback loop</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="text-align:center;flex:1;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px;">🔔</div>
+        <div class="mono" style="font-size:10px;color:var(--text-dim);">ALERT</div>
+      </div>
+      <div style="color:var(--text-faint);font-size:16px;">→</div>
+      <div style="text-align:center;flex:1;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px;">↻</div>
+        <div class="mono" style="font-size:10px;color:var(--text-dim);">RETRAIN</div>
+      </div>
+      <div style="color:var(--text-faint);font-size:16px;">→</div>
+      <div style="text-align:center;flex:1;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px;">🚀</div>
+        <div class="mono" style="font-size:10px;color:var(--text-dim);">DEPLOY</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 — CTA -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;left:-140px;"></div>
+  <div class="glow" style="width:280px;height:280px;bottom:-90px;right:-90px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ MLOPS SERIES · 10/10</div>
+    <div style="height:30px;"></div>
+    <div class="quote" style="font-size:32px;">MLOps is <span class="hl">80% engineering</span>, 20% ML —</div>
+    <div style="height:8px;"></div>
+    <div class="quote" style="font-size:32px;">and that's exactly <span class="hl">the point.</span></div>
+
+    <div style="height:34px;"></div>
+    <p class="sub" style="max-width:400px;">Pipelines, versioning, registries, and monitoring aren't overhead. They're what makes ML reliable enough to trust in production.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;">
+      <div style="width:100%;height:1px;background:var(--card-border);margin-bottom:18px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;">↻</div>
+        <div class="mono" style="font-size:12.5px;color:var(--text-dim);">Follow for more on production ML systems</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

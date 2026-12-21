@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The AI Data Flywheel — How AI Products Get Better Every Week</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #10B981 0%, rgba(16,185,129,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #34D399;
+    border: 1px solid rgba(16,185,129,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(16,185,129,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #34D399; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #34D399; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #6EE7B7; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(52,211,153,0.7); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4); color: #6EE7B7;
+  }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6EE7B7; letter-spacing: 0.5px;
+  }
+
+  /* ---- slide-specific additions ---- */
+  .flow { display: flex; align-items: stretch; gap: 4px; }
+  .flow .step { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; background: rgba(248,250,252,0.04); border: 1px solid rgba(248,250,252,0.1); }
+  .flow .step.hl { background: rgba(16,185,129,0.18); border-color: #10B981; }
+  .flow .step b { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #F8FAFC; display: block; margin-bottom: 2px; }
+  .flow .step span { font-family: 'DM Sans', sans-serif; font-size: 11px; color: rgba(248,250,252,0.55); line-height: 1.25; display: block; }
+  .flow .fa { align-self: center; font-family: 'IBM Plex Mono', monospace; color: rgba(52,211,153,0.8); font-size: 13px; }
+
+  .vs { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid rgba(248,250,252,0.1); border-radius: 8px; overflow: hidden; }
+  .vs th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 10px; color: rgba(248,250,252,0.5); background: rgba(248,250,252,0.04); }
+  .vs th.acc { color: #34D399; background: rgba(16,185,129,0.12); }
+  .vs td { font-family: 'DM Sans', sans-serif; font-size: 12.5px; line-height: 1.35; color: rgba(248,250,252,0.78); padding: 9px 10px; border-top: 1px solid rgba(248,250,252,0.07); vertical-align: top; }
+  .vs td.k { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12.5px; color: #F8FAFC; width: 84px; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; }
+  .check .n { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5); color: #6EE7B7; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .check h4 { font-size: 14px; margin-bottom: 2px; }
+  .check p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .bar-track { height: 22px; border-radius: 6px; background: rgba(248,250,252,0.07); overflow: hidden; display: flex; }
+  .bar-track i { display: block; height: 100%; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.45); line-height: 1.5; }
+  .stat { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #34D399; line-height: 1; }
+
+  /* additions for this deck */
+  .cols3 { display: flex; gap: 8px; }
+  .cols3 .card { flex: 1; padding: 12px 11px; }
+  .cols3 ul { list-style: none; margin-top: 8px; }
+  .cols3 li { font-size: 12px; color: rgba(248,250,252,0.7); line-height: 1.35; padding: 5px 0; border-top: 1px solid rgba(248,250,252,0.07); }
+  .cols3 h4 { font-size: 15px; margin-top: 4px; }
+  .rung { border-radius: 8px; padding: 9px 12px; background: rgba(248,250,252,0.03); border: 1px solid rgba(248,250,252,0.1); display: flex; gap: 10px; align-items: center; }
+  .rung.hl { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.5); }
+  .rung .rn { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; color: #6EE7B7; flex-shrink: 0; }
+  .rung h4 { font-size: 13.5px; margin-bottom: 1px; }
+  .rung p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.35; }
+  .kpi { flex: 1 1 45%; }
+  .kpi .stat { font-size: 30px; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI PRODUCT ENGINEERING</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">The AI Data Flywheel —<br>How AI Products Get<br>Better Every Week</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        The model is rented. The learning is yours. Here is how real usage becomes signals, evals and fixes that compound.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Signals</span> · <span class="kw">Traces</span> · <span class="kw">Evals</span> · <span class="kw">Curation</span> · <span class="kw">Rollout</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — FLYWHEEL ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE IDEA</div>
+      <h2>Models Are Commodities.<br>Loops Are Moats.</h2>
+      <p style="margin-bottom: 8px;">Everyone can call the same model. Few can learn from their own usage.</p>
+      <svg viewBox="0 10 460 280" width="460" height="280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flywheel: usage, signals, curated data, better prompts retrieval and models, better product, more usage, back to usage" style="display:block; max-width:100%;">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#34D399"/>
+          </marker>
+        </defs>
+        <ellipse cx="230" cy="150" rx="150" ry="105" fill="none" stroke="rgba(16,185,129,0.12)" stroke-dasharray="3 5"/>
+        <g stroke="#34D399" stroke-width="1.6" fill="none" marker-end="url(#ah)">
+          <line x1="298" y1="48" x2="346" y2="74" marker-end="url(#ah)"/>
+          <line x1="360" y1="122" x2="360" y2="178" marker-end="url(#ah)"/>
+          <line x1="350" y1="226" x2="298" y2="250" marker-end="url(#ah)"/>
+          <line x1="162" y1="250" x2="112" y2="226" marker-end="url(#ah)"/>
+          <line x1="100" y1="178" x2="100" y2="122" marker-end="url(#ah)"/>
+          <line x1="112" y1="74" x2="162" y2="48" marker-end="url(#ah)"/>
+        </g>
+        <g font-family="Space Grotesk, sans-serif" font-weight="700" font-size="12" text-anchor="middle" fill="#F8FAFC">
+          <rect x="165" y="23" width="130" height="44" rx="8" fill="rgba(16,185,129,0.22)" stroke="#10B981"/>
+          <text x="230" y="49">1 Usage</text>
+          <rect x="295" y="76" width="130" height="44" rx="8" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="360" y="102">2 Signals</text>
+          <rect x="295" y="180" width="130" height="44" rx="8" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="360" y="206">3 Curated data</text>
+          <rect x="165" y="233" width="130" height="44" rx="8" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="230" y="252" font-size="11">4 Better prompts,</text>
+          <text x="230" y="267" font-size="11">retrieval, models</text>
+          <rect x="35" y="180" width="130" height="44" rx="8" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="100" y="206">5 Better product</text>
+          <rect x="35" y="76" width="130" height="44" rx="8" fill="rgba(16,185,129,0.22)" stroke="#10B981"/>
+          <text x="100" y="102">6 More usage</text>
+        </g>
+        <text x="230" y="146" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" text-anchor="middle" letter-spacing="1">COMPOUNDS</text>
+        <text x="230" y="162" fill="rgba(248,250,252,0.5)" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">EVERY CYCLE</text>
+      </svg>
+      <div class="card accent" style="margin-top: 8px;"><h4>Why it is a moat</h4><p>Your usage data, feedback and evals are not available to competitors. The model is.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — SIGNALS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">SIGNALS</div>
+      <h2>Capture the Right Signals</h2>
+      <p style="margin-bottom: 14px;">Three kinds of feedback, from clear but rare to plentiful but ambiguous.</p>
+      <div class="cols3" style="margin-bottom: 14px;">
+        <div class="card accent">
+          <div class="lbl acc">Explicit</div>
+          <h4>User says so</h4>
+          <ul>
+            <li>Thumbs up / down</li>
+            <li>Ratings</li>
+            <li>Edit accepted</li>
+            <li>Edit rejected</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="lbl acc">Implicit</div>
+          <h4>User behavior</h4>
+          <ul>
+            <li>Copy of the answer</li>
+            <li>Retry or rephrase</li>
+            <li>Abandon the session</li>
+            <li>Escalation to a human</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="lbl acc">Outcome</div>
+          <h4>Did it work?</h4>
+          <ul>
+            <li>Ticket resolved</li>
+            <li>Code merged</li>
+            <li>Task completed</li>
+            <li>No reopen</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Explicit is clear but sparse</h4><p>Few users click a rating, so do not rely on it alone.</p></div>
+        <div class="card"><h4>Implicit is plentiful but ambiguous</h4><p>A retry may mean a bad answer, or just curiosity. Interpret with care.</p></div>
+        <div class="card accent"><h4>Outcomes are closest to value</h4><p>Tie signals to what the business actually wanted.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — TRACES ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">TRACING</div>
+      <h2>Trace Everything</h2>
+      <p style="margin-bottom: 12px;">Log each request end to end under one trace ID, so feedback can be joined to what produced it.</p>
+      <div class="code-box" style="margin-bottom: 12px;">
+        <span class="com">// one trace per request · ILLUSTRATIVE shape</span><br>
+        <span class="kw">trace_id</span>: <span class="ok">a1b2…</span><br>
+        &nbsp;├ <span class="kw">prompt</span> + prompt version<br>
+        &nbsp;├ <span class="kw">retrieved context</span> (doc IDs, chunks)<br>
+        &nbsp;├ <span class="kw">tool calls</span> (inputs, outputs)<br>
+        &nbsp;├ <span class="kw">model output</span><br>
+        &nbsp;├ <span class="kw">model version</span> + parameters<br>
+        &nbsp;└ <span class="kw">feedback</span> → joined by <span class="ok">trace_id</span>
+      </div>
+      <div class="flow" style="margin-bottom: 12px;">
+        <div class="step"><b>Bad answer</b><span>user feedback</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>trace_id</b><span>the join key</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Root cause</b><span>prompt, retrieval, tool, model</span></div>
+      </div>
+      <div class="card accent"><h4>No trace, no cause</h4><p>Without traces, feedback cannot be traced back to what caused it. You know it was bad, not why.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — EVAL CASES ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">EVALS</div>
+      <h2>Turn Failures into Eval Cases</h2>
+      <p style="margin-bottom: 12px;">Every bad answer becomes a regression test. The eval set grows from real traffic, not guesses.</p>
+      <div class="col" style="gap: 6px; margin-bottom: 12px;">
+        <div class="card check" style="padding: 9px 14px;"><div class="n">1</div><div><h4>Spot the failure</h4><p>Bad feedback, retry or escalation, found via its trace.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">2</div><div><h4>Reproduce and label</h4><p>Capture the input and context, then write the expected behavior.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">3</div><div><h4>Add to the eval set</h4><p>It now runs on every prompt, retrieval or model change.</p></div></div>
+      </div>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 8px;">Eval set over time · ILLUSTRATIVE, not data</div>
+        <svg viewBox="0 0 400 70" width="400" height="70" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrative bars showing an eval set growing week after week" style="display:block; max-width:100%;">
+          <g fill="rgba(16,185,129,0.35)" stroke="#10B981">
+            <rect x="10" y="48" width="38" height="18" rx="3"/>
+            <rect x="62" y="40" width="38" height="26" rx="3"/>
+            <rect x="114" y="32" width="38" height="34" rx="3"/>
+            <rect x="166" y="24" width="38" height="42" rx="3"/>
+            <rect x="218" y="16" width="38" height="50" rx="3"/>
+            <rect x="270" y="9" width="38" height="57" rx="3"/>
+            <rect x="322" y="2" width="38" height="64" rx="3"/>
+          </g>
+        </svg>
+        <div class="note" style="margin-top: 4px;">week 1 → later weeks</div>
+      </div>
+      <div class="card accent"><h4>Fix once, stay fixed</h4><p>A failure you fixed cannot quietly come back.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — CURATE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">CURATION</div>
+      <h2>Curate, Don't Hoard</h2>
+      <p style="margin-bottom: 12px;">More data is not better data. Raw logs need cleaning before they train or evaluate anything.</p>
+      <div class="card accent" style="margin-bottom: 9px;"><h4>First: consent and retention rules</h4><p>Decide what you may keep, for what purpose and for how long, before collecting.</p></div>
+      <div class="col" style="gap: 7px;">
+        <div class="card check" style="padding: 9px 14px;"><div class="n">1</div><div><h4>Dedupe</h4><p>Near-identical examples skew what the model learns.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">2</div><div><h4>Remove PII</h4><p>Strip personal and confidential data before reuse.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">3</div><div><h4>Filter low-quality signals</h4><p>Drop noisy, spammy or contradictory feedback.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">4</div><div><h4>Balance rare cases</h4><p>Keep the uncommon but important scenarios represented.</p></div></div>
+        <div class="card check" style="padding: 9px 14px;"><div class="n">5</div><div><h4>Human review for labels</h4><p>People check the labels that define "correct".</p></div></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — LADDER ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">WHERE IMPROVEMENTS LAND</div>
+      <h2>Climb the Ladder, Cheapest First</h2>
+      <p style="margin-bottom: 12px;">Most weekly gains come from the lower rungs. Move up only when the eval says you must.</p>
+      <div class="lbl acc" style="margin-bottom: 6px;">Cost and effort rise ↓ · ILLUSTRATIVE</div>
+      <div class="col" style="gap: 7px; margin-bottom: 12px;">
+        <div class="rung hl" style="width: 64%;"><div class="rn">01</div><div><h4>Fix prompts</h4><p>Clearer instructions, guardrails.</p></div></div>
+        <div class="rung hl" style="width: 76%;"><div class="rn">02</div><div><h4>Fix retrieval and chunking</h4><p>Better sources, better context.</p></div></div>
+        <div class="rung" style="width: 88%;"><div class="rn">03</div><div><h4>Add examples</h4><p>Curated few-shot cases from real failures.</p></div></div>
+        <div class="rung" style="width: 100%;"><div class="rn">04</div><div><h4>Fine-tune or distill a smaller model</h4><p>Train on curated data to cut cost and latency.</p></div></div>
+      </div>
+      <div class="card accent"><h4>Let evals pick the rung</h4><p>Rungs 1 to 3 need no training run. Fine-tuning needs enough clean, consented data.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — CLOSE THE LOOP SAFELY ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">SAFE ROLLOUT</div>
+      <h2>Close the Loop Safely</h2>
+      <p style="margin-bottom: 12px;">Every change earns its way to full traffic in stages.</p>
+      <div class="flow" style="margin-bottom: 14px;">
+        <div class="step hl"><b>Offline eval</b><span>run the eval set</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Shadow / canary</b><span>no or small exposure</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>A/B test</b><span>compare on live users</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>Full rollout</b><span>keep monitoring</span></div>
+      </div>
+      <div class="col" style="gap: 8px; margin-bottom: 12px;">
+        <div class="card"><h4>Monitor for regressions</h4><p>An improvement in one area can break another. Watch the whole eval set and live signals after launch, and keep a rollback ready.</p></div>
+        <div class="card accent"><h4>Beware feedback loops</h4><p>If a model learns from its own outputs or its own mistakes, errors can reinforce themselves. Keep human-verified labels and fresh real-world data in the mix.</p></div>
+      </div>
+      <div class="code-box">
+        <span class="com">// rule of thumb</span><br>
+        <span class="kw">no eval pass</span> → <span class="ok">no rollout</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — METRICS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">FLYWHEEL METRICS</div>
+      <h2>Measure the Spin</h2>
+      <p style="margin-bottom: 12px;">Four numbers tell you whether the loop is turning. Targets are yours to set from your own baseline.</p>
+      <div class="row" style="flex-wrap: wrap; margin-bottom: 12px;">
+        <div class="card kpi"><div class="lbl acc">Time to fix</div><div class="stat">↓</div><p>Time from failure seen to fix shipped. Lower is better.</p></div>
+        <div class="card kpi"><div class="lbl acc">Eval set growth</div><div class="stat">↑</div><p>New real-traffic cases added per period. Steady growth is better.</p></div>
+      </div>
+      <div class="row" style="flex-wrap: wrap; margin-bottom: 12px;">
+        <div class="card kpi"><div class="lbl acc">Win rate</div><div class="stat">↑</div><p>Share of comparisons where the new version beats the previous one.</p></div>
+        <div class="card kpi"><div class="lbl acc">Cost per task</div><div class="stat">↓</div><p>Cost per resolved task, not per call. Lower is better.</p></div>
+      </div>
+      <div class="note" style="margin-bottom: 10px;">ARROWS = DIRECTION TO AIM · NO VALUES SHOWN, THESE DEPEND ON YOUR PRODUCT</div>
+      <div class="card accent"><h4>Track the trend</h4><p>A flywheel shows up as a trend over weeks, not as one good number.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(16,185,129,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">Your competitors can buy the same model.</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #34D399; margin-top: 8px;">They can't buy your feedback loop.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Signals · Traces · Evals · Safe rollout</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(16,185,129,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #34D399;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top: 22px;">Visuals are illustrative · no figures claimed</div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

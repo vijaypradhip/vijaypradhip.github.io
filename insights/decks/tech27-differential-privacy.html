@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Differential Privacy — Training AI Without Leaking People's Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #EF4444;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #EF4444 0%, rgba(239,68,68,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #F87171;
+    border: 1px solid rgba(239,68,68,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(239,68,68,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #F87171; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #F87171; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(248,113,113,0.75); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5;
+  }
+  .chip.dim { background: rgba(248,250,252,0.05); border-color: rgba(248,250,252,0.12); color: rgba(248,250,252,0.55); }
+
+  .note { margin-top: 10px; font-size: 12px; color: rgba(248,250,252,0.5); }
+  .note .mono { font-size: 11px; color: #F87171; }
+
+  svg text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: rgba(248,250,252,0.6); }
+  svg text.b { fill: #F8FAFC; font-weight: 500; }
+  svg text.r { fill: #FCA5A5; }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FCA5A5; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI PRIVACY · DIFFERENTIAL PRIVACY</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">Differential Privacy —<br>Training AI Without<br>Leaking People's Data</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        Models learn from data about real people. Differential privacy gives that learning a mathematical limit on what can leak.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Leaks</span> · <span class="kw">Promise</span> · <span class="kw">Epsilon</span> · <span class="kw">DP-SGD</span> · <span class="kw">Trade-offs</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — MODELS CAN LEAK ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE PROBLEM</div>
+      <h2>Models Can Leak What They Were Trained On</h2>
+      <p style="margin-bottom: 12px;">A trained model is not a vault. Published research has shown it can give away details of its training data.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Memorization</div>
+          <h4>Extraction attacks</h4>
+          <p>Researchers have shown that language models can memorize and regurgitate training text, including rare, verbatim sequences, when prompted the right way.</p>
+        </div>
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Membership inference</div>
+          <h4>Was my record in the training set?</h4>
+          <p>By probing a model's outputs, an attacker can sometimes tell whether a specific person's record was used to train it. That fact alone can be sensitive.</p>
+        </div>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// attacker view</span><br>
+        query(<span class="kw">model</span>) → output<br>
+        infer: <span class="kw">"record X was in training data"</span>
+      </div>
+      <p class="note">Overfit and memorizing models tend to leak more. Good accuracy does not guarantee privacy.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — ANONYMIZATION ISN'T ENOUGH ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">WHY NOT JUST ANONYMIZE</div>
+      <h2>Removing Names Isn't Enough</h2>
+      <p style="margin-bottom: 12px;">Records can be re-identified by combining ordinary-looking fields with other datasets.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 150" width="100%" height="150" aria-hidden="true">
+          <rect x="8" y="14" width="170" height="104" rx="6" fill="rgba(248,250,252,0.04)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="20" y="34" class="b">"Anonymized" data</text>
+          <text x="20" y="58" class="r">zip code</text>
+          <text x="20" y="78" class="r">birth date</text>
+          <text x="20" y="98" class="r">gender</text>
+          <text x="20" y="114">+ diagnosis</text>
+
+          <text x="193" y="70" class="r">+</text>
+
+          <rect x="212" y="14" width="120" height="104" rx="6" fill="rgba(248,250,252,0.04)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="224" y="34" class="b">Public data</text>
+          <text x="224" y="58">voter list</text>
+          <text x="224" y="78">name</text>
+          <text x="224" y="98">zip · dob · sex</text>
+
+          <path d="M336 66 L376 66" stroke="#F87171" stroke-width="1.5" fill="none"/>
+          <path d="M370 60 L378 66 L370 72" stroke="#F87171" stroke-width="1.5" fill="none"/>
+
+          <rect x="382" y="34" width="72" height="64" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="418" y="62" text-anchor="middle" class="b">Re-</text>
+          <text x="418" y="80" text-anchor="middle" class="b">identified</text>
+          <text x="230" y="142" text-anchor="middle">simplified linkage attack</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 10px;">
+        <div class="card"><h4>Quasi-identifiers</h4><p>Zip code, birth date and gender are not names, but in combination they can single people out. Latanya Sweeney demonstrated this on real data.</p></div>
+        <div class="card accent"><h4>Netflix Prize</h4><p>Researchers re-identified users in an "anonymized" ratings release by linking it to public movie reviews.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — THE DP PROMISE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">THE DP PROMISE</div>
+      <h2>Your Data Barely Changes the Answer</h2>
+      <p style="margin-bottom: 10px;">The output looks almost the same whether or not any one person's data is included.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 190" width="100%" height="190" aria-hidden="true">
+          <!-- top: with person -->
+          <rect x="8" y="10" width="124" height="62" rx="6" fill="rgba(248,250,252,0.04)" stroke="rgba(248,250,252,0.25)"/>
+          <g fill="rgba(248,250,252,0.35)"><circle cx="26" cy="30" r="5"/><circle cx="46" cy="30" r="5"/><circle cx="66" cy="30" r="5"/><circle cx="86" cy="30" r="5"/><circle cx="26" cy="48" r="5"/><circle cx="46" cy="48" r="5"/><circle cx="66" cy="48" r="5"/></g>
+          <circle cx="86" cy="48" r="5" fill="#EF4444" stroke="#FCA5A5"/>
+          <text x="70" y="66" text-anchor="middle">with you</text>
+
+          <path d="M136 41 L196 41" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M190 35 L198 41 L190 47" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="198" y="22" width="84" height="38" rx="6" fill="rgba(239,68,68,0.14)" stroke="#EF4444"/>
+          <text x="240" y="45" text-anchor="middle" class="b">M(data)</text>
+          <path d="M282 41 L322 41" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M316 35 L324 41 L316 47" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <!-- output distribution top -->
+          <path d="M330 70 Q362 8 394 70" stroke="#EF4444" stroke-width="2" fill="rgba(239,68,68,0.12)"/>
+          <line x1="326" y1="70" x2="452" y2="70" stroke="rgba(248,250,252,0.2)"/>
+
+          <!-- bottom: without person -->
+          <rect x="8" y="104" width="124" height="62" rx="6" fill="rgba(248,250,252,0.04)" stroke="rgba(248,250,252,0.25)"/>
+          <g fill="rgba(248,250,252,0.35)"><circle cx="26" cy="124" r="5"/><circle cx="46" cy="124" r="5"/><circle cx="66" cy="124" r="5"/><circle cx="86" cy="124" r="5"/><circle cx="26" cy="142" r="5"/><circle cx="46" cy="142" r="5"/><circle cx="66" cy="142" r="5"/></g>
+          <circle cx="86" cy="142" r="5" fill="none" stroke="rgba(248,250,252,0.3)" stroke-dasharray="2 2"/>
+          <text x="70" y="160" text-anchor="middle">without you</text>
+
+          <path d="M136 135 L196 135" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M190 129 L198 135 L190 141" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="198" y="116" width="84" height="38" rx="6" fill="rgba(239,68,68,0.14)" stroke="#EF4444"/>
+          <text x="240" y="139" text-anchor="middle" class="b">M(data')</text>
+          <path d="M282 135 L322 135" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M316 129 L324 135 L316 141" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M334 164 Q366 102 398 164" stroke="#F87171" stroke-width="2" stroke-dasharray="4 3" fill="rgba(239,68,68,0.08)"/>
+          <line x1="326" y1="164" x2="452" y2="164" stroke="rgba(248,250,252,0.2)"/>
+
+          <text x="390" y="88" text-anchor="middle" class="r">nearly identical</text>
+          <text x="390" y="182" text-anchor="middle">output distributions</text>
+        </svg>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// formal guarantee, for any outcome S</span><br>
+        Pr[M(D) ∈ S] ≤ <span class="kw">e<sup style="font-size:9px;">ε</sup></span> · Pr[M(D') ∈ S]
+      </div>
+      <p class="note" style="margin-top: 8px;">D and D' differ by one person's record. So an attacker learns almost nothing about whether you took part.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — EPSILON ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">THE PRIVACY BUDGET</div>
+      <h2>Epsilon (ε): How Much Privacy You Spend</h2>
+      <p style="margin-bottom: 10px;">ε sets how much any one person's data is allowed to influence the result.</p>
+      <div class="card">
+        <div class="lbl acc" style="margin-bottom: 8px;">ε dial (conceptual)</div>
+        <svg viewBox="0 0 440 78" width="100%" height="78" aria-hidden="true">
+          <line x1="20" y1="24" x2="420" y2="24" stroke="rgba(248,250,252,0.2)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="20" y1="24" x2="130" y2="24" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="130" cy="24" r="8" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
+          <text x="20" y="56" class="r">small ε</text>
+          <text x="20" y="72">stronger privacy</text>
+          <text x="420" y="56" text-anchor="end">large ε</text>
+          <text x="420" y="72" text-anchor="end">weaker privacy</text>
+        </svg>
+      </div>
+      <div class="grid2" style="margin-top: 8px;">
+        <div class="card accent"><h4>Smaller ε</h4><p>More noise, stronger privacy, lower accuracy.</p></div>
+        <div class="card"><h4>Larger ε</h4><p>Less noise, weaker privacy, higher accuracy.</p></div>
+      </div>
+      <div class="card" style="margin-top: 8px;"><h4>Budget is spent</h4><p>Every query or training run on the same data uses up some of the budget. Spending adds up, so a total limit has to be set.</p></div>
+      <p class="note" style="margin-top: 8px;"><span class="mono">CONCEPTUAL</span> &nbsp;The dial is illustrative, not a measured scale.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — HOW IT WORKS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">HOW IT WORKS</div>
+      <h2>Add Calibrated Noise</h2>
+      <p style="margin-bottom: 10px;">Compute the result, then add random noise sized to hide any single person's contribution.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 112" width="100%" height="112" aria-hidden="true">
+          <rect x="8" y="30" width="96" height="40" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="56" y="54" text-anchor="middle" class="b">true result</text>
+          <text x="124" y="54" class="r">+</text>
+          <rect x="144" y="30" width="96" height="40" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="192" y="54" text-anchor="middle" class="b">noise</text>
+          <text x="260" y="54" class="r">=</text>
+          <rect x="280" y="30" width="96" height="40" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="328" y="54" text-anchor="middle" class="b">released</text>
+          <path d="M392 78 Q416 14 440 78" stroke="#EF4444" stroke-width="2" fill="rgba(239,68,68,0.12)"/>
+          <line x1="388" y1="78" x2="446" y2="78" stroke="rgba(248,250,252,0.2)"/>
+          <text x="416" y="98" text-anchor="middle">noise shape</text>
+        </svg>
+      </div>
+      <div class="grid2" style="margin-top: 8px;">
+        <div class="card"><h4>Laplace mechanism</h4><p>Noise from a Laplace distribution. Gives pure ε-DP for numeric queries.</p></div>
+        <div class="card"><h4>Gaussian mechanism</h4><p>Noise from a Gaussian. Gives (ε, δ)-DP and suits high-dimensional outputs.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 8px;">
+        <h4>Sensitivity sets the noise scale</h4>
+        <p>Sensitivity is the most one person can change the result. Bigger sensitivity needs more noise; smaller ε needs more noise.</p>
+      </div>
+      <div class="code-box" style="margin-top: 8px;">
+        <span class="com">// Laplace noise scale</span><br>
+        scale = <span class="kw">sensitivity</span> / <span class="kw">ε</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — DP-SGD ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">DP-SGD</div>
+      <h2>Private Training, Step by Step</h2>
+      <p style="margin-bottom: 10px;">DP-SGD changes how gradient descent updates a model so that no single example dominates.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 108" width="100%" height="108" aria-hidden="true">
+          <rect x="4" y="22" width="96" height="46" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="52" y="42" text-anchor="middle" class="b">per-example</text>
+          <text x="52" y="58" text-anchor="middle" class="b">gradients</text>
+          <path d="M102 45 L120 45" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M114 39 L122 45 L114 51" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="124" y="22" width="96" height="46" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="172" y="42" text-anchor="middle" class="b">1. clip</text>
+          <text x="172" y="58" text-anchor="middle">cap norm</text>
+          <path d="M222 45 L240 45" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M234 39 L242 45 L234 51" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="244" y="22" width="96" height="46" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="292" y="42" text-anchor="middle" class="b">2. noise</text>
+          <text x="292" y="58" text-anchor="middle">add Gaussian</text>
+          <path d="M342 45 L360 45" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M354 39 L362 45 L354 51" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="364" y="22" width="92" height="46" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="410" y="42" text-anchor="middle" class="b">update</text>
+          <text x="410" y="58" text-anchor="middle">weights</text>
+          <rect x="124" y="84" width="216" height="20" rx="4" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.4)" stroke-dasharray="3 3"/>
+          <text x="232" y="98" text-anchor="middle" class="r">3. track ε spent each step</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 8px;">
+        <div class="card"><h4>Clip</h4><p>Bound each example's gradient so no single record can have an outsized effect.</p></div>
+        <div class="card"><h4>Add noise</h4><p>Add Gaussian noise to the summed, clipped gradients, scaled to the clipping bound.</p></div>
+        <div class="card accent"><h4>Account</h4><p>A privacy accountant tracks total ε across all training steps, so you know what was spent.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — REAL-WORLD USE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">REAL-WORLD USE</div>
+      <h2>Already Deployed at Scale</h2>
+      <p style="margin-bottom: 12px;">Differential privacy is not just a research idea.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Industry</div>
+          <h4>Telemetry and keyboard statistics</h4>
+          <p>Large tech companies use it to learn aggregate usage patterns, such as popular emoji or typed words, without exposing individual users.</p>
+        </div>
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Government</div>
+          <h4>2020 US Census</h4>
+          <p>The US Census Bureau applied differential privacy to protect respondents in the published 2020 Census results.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 8px;">
+        <div class="lbl" style="margin-bottom: 8px;">Open-source tools</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span class="chip">Opacus · PyTorch</span><span class="chip">TensorFlow Privacy</span><span class="chip">OpenDP</span>
+        </div>
+      </div>
+      <p class="note">Opacus and TensorFlow Privacy support DP-SGD training. OpenDP offers building blocks for private analyses.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — TRADE-OFFS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">TRADE-OFFS</div>
+      <h2>Privacy Has a Cost</h2>
+      <p style="margin-bottom: 10px;">Honest limits to plan for before you adopt it.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Accuracy cost</h4><p>Noise hurts most on small datasets and rare groups, where one person's data matters more.</p></div>
+        <div class="card"><h4>Choosing ε is a policy decision</h4><p>There is no universal right value. It balances risk, utility and regulation, so it needs more than engineers in the room.</p></div>
+        <div class="card"><h4>Budget accounting is subtle</h4><p>Repeated queries, reused data and pipeline steps all spend budget. Mistakes weaken the guarantee.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 8px;">
+        <div class="lbl acc" style="margin-bottom: 4px;">Defense in depth</div>
+        <p style="font-size:12.5px; color:rgba(248,250,252,0.8); line-height:1.45;">Combine DP with <b style="color:#F8FAFC; font-weight:500;">federated learning</b>, <b style="color:#F8FAFC; font-weight:500;">access controls</b> and <b style="color:#F8FAFC; font-weight:500;">data minimization</b>.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(239,68,68,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">Privacy shouldn't be a promise.</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #F87171; margin-top: 8px;">It should be a guarantee you can measure.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Leaks · Promise · Epsilon · DP-SGD · Trade-offs</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,68,68,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F87171;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

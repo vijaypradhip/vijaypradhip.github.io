@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Model Context Protocol (MCP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#0E141C;
+    --accent:#10B981;
+    --accent-dim:rgba(16,185,129,0.14);
+    --accent-line:rgba(16,185,129,0.35);
+    --text:#E9EDF2;
+    --text-dim:#8B96A5;
+    --text-faint:#5B6572;
+    --card:#121821;
+    --card-border:#1E2732;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070a;}
+  .sheet{display:flex;flex-direction:column;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(16,185,129,0.10) 0%, transparent 45%),
+      radial-gradient(circle at 8% 95%, rgba(16,185,129,0.06) 0%, transparent 40%),
+      var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+  }
+  h1,h2,h3,.font-head{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .content{position:relative;z-index:2;padding:40px 40px 0 40px;}
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:14px 40px 20px 40px;
+    z-index:3;
+  }
+  .footer-line{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(16,185,129,0) 100%);
+    margin-bottom:12px;
+  }
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+  .footer-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .dotgrid{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+    z-index:1;
+  }
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border:1px solid var(--accent-line);
+    padding:4px 10px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+  }
+  .h2{font-size:27px;margin-top:16px;color:#fff;line-height:1.25;}
+  .sub{font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    line-height:1.7;
+    white-space:pre;
+    color:var(--text-dim);
+  }
+  .k{color:#10B981;} .s{color:#F59E0B;} .c{color:#5B6572;} .b{color:#60A5FA;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:90px;">
+    <div class="tag">AI INTEGRATION · 01/10</div>
+    <h1 style="font-size:42px;line-height:1.12;margin-top:26px;color:#fff;">
+      Model Context Protocol
+    </h1>
+    <div style="width:64px;height:3px;background:var(--accent);margin:22px 0;"></div>
+    <p style="font-weight:500;font-size:22px;color:#fff;line-height:1.4;max-width:440px;font-family:'Space Grotesk',sans-serif;">
+      The <span style="color:var(--accent);">USB-C</span> of AI Integrations
+    </p>
+    <p style="font-weight:400;font-size:16px;color:var(--text-dim);line-height:1.5;max-width:420px;margin-top:12px;">
+      One open standard for connecting AI apps to tools and data.
+    </p>
+
+    <!-- USB-C style visual -->
+    <div style="position:relative;height:200px;margin-top:40px;">
+      <svg width="460" height="200" viewBox="0 0 460 200">
+        <!-- laptop/app block -->
+        <rect x="10" y="60" width="110" height="80" rx="10" fill="#121821" stroke="#1E2732"/>
+        <text x="65" y="105" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">AI app</text>
+        <!-- cable -->
+        <path d="M120,100 H175" stroke="#10B981" stroke-width="2"/>
+        <!-- connector -->
+        <rect x="175" y="86" width="44" height="28" rx="14" fill="#0E1A15" stroke="#10B981" stroke-width="2"/>
+        <rect x="186" y="95" width="22" height="10" rx="5" fill="none" stroke="#10B981" stroke-width="1.5"/>
+        <text x="197" y="140" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">MCP</text>
+        <path d="M219,100 H270" stroke="#10B981" stroke-width="2"/>
+        <!-- fan out -->
+        <path d="M270,100 C300,100 310,30 340,30" fill="none" stroke="#3B4553" stroke-width="1.5"/>
+        <path d="M270,100 C300,100 310,100 340,100" fill="none" stroke="#3B4553" stroke-width="1.5"/>
+        <path d="M270,100 C300,100 310,170 340,170" fill="none" stroke="#3B4553" stroke-width="1.5"/>
+        <circle cx="270" cy="100" r="4" fill="#10B981"/>
+        <rect x="340" y="14" width="110" height="32" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="395" y="35" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">Database</text>
+        <rect x="340" y="84" width="110" height="32" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="395" y="105" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">Files</text>
+        <rect x="340" y="154" width="110" height="32" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="395" y="175" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">APIs</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — N x M ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">THE PROBLEM</div>
+    <h2 class="h2">The N×M Problem</h2>
+    <p class="sub">Every AI app wrote custom connectors for every tool. Integration work multiplied.</p>
+
+    <div class="lbl" style="color:#EF4444;margin-top:18px;">WITHOUT MCP · N × M CONNECTORS</div>
+    <svg width="460" height="150" viewBox="0 0 460 150" style="margin-top:6px;display:block;">
+      <rect x="0" y="0" width="460" height="150" rx="10" fill="#0E141C" stroke="#1E2732"/>
+      <g stroke="#EF4444" stroke-width="1" opacity="0.45">
+        <path d="M100,24 L360,24"/><path d="M100,24 L360,56"/><path d="M100,24 L360,88"/><path d="M100,24 L360,120"/>
+        <path d="M100,56 L360,24"/><path d="M100,56 L360,56"/><path d="M100,56 L360,88"/><path d="M100,56 L360,120"/>
+        <path d="M100,88 L360,24"/><path d="M100,88 L360,56"/><path d="M100,88 L360,88"/><path d="M100,88 L360,120"/>
+        <path d="M100,120 L360,24"/><path d="M100,120 L360,56"/><path d="M100,120 L360,88"/><path d="M100,120 L360,120"/>
+      </g>
+      <g font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2" text-anchor="middle">
+        <rect x="20" y="12" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="28">App A</text>
+        <rect x="20" y="44" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="60">App B</text>
+        <rect x="20" y="76" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="92">App C</text>
+        <rect x="20" y="108" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="124">App D</text>
+        <rect x="360" y="12" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="28">Tool 1</text>
+        <rect x="360" y="44" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="60">Tool 2</text>
+        <rect x="360" y="76" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="92">Tool 3</text>
+        <rect x="360" y="108" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="124">Tool 4</text>
+      </g>
+      <rect x="190" y="62" width="80" height="26" rx="5" fill="#0B0F15" stroke="#EF4444"/>
+      <text x="230" y="79" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#EF4444">4 × 4 = 16</text>
+    </svg>
+
+    <div class="lbl" style="color:var(--accent);margin-top:18px;">WITH MCP · N + M IMPLEMENTATIONS</div>
+    <svg width="460" height="150" viewBox="0 0 460 150" style="margin-top:6px;display:block;">
+      <rect x="0" y="0" width="460" height="150" rx="10" fill="#0E141C" stroke="#1E2732"/>
+      <g stroke="#10B981" stroke-width="1.2" opacity="0.6">
+        <path d="M100,24 L190,75"/><path d="M100,56 L190,75"/><path d="M100,88 L190,75"/><path d="M100,120 L190,75"/>
+        <path d="M270,75 L360,24"/><path d="M270,75 L360,56"/><path d="M270,75 L360,88"/><path d="M270,75 L360,120"/>
+      </g>
+      <g font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2" text-anchor="middle">
+        <rect x="20" y="12" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="28">App A</text>
+        <rect x="20" y="44" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="60">App B</text>
+        <rect x="20" y="76" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="92">App C</text>
+        <rect x="20" y="108" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="60" y="124">App D</text>
+        <rect x="360" y="12" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="28">Tool 1</text>
+        <rect x="360" y="44" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="60">Tool 2</text>
+        <rect x="360" y="76" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="92">Tool 3</text>
+        <rect x="360" y="108" width="80" height="24" rx="5" fill="#121821" stroke="#1E2732"/><text x="400" y="124">Tool 4</text>
+      </g>
+      <rect x="190" y="55" width="80" height="40" rx="8" fill="#0E1A15" stroke="#10B981" stroke-width="1.5"/>
+      <text x="230" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">MCP</text>
+      <text x="230" y="87" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">4 + 4 = 8</text>
+    </svg>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — ARCHITECTURE ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">ARCHITECTURE</div>
+    <h2 class="h2">Host, Client, Server</h2>
+    <p class="sub">A host app runs one client per server. Each server fronts an external system.</p>
+
+    <svg width="460" height="210" viewBox="0 0 460 210" style="margin-top:22px;display:block;">
+      <defs>
+        <marker id="m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker>
+      </defs>
+      <!-- host -->
+      <rect x="0" y="0" width="170" height="180" rx="12" fill="#0E141C" stroke="#10B981" stroke-dasharray="4 4"/>
+      <text x="14" y="22" font-family="IBM Plex Mono" font-size="11" fill="#10B981">HOST · AI app</text>
+      <rect x="18" y="44" width="134" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="85" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">MCP Client</text>
+      <rect x="18" y="116" width="134" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="85" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">MCP Client</text>
+      <!-- servers -->
+      <path d="M152,67 H212" stroke="#10B981" stroke-width="1.5" marker-end="url(#m1)"/>
+      <path d="M152,139 H212" stroke="#10B981" stroke-width="1.5" marker-end="url(#m1)"/>
+      <rect x="214" y="44" width="110" height="46" rx="8" fill="#0E1A15" stroke="#10B981"/>
+      <text x="269" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">MCP Server</text>
+      <rect x="214" y="116" width="110" height="46" rx="8" fill="#0E1A15" stroke="#10B981"/>
+      <text x="269" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">MCP Server</text>
+      <!-- external -->
+      <path d="M324,67 H366" stroke="#3B4553" stroke-width="1.5" marker-end="url(#m1)"/>
+      <path d="M324,139 H366" stroke="#3B4553" stroke-width="1.5" marker-end="url(#m1)"/>
+      <rect x="368" y="44" width="92" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="414" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">GitHub</text>
+      <rect x="368" y="116" width="92" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="414" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Postgres</text>
+      <text x="269" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">MCP protocol</text>
+      <text x="414" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">External</text>
+      <text x="85" y="202" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">1 client : 1 server</text>
+    </svg>
+
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:9px;">
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#fff;font-weight:700;">Host</span> — the AI app (IDE, chat app) that owns the model and the user.</div>
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#fff;font-weight:700;">Client</span> — connector inside the host; holds one connection to one server.</div>
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:700;">Server</span> — exposes capabilities from a database, API, or file system.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — PRIMITIVES ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">CORE CONCEPTS</div>
+    <h2 class="h2">The 3 Primitives</h2>
+    <p class="sub">Servers expose capabilities in three forms, each with a different controller.</p>
+
+    <div style="margin-top:22px;display:flex;flex-direction:column;gap:13px;">
+      <div class="card" style="padding:18px 20px;border-color:var(--accent-line);">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:18px;color:var(--accent);font-family:'Space Grotesk',sans-serif;">Tools</div>
+          <div class="mono" style="font-size:11px;color:var(--text-faint);">model-controlled</div>
+        </div>
+        <div style="font-size:13.5px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Actions the model can call — query a DB, create an issue, send a message.</div>
+        <div class="mono" style="font-size:11.5px;color:var(--text-faint);margin-top:8px;">tools/list · tools/call</div>
+      </div>
+      <div class="card" style="padding:18px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:18px;color:#60A5FA;font-family:'Space Grotesk',sans-serif;">Resources</div>
+          <div class="mono" style="font-size:11px;color:var(--text-faint);">app-controlled</div>
+        </div>
+        <div style="font-size:13.5px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Data the application reads for context — files, schemas, records.</div>
+        <div class="mono" style="font-size:11.5px;color:var(--text-faint);margin-top:8px;">resources/list · resources/read</div>
+      </div>
+      <div class="card" style="padding:18px 20px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:18px;color:#F59E0B;font-family:'Space Grotesk',sans-serif;">Prompts</div>
+          <div class="mono" style="font-size:11px;color:var(--text-faint);">user-controlled</div>
+        </div>
+        <div style="font-size:13.5px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Reusable templates a user picks — like a slash command for a workflow.</div>
+        <div class="mono" style="font-size:11.5px;color:var(--text-faint);margin-top:8px;">prompts/list · prompts/get</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — TRANSPORT ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">TRANSPORT</div>
+    <h2 class="h2">stdio or Streamable HTTP</h2>
+    <p class="sub">Same JSON-RPC 2.0 messages, two ways to carry them.</p>
+
+    <div style="display:flex;gap:14px;margin-top:20px;">
+      <div class="card" style="flex:1;padding:16px;">
+        <div class="mono" style="font-size:11px;color:var(--accent);letter-spacing:1px;">STDIO</div>
+        <div style="font-size:13px;color:#fff;margin-top:8px;font-weight:500;">Local servers</div>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5;">Host launches the server as a subprocess; messages flow over stdin/stdout.</div>
+      </div>
+      <div class="card" style="flex:1;padding:16px;border-color:var(--accent-line);">
+        <div class="mono" style="font-size:11px;color:#60A5FA;letter-spacing:1px;">STREAMABLE HTTP</div>
+        <div style="font-size:13px;color:#fff;margin-top:8px;font-weight:500;">Remote servers</div>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5;">HTTP POST to one endpoint, with optional streaming of responses.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;padding:16px 18px;">
+      <div class="mono" style="font-size:11px;color:var(--text-faint);letter-spacing:1px;margin-bottom:8px;">CLIENT → SERVER · JSON-RPC 2.0</div>
+<div class="code"><span class="c">{</span>
+  <span class="b">"jsonrpc"</span>: <span class="s">"2.0"</span>,
+  <span class="b">"id"</span>: <span class="s">1</span>,
+  <span class="b">"method"</span>: <span class="s">"tools/call"</span>,
+  <span class="b">"params"</span>: {
+    <span class="b">"name"</span>: <span class="s">"get_forecast"</span>,
+    <span class="b">"arguments"</span>: { <span class="b">"city"</span>: <span class="s">"Paris"</span> }
+  }
+<span class="c">}</span></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-faint);margin-top:12px;line-height:1.5;">Requests carry an id; the server replies with a matching id and a result.</p>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — LIFECYCLE ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LIFECYCLE</div>
+    <h2 class="h2">One Session, Five Steps</h2>
+    <p class="sub">From handshake to result.</p>
+
+    <div style="display:flex;justify-content:space-between;margin-top:20px;padding:0 4px;">
+      <div class="lbl" style="color:#fff;">CLIENT</div>
+      <div class="lbl" style="color:var(--accent);">SERVER</div>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:9px;">
+      <div class="card" style="padding:11px 16px;display:flex;align-items:center;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">01</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">initialize</div><div style="font-size:12px;color:var(--text-faint);">client sends protocol version + capabilities</div></div>
+        <div class="mono" style="color:var(--text-dim);font-size:14px;">→</div>
+      </div>
+      <div class="card" style="padding:11px 16px;display:flex;align-items:center;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">02</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">capability negotiation</div><div style="font-size:12px;color:var(--text-faint);">server replies with its own; both agree on features</div></div>
+        <div class="mono" style="color:var(--text-dim);font-size:14px;">←</div>
+      </div>
+      <div class="card" style="padding:11px 16px;display:flex;align-items:center;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">03</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">tools/list</div><div style="font-size:12px;color:var(--text-faint);">client discovers names, descriptions, input schemas</div></div>
+        <div class="mono" style="color:var(--text-dim);font-size:14px;">→</div>
+      </div>
+      <div class="card" style="padding:11px 16px;display:flex;align-items:center;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">04</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">tools/call</div><div style="font-size:12px;color:var(--text-faint);">model picks a tool; client sends the arguments</div></div>
+        <div class="mono" style="color:var(--text-dim);font-size:14px;">→</div>
+      </div>
+      <div class="card" style="padding:11px 16px;display:flex;align-items:center;gap:12px;border-color:var(--accent-line);">
+        <div class="mono" style="color:var(--accent);font-size:13px;">05</div>
+        <div style="flex:1;"><div style="font-weight:700;font-size:14px;">result</div><div style="font-size:12px;color:var(--text-faint);">server returns content; model uses it to answer</div></div>
+        <div class="mono" style="color:var(--accent);font-size:14px;">←</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-faint);margin-top:14px;line-height:1.5;">After initialize, the client also sends an initialized notification.</p>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — BUILD A SERVER ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">HANDS-ON</div>
+    <h2 class="h2">Build a Server in Minutes</h2>
+    <p class="sub">A minimal Python server using the FastMCP decorator style.</p>
+
+    <div class="card" style="margin-top:20px;padding:16px 18px;">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <span style="width:9px;height:9px;border-radius:50%;background:#EF4444;display:inline-block;"></span>
+        <span style="width:9px;height:9px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>
+        <span style="width:9px;height:9px;border-radius:50%;background:#10B981;display:inline-block;"></span>
+        <span class="mono" style="font-size:11px;color:var(--text-faint);margin-left:8px;">server.py</span>
+      </div>
+<div class="code"><span class="k">from</span> mcp.server.fastmcp <span class="k">import</span> FastMCP
+
+mcp = FastMCP(<span class="s">"weather"</span>)
+
+<span class="b">@mcp.tool()</span>
+<span class="k">def</span> get_forecast(city: str) -> str:
+    <span class="s">"""Return the forecast for a city."""</span>
+    <span class="k">return</span> <span class="s">f"Sunny in {city}"</span>
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    mcp.run()  <span class="c"># stdio by default</span></div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> The function name and signature become the tool name and schema.</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> The docstring becomes the description the model reads.</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> Type hints give you input validation for free.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — SECURITY ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">SECURITY</div>
+    <h2 class="h2">Threats and Mitigations</h2>
+    <p class="sub">Connecting a model to tools widens the attack surface.</p>
+
+    <div style="display:flex;gap:12px;margin-top:20px;">
+      <div style="flex:1;">
+        <div class="lbl" style="color:#EF4444;margin-bottom:8px;">RISKS</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="card" style="padding:12px 14px;border-color:rgba(239,68,68,0.3);">
+            <div style="font-weight:700;font-size:13.5px;">Prompt injection</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Hostile instructions hidden in tool output.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:rgba(239,68,68,0.3);">
+            <div style="font-weight:700;font-size:13.5px;">Tool poisoning</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Malicious tool descriptions steer the model.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:rgba(239,68,68,0.3);">
+            <div style="font-weight:700;font-size:13.5px;">Over-broad permissions</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Server can do far more than the task needs.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:rgba(239,68,68,0.3);">
+            <div style="font-weight:700;font-size:13.5px;">Token handling</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Leaked or reused credentials.</div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;">
+        <div class="lbl" style="color:var(--accent);margin-bottom:8px;">MITIGATIONS</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="card" style="padding:12px 14px;border-color:var(--accent-line);">
+            <div style="font-weight:700;font-size:13.5px;color:var(--accent);">Least privilege</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Scope each server to read-only or the minimum it needs.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:var(--accent-line);">
+            <div style="font-weight:700;font-size:13.5px;color:var(--accent);">Human approval</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Confirm sensitive tool calls before they run.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:var(--accent-line);">
+            <div style="font-weight:700;font-size:13.5px;color:var(--accent);">Allowlists</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Only vetted servers and tools are enabled.</div>
+          </div>
+          <div class="card" style="padding:12px 14px;border-color:var(--accent-line);">
+            <div style="font-weight:700;font-size:13.5px;color:var(--accent);">OAuth for remote</div>
+            <div style="font-size:12px;color:var(--text-faint);margin-top:3px;line-height:1.45;">Scoped, revocable tokens, never shared secrets.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-faint);margin-top:14px;line-height:1.5;text-align:center;">Treat tool output as untrusted input.</p>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — ECOSYSTEM ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">ECOSYSTEM</div>
+    <h2 class="h2">An Open Standard</h2>
+    <p class="sub">Introduced by Anthropic in November 2024 and adopted across major AI clients and IDEs.</p>
+
+    <div class="card" style="margin-top:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;border-color:var(--accent-line);">
+      <div class="mono" style="font-size:13px;color:var(--accent);">NOV 2024</div>
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.5;">Open specification and SDKs published for anyone to implement.</div>
+    </div>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:22px;">SERVERS YOU CAN USE TODAY</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+      <div class="card" style="padding:14px 16px;">
+        <div style="font-weight:700;font-size:14.5px;">GitHub</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">repos, issues, PRs</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div style="font-weight:700;font-size:14.5px;">Slack</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">channels, messages</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div style="font-weight:700;font-size:14.5px;">Postgres</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">schema, queries</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div style="font-weight:700;font-size:14.5px;">Filesystem</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">scoped file access</div>
+      </div>
+      <div class="card" style="padding:14px 16px;grid-column:span 2;">
+        <div style="font-weight:700;font-size:14.5px;">Browsers</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">page automation and inspection</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);margin-top:18px;line-height:1.55;">Official SDKs exist in multiple languages, including Python and TypeScript.</p>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:120px;">
+    <div class="tag">TAKEAWAY</div>
+    <h2 style="font-size:32px;margin-top:20px;color:#fff;line-height:1.3;max-width:440px;">
+      Build the integration <span style="color:var(--accent);">once.</span><br>Every AI client can use it.
+    </h2>
+    <p style="font-size:15px;color:var(--text-dim);margin-top:20px;line-height:1.6;max-width:420px;">
+      Stop writing one-off connectors. Expose your systems through MCP and let any compatible host plug in.
+    </p>
+
+    <div class="card" style="margin-top:36px;padding:22px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#fff;">Follow for more AI architecture breakdowns</div>
+        <div style="font-size:12.5px;color:var(--text-faint);margin-top:4px;">MCP · agents · production AI systems</div>
+      </div>
+      <div class="mono" style="font-size:20px;color:var(--accent);">→</div>
+    </div>
+
+    <div style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="tag">#MCP</span>
+      <span class="tag">#AIAgents</span>
+      <span class="tag">#AIArchitecture</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

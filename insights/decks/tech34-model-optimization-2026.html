@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The 2026 Model Optimization Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --accent:#8B5CF6;
+    --accent-soft:rgba(139,92,246,0.12);
+    --accent-line:rgba(139,92,246,0.35);
+    --text:#F4F3F8;
+    --text-dim:#9CA3AF;
+    --text-dimmer:#6B7280;
+    --panel:#12161F;
+    --panel-2:#161B26;
+    --border:#232838;
+    --good:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:0;background:#05070A;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(139,92,246,0.16) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, rgba(139,92,246,0.10) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .content{position:relative;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;min-height:0;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block;}
+  /* Footer */
+  .footer{
+    position:relative;
+    padding:14px 40px 22px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer .line{
+    position:absolute;
+    top:0;left:40px;right:40px;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(139,92,246,0.05) 100%);
+  }
+  .footer .author{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .footer .author b{color:var(--text);font-weight:500;}
+  .footer .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dimmer);
+  }
+  .footer .num em{color:var(--accent);font-style:normal;}
+
+  /* Generic bits */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:20px;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
+    color:#C4B5FD;
+    width:fit-content;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+  .tag.good{background:rgba(52,211,153,0.12);color:var(--good);border:1px solid rgba(52,211,153,0.3);}
+  .tag.warn{background:rgba(251,191,36,0.12);color:var(--warn);border:1px solid rgba(251,191,36,0.3);}
+  .tag.bad{background:rgba(248,113,113,0.12);color:var(--bad);border:1px solid rgba(248,113,113,0.3);}
+  .tag.accent{background:var(--accent-soft);color:#C4B5FD;border:1px solid var(--accent-line);}
+
+
+  h2{font-size:27px;margin-bottom:10px;line-height:1.2;}
+  .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:18px;max-width:450px;}
+  .quote-line{font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);line-height:1.4;}
+  .quote-line span{color:var(--accent);}
+  .note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.02em;}
+
+  /* S1 */
+  .s1 .content{justify-content:center;padding-top:0;}
+  .s1 .num-badge{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.1em;margin-bottom:22px;}
+  .s1 .divider{width:64px;height:3px;background:var(--accent);border-radius:2px;margin:0 0 26px 0;}
+  .s1 h1{font-size:42px;line-height:1.14;margin-bottom:18px;}
+  .s1 h1 span{color:var(--accent);}
+  .s1 .sub{font-size:16px;color:var(--text-dim);line-height:1.55;max-width:430px;margin-bottom:30px;}
+  .s1 .chiprow{display:flex;flex-wrap:wrap;gap:8px;}
+
+  .cmp{display:flex;gap:12px;margin-bottom:14px;}
+  .cmp .card{flex:1;padding:14px;}
+  .cmp h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;margin-bottom:6px;color:var(--text-dimmer);}
+  .cmp .new h5{color:var(--accent);}
+  .cmp p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .cmp .new{border-color:var(--accent-line);background:var(--accent-soft);}
+  .cmp .new p{color:var(--text);}
+
+  .loop{display:flex;flex-direction:column;gap:0;margin-bottom:14px;}
+  .lstep{display:flex;gap:12px;align-items:center;padding:11px 14px;}
+  .lstep .dot{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#C4B5FD;}
+  .lstep h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .lstep p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .lcon{width:1px;height:10px;background:var(--border);margin-left:27px;}
+  .feedback{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;padding:9px 14px;border:1px dashed var(--accent-line);border-radius:10px;}
+
+  .cols{display:flex;gap:12px;margin-bottom:14px;}
+  .cols .card{flex:1;padding:16px 14px;}
+  .cols h5{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;margin-bottom:12px;}
+  .cols .g h5{color:var(--good);} .cols .o h5{color:var(--warn);}
+  .cols .g{border-color:rgba(52,211,153,0.3);} .cols .o{border-color:rgba(251,191,36,0.3);}
+  .cols ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .cols li{font-size:13px;color:var(--text);padding:9px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);line-height:1.3;}
+  .cols li span{display:block;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .cols .o li{color:var(--text-dim);}
+
+  .route{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .route .rq{width:100%;text-align:center;padding:10px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .route .vl{width:1px;height:10px;background:var(--accent-line);}
+  .route .rt{padding:9px 24px;border-radius:10px;background:var(--accent);color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(139,92,246,0.4);}
+  .route .br{display:flex;gap:12px;width:100%;margin-top:10px;}
+  .route .br .card{flex:1;padding:11px 12px;}
+  .route .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .route .br .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:4px;}
+  .route .br p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .route .fast .lbl{color:var(--good);} .route .slow{border-color:var(--accent-line);background:var(--accent-soft);} .route .slow .lbl{color:#C4B5FD;}
+  .tips{display:flex;flex-direction:column;gap:8px;}
+  .tips .card{display:flex;gap:12px;align-items:center;padding:10px 14px;}
+  .tips .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);width:22px;flex-shrink:0;}
+  .tips h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .tips p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S10 */
+  .s10 .content{justify-content:center;align-items:flex-start;padding-top:0;}
+  .s10 .bigquote{font-family:'Space Grotesk',sans-serif;font-size:29px;line-height:1.32;font-weight:700;margin-bottom:22px;}
+  .s10 .bigquote span{color:var(--accent);}
+  .s10 .sub{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:430px;margin-bottom:26px;}
+  .s10 .recap{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;width:100%;}
+  .s10 .recap .item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);}
+  .s10 .recap .chk{width:18px;height:18px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent);flex-shrink:0;}
+  .s10 .follow{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--accent-line);width:100%;}
+  .s10 .follow .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4C1D95);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;}
+  .s10 .follow h5{font-size:13px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .s10 .follow p{font-size:12px;color:var(--text-dim);}
+
+  /* Tech18 additions */
+  .code{background:#0A0D13;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.55;color:var(--text);margin-bottom:14px;overflow:hidden;}
+  .code .l{white-space:pre;min-height:18px;}
+  .code .l.bad{background:rgba(248,113,113,0.12);margin:0 -16px;padding:0 16px;}
+  .code .c{color:var(--text-dimmer);}
+  .code .k{color:#C4B5FD;}
+  .code .s{color:var(--good);}
+  .code .e{color:var(--bad);}
+  .code .w{color:var(--warn);}
+  .fails{display:flex;flex-direction:column;gap:6px;}
+  .fails .row{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12px;color:var(--text-dim);}
+  .fails .tag{width:134px;flex-shrink:0;text-align:center;}
+  .cmp .pro h5{color:var(--good);}
+  .cmp .con h5{color:var(--warn);}
+  .flow3{display:flex;align-items:stretch;gap:6px;margin-bottom:14px;}
+  .flow3 .card{flex:1;padding:12px;}
+  .flow3 .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .flow3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:6px;}
+  .flow3 p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .flow3 .arr{align-self:center;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:16px;}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+
+  /* Tech26 additions */
+  .dia{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .dia .row{display:flex;align-items:center;gap:8px;padding:14px 12px;}
+  .dia .row.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .dia .node{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .dia .node small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .dia .link{width:104px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;}
+  .dia .link i{display:block;font-style:normal;font-size:16px;color:var(--accent);line-height:1.1;}
+  .stack3{display:flex;gap:10px;margin-bottom:14px;}
+  .stack3 .card{flex:1;padding:12px;}
+  .stack3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:5px;}
+  .stack3 p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .facts{display:flex;flex-direction:column;gap:8px;}
+  .facts .card{padding:10px 14px;font-size:12.5px;color:var(--text-dim);line-height:1.45;}
+  .facts .card b{color:var(--text);font-weight:500;}
+  .states{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;}
+  .states .st{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 9px;border-radius:8px;border:1px solid var(--accent-line);background:var(--accent-soft);color:#C4B5FD;}
+  .states .st.ok{background:rgba(52,211,153,0.12);color:var(--good);border-color:rgba(52,211,153,0.3);}
+  .states .st.no{background:rgba(248,113,113,0.12);color:var(--bad);border-color:rgba(248,113,113,0.3);}
+  .states .st.pause{background:rgba(251,191,36,0.12);color:var(--warn);border-color:rgba(251,191,36,0.3);}
+  .states .ar{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .orch{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .orch .rq{font-size:12px;color:var(--text-dim);margin-bottom:8px;text-align:center;}
+  .orch .vl{width:1px;height:12px;background:var(--accent-line);}
+  .orch .hl{width:78%;height:1px;background:var(--accent-line);}
+  .orch .br{display:flex;gap:10px;width:100%;}
+  .orch .br .card{flex:1;padding:11px 10px;text-align:center;position:relative;}
+  .orch .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .orch .br p{font-size:12px;color:var(--text-dim);line-height:1.35;}
+  .orch .br .v{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;margin-top:5px;}
+  .orch .drop{display:flex;justify-content:space-around;width:78%;}
+  .orch .drop i{display:block;width:1px;height:12px;background:var(--accent-line);}
+
+  /* Tech34 additions */
+  .svgcard{padding:10px 12px;margin-bottom:14px;}
+  .svgcard svg{display:block;width:100%;height:auto;}
+  .svgcard text{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#9CA3AF;}
+  .svgcard text.hi{fill:#C4B5FD;}
+  .svgcard text.gd{fill:#34D399;}
+  .dtable{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+  .dtable .card{display:flex;align-items:center;gap:10px;padding:9px 12px;}
+  .dtable .if{width:128px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);line-height:1.35;}
+  .dtable .ar{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:13px;flex-shrink:0;}
+  .dtable .do{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;line-height:1.3;}
+  .dtable .do small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-dim);margin-top:1px;}
+  .dtable .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .stack3 .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="content">
+    <div class="num-badge mono">AI OPTIMIZATION · 2026</div>
+    <div class="divider"></div>
+    <h1>The 2026 Model Optimization Stack — <span>Prune, Distill, Quantize, Sparsify</span></h1>
+    <p class="sub">How teams make models cheaper and faster to run, and which techniques are gaining or losing ground.</p>
+    <div class="chiprow">
+      <div class="pill">Pruning</div>
+      <div class="pill">Distillation</div>
+      <div class="pill">Quantization</div>
+      <div class="pill">Sparse attention</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>01</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="content">
+    <div class="kicker">The new frontier</div>
+    <h2>Optimization Decides What Ships</h2>
+    <p class="desc">Agents make many model calls, often with long contexts. Cost and latency now decide which products are viable.</p>
+    <div class="tips" style="margin-bottom:16px;">
+      <div class="card"><div class="n">01</div><div><h5>Many calls per task</h5><p>Plan, call a tool, read the result, call again. Each step is a model call.</p></div></div>
+      <div class="card"><div class="n">02</div><div><h5>Long contexts, every call</h5><p>Histories, tool output and documents keep the prompt large.</p></div></div>
+      <div class="card"><div class="n">03</div><div><h5>Cost and latency add up</h5><p>Small per-call savings multiply across a whole agent run.</p></div></div>
+      <div class="card"><div class="n">04</div><div><h5>Pick the model per task</h5><p>The biggest model by default is rarely the right trade-off.</p></div></div>
+    </div>
+    <p class="quote-line">Capability gets you a demo. <span>Efficiency</span> gets you to production.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>02</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="content">
+    <div class="kicker">The pipeline</div>
+    <h2>A Common Production Pipeline</h2>
+    <p class="desc">A June 2026 efficiency survey describes three stages applied in sequence.</p>
+    <div class="flow3">
+      <div class="card"><h5>1 · PRUNE</h5><p>Structural pruning removes parts that add little.</p></div>
+      <div class="arr">→</div>
+      <div class="card hot"><h5>2 · DISTILL</h5><p>Recover quality; convert quadratic attention into sub-quadratic.</p></div>
+      <div class="arr">→</div>
+      <div class="card"><h5>3 · QUANTIZE</h5><p>Low-bit weights and activations shrink memory.</p></div>
+    </div>
+    <div class="svgcard card">
+      <svg viewBox="0 0 440 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Model shrinks through three stages">
+        <rect x="6" y="14" width="96" height="46" rx="8" fill="#161B26" stroke="#232838"/>
+        <text x="54" y="42" text-anchor="middle" class="hi">full model</text>
+        <path d="M108 37 H136" stroke="#8B5CF6" stroke-width="2"/>
+        <path d="M130 32 L137 37 L130 42" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <rect x="142" y="20" width="78" height="34" rx="8" fill="#161B26" stroke="#232838"/>
+        <text x="181" y="42" text-anchor="middle">pruned</text>
+        <path d="M226 37 H252" stroke="#8B5CF6" stroke-width="2"/>
+        <path d="M246 32 L253 37 L246 42" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <rect x="258" y="20" width="78" height="34" rx="8" fill="rgba(139,92,246,0.12)" stroke="rgba(139,92,246,0.35)"/>
+        <text x="297" y="42" text-anchor="middle" class="hi">distilled</text>
+        <path d="M342 37 H356" stroke="#8B5CF6" stroke-width="2"/>
+        <path d="M350 32 L357 37 L350 42" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <rect x="362" y="25" width="62" height="24" rx="8" fill="#161B26" stroke="#34D399"/>
+        <text x="393" y="41" text-anchor="middle" class="gd">low-bit</text>
+        <text x="6" y="84">bigger / costlier</text>
+        <text x="434" y="84" text-anchor="end">smaller / cheaper</text>
+      </svg>
+    </div>
+    <p class="quote-line">Each stage attacks a different cost: <span>size, attention, precision</span>.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>03</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="content">
+    <div class="kicker">Stage 1 · Prune</div>
+    <h2>Remove What Contributes Least</h2>
+    <p class="desc">Structured pruning deletes whole units, so the smaller model runs faster on ordinary hardware.</p>
+    <div class="stack3">
+      <div class="card"><h5>LAYERS</h5><p>Drop blocks that change the output little.</p></div>
+      <div class="card"><h5>HEADS</h5><p>Remove attention heads that add little.</p></div>
+      <div class="card"><h5>CHANNELS</h5><p>Narrow the hidden dimensions.</p></div>
+    </div>
+    <div class="svgcard card">
+      <svg viewBox="0 0 440 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dense layer stack versus pruned stack">
+        <text x="0" y="14">dense</text>
+        <g fill="#161B26" stroke="#232838">
+          <rect x="0" y="22" width="48" height="26" rx="5"/>
+          <rect x="54" y="22" width="48" height="26" rx="5"/>
+          <rect x="108" y="22" width="48" height="26" rx="5" fill="none" stroke="#F87171" stroke-dasharray="4 3"/>
+          <rect x="162" y="22" width="48" height="26" rx="5"/>
+          <rect x="216" y="22" width="48" height="26" rx="5" fill="none" stroke="#F87171" stroke-dasharray="4 3"/>
+          <rect x="270" y="22" width="48" height="26" rx="5"/>
+          <rect x="324" y="22" width="48" height="26" rx="5" fill="none" stroke="#F87171" stroke-dasharray="4 3"/>
+          <rect x="378" y="22" width="48" height="26" rx="5"/>
+        </g>
+        <text x="0" y="68" class="hi">pruned (structured)</text>
+        <g fill="rgba(139,92,246,0.12)" stroke="rgba(139,92,246,0.35)">
+          <rect x="0" y="76" width="48" height="26" rx="5"/>
+          <rect x="54" y="76" width="48" height="26" rx="5"/>
+          <rect x="108" y="76" width="48" height="26" rx="5"/>
+          <rect x="162" y="76" width="48" height="26" rx="5"/>
+          <rect x="216" y="76" width="48" height="26" rx="5"/>
+        </g>
+        <text x="0" y="122">dashed red = low contribution (illustrative)</text>
+      </svg>
+    </div>
+    <div class="facts">
+      <div class="card"><b>Why structured?</b> Whole layers, heads or channels give a smaller dense model that real hardware can speed up.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>04</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="content">
+    <div class="kicker">Stage 2 · Distill</div>
+    <h2>Distillation, 2026 Style</h2>
+    <p class="desc">Classic teacher-to-student transfer, plus converting expensive attention into cheaper forms.</p>
+    <div class="dia">
+      <div class="card row">
+        <div class="node">Teacher<small>large, strong</small></div>
+        <div class="link"><i>→</i>soft targets</div>
+        <div class="node">Student<small>small, fast</small></div>
+      </div>
+      <div class="card row hot">
+        <div class="node">Quadratic attention<small>cost grows with length²</small></div>
+        <div class="link"><i>→</i>distill into</div>
+        <div class="node">Linear / sub-quadratic<small>cost grows slower</small></div>
+      </div>
+    </div>
+    <div class="facts" style="margin-bottom:14px;">
+      <div class="card"><b>Why it matters for long context.</b> Attention cost is a major reason long prompts are expensive.</div>
+      <div class="card"><b>Quality recovery.</b> Distillation is the step that restores quality after pruning or an architecture change.</div>
+    </div>
+    <p class="quote-line">Train the small model to <span>behave like</span> the big one.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>05</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="content">
+    <div class="kicker">Stage 3 · Quantize</div>
+    <h2>Fewer Bits, Same Model</h2>
+    <p class="desc">Store and compute with lower precision. 4-bit formats are now mainstream.</p>
+    <div class="stack3">
+      <div class="card"><h5>WEIGHTS</h5><p>Smaller model, less memory traffic.</p></div>
+      <div class="card"><h5>ACTIVATIONS</h5><p>Faster math on supported hardware.</p></div>
+      <div class="card hot"><h5>KV CACHE</h5><p>Shrinks the per-request memory of long contexts.</p></div>
+    </div>
+    <div class="facts" style="margin-bottom:12px;">
+      <div class="card"><b>NVFP4</b> is NVIDIA's 4-bit floating-point format. NVIDIA says TensorRT-LLM, vLLM and SGLang run NVFP4 models, and NVFP4 checkpoints are on Hugging Face.</div>
+      <div class="card"><b>Vendor figure:</b> Black Forest Labs reported up to 6.3x speedup for FLUX.2 on one B200, using NVFP4 plus other optimizations.</div>
+    </div>
+    <p class="note">AS REPORTED, NOV 2026 · VENDOR CLAIMS MARKED</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>06</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide s7">
+  <div class="content">
+    <div class="kicker">Long context &amp; agents</div>
+    <h2>Sparse Attention</h2>
+    <p class="desc">Instead of scoring every token, attend only to the most relevant blocks or pages.</p>
+    <div class="svgcard card">
+      <svg viewBox="0 0 440 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Full attention reads every key block; sparse attention reads only a few">
+        <text x="0" y="12">FULL ATTENTION</text>
+        <text x="236" y="12" class="hi">SPARSE ATTENTION</text>
+        <g stroke="#232838" stroke-width="1.5">
+          <path d="M104 112 L22 52"/><path d="M104 112 L48 52"/><path d="M104 112 L74 52"/><path d="M104 112 L100 52"/>
+          <path d="M104 112 L126 52"/><path d="M104 112 L152 52"/><path d="M104 112 L178 52"/><path d="M104 112 L204 52"/>
+        </g>
+        <g fill="#161B26" stroke="#6B7280">
+          <rect x="12" y="24" width="20" height="28" rx="4"/><rect x="38" y="24" width="20" height="28" rx="4"/>
+          <rect x="64" y="24" width="20" height="28" rx="4"/><rect x="90" y="24" width="20" height="28" rx="4"/>
+          <rect x="116" y="24" width="20" height="28" rx="4"/><rect x="142" y="24" width="20" height="28" rx="4"/>
+          <rect x="168" y="24" width="20" height="28" rx="4"/><rect x="194" y="24" width="20" height="28" rx="4"/>
+        </g>
+        <circle cx="104" cy="118" r="8" fill="#8B5CF6"/>
+        <text x="0" y="146">all 8 blocks read</text>
+        <g stroke="#8B5CF6" stroke-width="2">
+          <path d="M340 112 L284 52"/><path d="M340 112 L388 52"/>
+        </g>
+        <g fill="#161B26" stroke="#232838" stroke-dasharray="3 3">
+          <rect x="248" y="24" width="20" height="28" rx="4"/><rect x="300" y="24" width="20" height="28" rx="4"/>
+          <rect x="326" y="24" width="20" height="28" rx="4"/><rect x="352" y="24" width="20" height="28" rx="4"/>
+          <rect x="404" y="24" width="20" height="28" rx="4"/><rect x="274" y="24" width="20" height="28" rx="4" style="display:none"/>
+        </g>
+        <g fill="rgba(139,92,246,0.25)" stroke="#8B5CF6">
+          <rect x="274" y="24" width="20" height="28" rx="4"/><rect x="378" y="24" width="20" height="28" rx="4"/>
+        </g>
+        <circle cx="340" cy="118" r="8" fill="#8B5CF6"/>
+        <text x="236" y="146" class="hi">only top 2 blocks read</text>
+      </svg>
+    </div>
+    <div class="cols" style="margin-bottom:10px;">
+      <div class="card g" style="padding:12px;"><h5 style="margin-bottom:6px;">JET-QSPARSE</h5><p style="font-size:12px;color:var(--text-dim);line-height:1.4;">2026 research: 4-bit sparse attention for agentic inference.</p></div>
+      <div class="card g" style="padding:12px;"><h5 style="margin-bottom:6px;">LOCKS</h5><p style="font-size:12px;color:var(--text-dim);line-height:1.4;">2026 research: compact key summaries for long-context decoding.</p></div>
+    </div>
+    <p class="note">RESEARCH DIRECTIONS · ARXIV 2026 · AS REPORTED, NOV 2026</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>07</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide s8">
+  <div class="content">
+    <div class="kicker">Falling out of favour</div>
+    <h2>When Support Disappears</h2>
+    <p class="desc">2:4 semi-structured sparsity keeps two of every four weights, and needs special kernels to pay off.</p>
+    <div class="cols">
+      <div class="card o"><h5>2:4 SPARSITY</h5>
+        <ul>
+          <li>Questioned<span>A 2026 paper asks if it is still worth it versus quantization</span></li>
+          <li>Integration removed<span>vLLM dropped its Sparse24 integration in v0.19.0 (reported)</span></li>
+        </ul></div>
+      <div class="card g"><h5>QUANTIZATION</h5>
+        <ul>
+          <li>Broad support<span>Runtimes and checkpoints exist across the ecosystem</span></li>
+          <li>Simple to adopt<span>Same architecture, fewer bits</span></li>
+        </ul></div>
+    </div>
+    <div class="facts" style="margin-bottom:12px;">
+      <div class="card"><b>The lesson.</b> A technique lives or dies by its kernel and runtime support, not by its paper results alone.</div>
+    </div>
+    <p class="note">AS REPORTED, NOV 2026 · FROM A 2026 PAPER'S REFERENCES</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>08</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide s9">
+  <div class="content">
+    <div class="kicker">Decision guide</div>
+    <h2>How to Choose</h2>
+    <p class="desc">Start from the bottleneck, not the technique.</p>
+    <div class="dtable">
+      <div class="card"><div class="if">MEMORY-BOUND</div><div class="ar">→</div><div class="do">Quantize<small>Weights first, then KV cache</small></div></div>
+      <div class="card"><div class="if">LONG CONTEXT</div><div class="ar">→</div><div class="do">KV-cache compression + sparse attention<small>Cut per-token reads and cache size</small></div></div>
+      <div class="card"><div class="if">LATENCY-CRITICAL, NARROW TASK</div><div class="ar">→</div><div class="do">Distill a small model<small>Specialize it on the task</small></div></div>
+      <div class="card hot"><div class="if">ALWAYS</div><div class="ar">→</div><div class="do">Measure on your own eval set<small>Quality, latency and cost, before and after</small></div></div>
+    </div>
+    <p class="quote-line">Benchmarks are a <span>hint</span>. Your eval set is the <span>verdict</span>.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>09</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide s10">
+  <div class="content">
+    <div class="kicker">Takeaway</div>
+    <p class="bigquote">Optimization isn't a final step anymore. <span>It's the architecture.</span></p>
+    <p class="sub">Design for cost, latency and runtime support from day one, then measure every change.</p>
+    <div class="recap">
+      <div class="item"><div class="chk">✓</div>Prune, distill, quantize: a pipeline, not a menu</div>
+      <div class="item"><div class="chk">✓</div>Long context: KV-cache compression and sparse attention</div>
+      <div class="item"><div class="chk">✓</div>Kernel and runtime support decide what survives</div>
+    </div>
+    <div class="follow card">
+      <div class="av">VP</div>
+      <div class="txt"><h5>Vijay Pradeep</h5><p>Senior AI Architect — follow for the next deep dive</p></div>
+    </div>
+    <p class="note" style="margin-top:14px;">Research references: arXiv 2026</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>10</em> / 10</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

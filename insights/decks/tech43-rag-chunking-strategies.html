@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chunking Strategies for RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --accent:#8B5CF6;
+    --accent-soft:rgba(139,92,246,0.12);
+    --accent-line:rgba(139,92,246,0.35);
+    --text:#F4F3F8;
+    --text-dim:#9CA3AF;
+    --text-dimmer:#6B7280;
+    --panel:#12161F;
+    --panel-2:#161B26;
+    --border:#232838;
+    --good:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:0;background:#05070A;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(139,92,246,0.16) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, rgba(139,92,246,0.10) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .content{position:relative;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;min-height:0;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block;}
+  /* Footer */
+  .footer{
+    position:relative;
+    padding:14px 40px 22px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer .line{
+    position:absolute;
+    top:0;left:40px;right:40px;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(139,92,246,0.05) 100%);
+  }
+  .footer .author{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .footer .author b{color:var(--text);font-weight:500;}
+  .footer .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dimmer);
+  }
+  .footer .num em{color:var(--accent);font-style:normal;}
+
+  /* Generic bits */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:20px;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
+    color:#C4B5FD;
+    width:fit-content;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+  .tag.good{background:rgba(52,211,153,0.12);color:var(--good);border:1px solid rgba(52,211,153,0.3);}
+  .tag.warn{background:rgba(251,191,36,0.12);color:var(--warn);border:1px solid rgba(251,191,36,0.3);}
+  .tag.bad{background:rgba(248,113,113,0.12);color:var(--bad);border:1px solid rgba(248,113,113,0.3);}
+  .tag.accent{background:var(--accent-soft);color:#C4B5FD;border:1px solid var(--accent-line);}
+
+
+  h2{font-size:27px;margin-bottom:10px;line-height:1.2;}
+  .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:18px;max-width:450px;}
+  .quote-line{font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);line-height:1.4;}
+  .quote-line span{color:var(--accent);}
+  .note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.02em;}
+
+  /* S1 */
+  .s1 .content{justify-content:center;padding-top:0;}
+  .s1 .num-badge{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.1em;margin-bottom:22px;}
+  .s1 .divider{width:64px;height:3px;background:var(--accent);border-radius:2px;margin:0 0 26px 0;}
+  .s1 h1{font-size:42px;line-height:1.14;margin-bottom:18px;}
+  .s1 h1 span{color:var(--accent);}
+  .s1 .sub{font-size:16px;color:var(--text-dim);line-height:1.55;max-width:430px;margin-bottom:30px;}
+  .s1 .chiprow{display:flex;flex-wrap:wrap;gap:8px;}
+
+  .cmp{display:flex;gap:12px;margin-bottom:14px;}
+  .cmp .card{flex:1;padding:14px;}
+  .cmp h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;margin-bottom:6px;color:var(--text-dimmer);}
+  .cmp .new h5{color:var(--accent);}
+  .cmp p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .cmp .new{border-color:var(--accent-line);background:var(--accent-soft);}
+  .cmp .new p{color:var(--text);}
+
+  .loop{display:flex;flex-direction:column;gap:0;margin-bottom:14px;}
+  .lstep{display:flex;gap:12px;align-items:center;padding:11px 14px;}
+  .lstep .dot{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#C4B5FD;}
+  .lstep h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .lstep p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .lcon{width:1px;height:10px;background:var(--border);margin-left:27px;}
+  .feedback{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;padding:9px 14px;border:1px dashed var(--accent-line);border-radius:10px;}
+
+  .cols{display:flex;gap:12px;margin-bottom:14px;}
+  .cols .card{flex:1;padding:16px 14px;}
+  .cols h5{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;margin-bottom:12px;}
+  .cols .g h5{color:var(--good);} .cols .o h5{color:var(--warn);}
+  .cols .g{border-color:rgba(52,211,153,0.3);} .cols .o{border-color:rgba(251,191,36,0.3);}
+  .cols ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .cols li{font-size:13px;color:var(--text);padding:9px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);line-height:1.3;}
+  .cols li span{display:block;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .cols .o li{color:var(--text-dim);}
+
+  .route{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .route .rq{width:100%;text-align:center;padding:10px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .route .vl{width:1px;height:10px;background:var(--accent-line);}
+  .route .rt{padding:9px 24px;border-radius:10px;background:var(--accent);color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(139,92,246,0.4);}
+  .route .br{display:flex;gap:12px;width:100%;margin-top:10px;}
+  .route .br .card{flex:1;padding:11px 12px;}
+  .route .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .route .br .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:4px;}
+  .route .br p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .route .fast .lbl{color:var(--good);} .route .slow{border-color:var(--accent-line);background:var(--accent-soft);} .route .slow .lbl{color:#C4B5FD;}
+  .tips{display:flex;flex-direction:column;gap:8px;}
+  .tips .card{display:flex;gap:12px;align-items:center;padding:10px 14px;}
+  .tips .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);width:22px;flex-shrink:0;}
+  .tips h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .tips p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S10 */
+  .s10 .content{justify-content:center;align-items:flex-start;padding-top:0;}
+  .s10 .bigquote{font-family:'Space Grotesk',sans-serif;font-size:29px;line-height:1.32;font-weight:700;margin-bottom:22px;}
+  .s10 .bigquote span{color:var(--accent);}
+  .s10 .sub{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:430px;margin-bottom:26px;}
+  .s10 .recap{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;width:100%;}
+  .s10 .recap .item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);}
+  .s10 .recap .chk{width:18px;height:18px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent);flex-shrink:0;}
+  .s10 .follow{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--accent-line);width:100%;}
+  .s10 .follow .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4C1D95);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;}
+  .s10 .follow h5{font-size:13px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .s10 .follow p{font-size:12px;color:var(--text-dim);}
+
+  /* Tech18 additions */
+  .code{background:#0A0D13;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.55;color:var(--text);margin-bottom:14px;overflow:hidden;}
+  .code .l{white-space:pre;min-height:18px;}
+  .code .l.bad{background:rgba(248,113,113,0.12);margin:0 -16px;padding:0 16px;}
+  .code .c{color:var(--text-dimmer);}
+  .code .k{color:#C4B5FD;}
+  .code .s{color:var(--good);}
+  .code .e{color:var(--bad);}
+  .code .w{color:var(--warn);}
+  .fails{display:flex;flex-direction:column;gap:6px;}
+  .fails .row{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12px;color:var(--text-dim);}
+  .fails .tag{width:134px;flex-shrink:0;text-align:center;}
+  .cmp .pro h5{color:var(--good);}
+  .cmp .con h5{color:var(--warn);}
+  .flow3{display:flex;align-items:stretch;gap:6px;margin-bottom:14px;}
+  .flow3 .card{flex:1;padding:12px;}
+  .flow3 .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .flow3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:6px;}
+  .flow3 p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .flow3 .arr{align-self:center;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:16px;}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+
+  /* Tech26 additions */
+  .dia{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .dia .row{display:flex;align-items:center;gap:8px;padding:14px 12px;}
+  .dia .row.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .dia .node{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .dia .node small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .dia .link{width:104px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;}
+  .dia .link i{display:block;font-style:normal;font-size:16px;color:var(--accent);line-height:1.1;}
+  .stack3{display:flex;gap:10px;margin-bottom:14px;}
+  .stack3 .card{flex:1;padding:12px;}
+  .stack3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:5px;}
+  .stack3 p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .facts{display:flex;flex-direction:column;gap:8px;}
+  .facts .card{padding:10px 14px;font-size:12.5px;color:var(--text-dim);line-height:1.45;}
+  .facts .card b{color:var(--text);font-weight:500;}
+  .states{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;}
+  .states .st{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 9px;border-radius:8px;border:1px solid var(--accent-line);background:var(--accent-soft);color:#C4B5FD;}
+  .states .st.ok{background:rgba(52,211,153,0.12);color:var(--good);border-color:rgba(52,211,153,0.3);}
+  .states .st.no{background:rgba(248,113,113,0.12);color:var(--bad);border-color:rgba(248,113,113,0.3);}
+  .states .st.pause{background:rgba(251,191,36,0.12);color:var(--warn);border-color:rgba(251,191,36,0.3);}
+  .states .ar{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .orch{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .orch .rq{font-size:12px;color:var(--text-dim);margin-bottom:8px;text-align:center;}
+  .orch .vl{width:1px;height:12px;background:var(--accent-line);}
+  .orch .hl{width:78%;height:1px;background:var(--accent-line);}
+  .orch .br{display:flex;gap:10px;width:100%;}
+  .orch .br .card{flex:1;padding:11px 10px;text-align:center;position:relative;}
+  .orch .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .orch .br p{font-size:12px;color:var(--text-dim);line-height:1.35;}
+  .orch .br .v{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;margin-top:5px;}
+  .orch .drop{display:flex;justify-content:space-around;width:78%;}
+  .orch .drop i{display:block;width:1px;height:12px;background:var(--accent-line);}
+
+  /* Tech34 additions */
+  .svgcard{padding:10px 12px;margin-bottom:14px;}
+  .svgcard svg{display:block;width:100%;height:auto;}
+  .svgcard text{font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#9CA3AF;}
+  .svgcard text.hi{fill:#C4B5FD;}
+  .svgcard text.gd{fill:#34D399;}
+  .dtable{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+  .dtable .card{display:flex;align-items:center;gap:10px;padding:9px 12px;}
+  .dtable .if{width:128px;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);line-height:1.35;}
+  .dtable .ar{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:13px;flex-shrink:0;}
+  .dtable .do{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;line-height:1.3;}
+  .dtable .do small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-dim);margin-top:1px;}
+  .dtable .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .stack3 .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+
+  /* Tech43 additions */
+  .svgcard text.bd{fill:#F87171;}
+  .svgcard text.wn{fill:#FBBF24;}
+  .cmp .bad h5{color:var(--bad);}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .grid4 .card{padding:14px;}
+  .grid4 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:5px;}
+  .grid4 .t{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;line-height:1.3;}
+  .grid4 p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="content">
+    <div class="num-badge mono">RAG DEEP DIVE</div>
+    <div class="divider"></div>
+    <h1>Chunking Strategies for RAG — <span>The Most Underrated Decision in Your Pipeline</span></h1>
+    <p class="sub">How you cut documents into pieces decides what your retriever can find and what your model gets to read.</p>
+    <div class="chiprow">
+      <div class="pill">Fixed-size</div>
+      <div class="pill">Recursive</div>
+      <div class="pill">Semantic</div>
+      <div class="pill">Parent-child</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>01</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="content">
+    <div class="kicker">Why chunking matters</div>
+    <h2>The Goldilocks Problem</h2>
+    <p class="desc">The chunk is the unit of search and the unit of context your LLM reads. Size changes both.</p>
+    <div class="svgcard card">
+      <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Same document cut into one huge chunk, two balanced chunks, or many tiny chunks">
+        <text x="0" y="12" class="bd">TOO BIG</text>
+        <text x="146" y="12" class="gd">JUST RIGHT</text>
+        <text x="292" y="12" class="wn">TOO SMALL</text>
+        <g fill="#2C3345">
+          <rect x="6" y="26" width="116" height="5" rx="2"/><rect x="6" y="38" width="116" height="5" rx="2"/>
+          <rect x="6" y="50" width="116" height="5" rx="2"/><rect x="6" y="62" width="116" height="5" rx="2"/>
+          <rect x="6" y="74" width="116" height="5" rx="2"/><rect x="6" y="86" width="116" height="5" rx="2"/>
+          <rect x="6" y="98" width="116" height="5" rx="2"/><rect x="6" y="110" width="116" height="5" rx="2"/>
+          <rect x="152" y="26" width="116" height="5" rx="2"/><rect x="152" y="38" width="116" height="5" rx="2"/>
+          <rect x="152" y="50" width="116" height="5" rx="2"/><rect x="152" y="62" width="116" height="5" rx="2"/>
+          <rect x="152" y="74" width="116" height="5" rx="2"/><rect x="152" y="86" width="116" height="5" rx="2"/>
+          <rect x="152" y="98" width="116" height="5" rx="2"/><rect x="152" y="110" width="116" height="5" rx="2"/>
+          <rect x="298" y="26" width="116" height="5" rx="2"/><rect x="298" y="38" width="116" height="5" rx="2"/>
+          <rect x="298" y="50" width="116" height="5" rx="2"/><rect x="298" y="62" width="116" height="5" rx="2"/>
+          <rect x="298" y="74" width="116" height="5" rx="2"/><rect x="298" y="86" width="116" height="5" rx="2"/>
+          <rect x="298" y="98" width="116" height="5" rx="2"/><rect x="298" y="110" width="116" height="5" rx="2"/>
+        </g>
+        <rect x="0" y="20" width="128" height="102" rx="6" fill="rgba(248,113,113,0.08)" stroke="#F87171" stroke-dasharray="4 3"/>
+        <g fill="rgba(52,211,153,0.10)" stroke="#34D399">
+          <rect x="146" y="20" width="128" height="50" rx="6"/>
+          <rect x="146" y="72" width="128" height="50" rx="6"/>
+        </g>
+        <g fill="none" stroke="#FBBF24">
+          <rect x="292" y="22" width="128" height="11" rx="3"/><rect x="292" y="34" width="128" height="11" rx="3"/>
+          <rect x="292" y="46" width="128" height="11" rx="3"/><rect x="292" y="58" width="128" height="11" rx="3"/>
+          <rect x="292" y="70" width="128" height="11" rx="3"/><rect x="292" y="82" width="128" height="11" rx="3"/>
+          <rect x="292" y="94" width="128" height="11" rx="3"/><rect x="292" y="106" width="128" height="11" rx="3"/>
+        </g>
+        <text x="0" y="142">blurry match</text>
+        <text x="146" y="142">focused match</text>
+        <text x="292" y="142">context lost</text>
+      </svg>
+    </div>
+    <div class="cmp">
+      <div class="card bad"><h5>TOO BIG</h5><p>Diluted embeddings: one vector averages many topics. Wasted context: unrelated text fills the prompt.</p></div>
+      <div class="card bad"><h5>TOO SMALL</h5><p>Lost meaning: a fragment without its surroundings. Broken references: "it" and "above" point to nothing.</p></div>
+    </div>
+    <p class="quote-line">Aim for <span>one idea</span> per chunk.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>02</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="content">
+    <div class="kicker">Strategy 1</div>
+    <h2>Fixed-Size with Overlap</h2>
+    <p class="desc">Cut every N tokens or characters, and let neighbouring chunks share a little text.</p>
+    <div class="svgcard card">
+      <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three overlapping fixed-size windows over a document">
+        <text x="0" y="12">document, left to right</text>
+        <rect x="0" y="20" width="420" height="18" rx="4" fill="#161B26" stroke="#232838"/>
+        <rect x="0" y="46" width="180" height="22" rx="6" fill="rgba(139,92,246,0.12)" stroke="#8B5CF6"/>
+        <rect x="150" y="74" width="180" height="22" rx="6" fill="rgba(139,92,246,0.12)" stroke="#8B5CF6"/>
+        <rect x="300" y="102" width="120" height="22" rx="6" fill="rgba(139,92,246,0.12)" stroke="#8B5CF6"/>
+        <rect x="150" y="20" width="30" height="76" fill="rgba(251,191,36,0.28)"/>
+        <rect x="300" y="20" width="30" height="104" fill="rgba(251,191,36,0.28)"/>
+        <text x="8" y="61" class="hi">chunk 1</text>
+        <text x="190" y="89" class="hi">chunk 2</text>
+        <text x="338" y="117" class="hi">chunk 3</text>
+        <text x="0" y="144" class="wn">amber = overlap, shared text</text>
+        <text x="420" y="144" text-anchor="end">illustrative</text>
+      </svg>
+    </div>
+    <div class="cmp">
+      <div class="card pro"><h5>SIMPLE, PREDICTABLE</h5><p>Uniform sizes, easy to reason about, cheap to run. A sentence on a boundary still appears whole in one chunk.</p></div>
+      <div class="card con"><h5>TRADE-OFF</h5><p>Ignores structure, so it can still cut mid-idea. Overlap stores some text twice.</p></div>
+    </div>
+    <p class="note">COMMON STARTING POINT: A FEW HUNDRED TOKENS, SOME OVERLAP. THEN TUNE.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>03</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="content">
+    <div class="kicker">Strategy 2</div>
+    <h2>Recursive, Structure-Aware</h2>
+    <p class="desc">Try the biggest natural boundary first. Fall back to a smaller one only when a piece is still too large.</p>
+    <div class="tips" style="margin-bottom:16px;">
+      <div class="card"><div class="n">01</div><div><h5>Headings and sections</h5><p>Split on #, ## or &lt;h2&gt; first, so each section stays whole.</p></div></div>
+      <div class="card"><div class="n">02</div><div><h5>Paragraphs</h5><p>Section still too big? Split on blank lines.</p></div></div>
+      <div class="card"><div class="n">03</div><div><h5>Sentences</h5><p>Last resort: split at sentence ends, then words.</p></div></div>
+    </div>
+    <div class="pills">
+      <div class="pill">Markdown headings</div>
+      <div class="pill">HTML tags</div>
+      <div class="pill">Code functions</div>
+      <div class="pill">Tables</div>
+    </div>
+    <p class="quote-line">Keep what the author <span>grouped together</span>, together.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>04</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="content">
+    <div class="kicker">Strategy 3</div>
+    <h2>Semantic Chunking</h2>
+    <p class="desc">Embed each sentence, compare neighbours, and start a new chunk where similarity drops.</p>
+    <div class="svgcard card">
+      <svg viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrative line chart of similarity between consecutive sentences with two dips marked as splits">
+        <text x="0" y="12">similarity</text>
+        <text x="420" y="12" text-anchor="end" class="wn">illustrative</text>
+        <path d="M30 120 H414" stroke="#232838" stroke-width="1.5"/>
+        <path d="M30 67.2 H414" stroke="#6B7280" stroke-dasharray="4 3"/>
+        <text x="300" y="82">threshold</text>
+        <path d="M185.6 24 V120" stroke="#8B5CF6" stroke-dasharray="3 3"/>
+        <path d="M372.6 24 V120" stroke="#8B5CF6" stroke-dasharray="3 3"/>
+        <polyline points="36,41.3 73.4,45.1 110.8,38.4 148.2,43.2 185.6,86.4 223,47 260.4,40.3 297.8,44.2 335.2,41.3 372.6,91.2 410,43.2" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <g fill="#8B5CF6">
+          <circle cx="36" cy="41.3" r="3.5"/><circle cx="73.4" cy="45.1" r="3.5"/><circle cx="110.8" cy="38.4" r="3.5"/>
+          <circle cx="148.2" cy="43.2" r="3.5"/><circle cx="223" cy="47" r="3.5"/><circle cx="260.4" cy="40.3" r="3.5"/>
+          <circle cx="297.8" cy="44.2" r="3.5"/><circle cx="335.2" cy="41.3" r="3.5"/><circle cx="410" cy="43.2" r="3.5"/>
+        </g>
+        <g fill="#F87171">
+          <circle cx="185.6" cy="86.4" r="4"/><circle cx="372.6" cy="91.2" r="4"/>
+        </g>
+        <text x="185.6" y="136" text-anchor="middle" class="hi">split</text>
+        <text x="372.6" y="136" text-anchor="middle" class="hi">split</text>
+        <text x="30" y="154">consecutive sentence pairs →</text>
+      </svg>
+    </div>
+    <div class="flow3">
+      <div class="card"><h5>1 · EMBED</h5><p>Each sentence gets a vector.</p></div>
+      <div class="arr">→</div>
+      <div class="card"><h5>2 · COMPARE</h5><p>Similarity of neighbours.</p></div>
+      <div class="arr">→</div>
+      <div class="card hot"><h5>3 · SPLIT</h5><p>Where it dips: a topic shift.</p></div>
+    </div>
+    <div class="facts">
+      <div class="card"><b>Trade-off.</b> Extra embedding work at ingestion, and the threshold needs tuning. Gains over simpler splitting are not guaranteed, so test it.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>05</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="content">
+    <div class="kicker">Strategy 4</div>
+    <h2>Parent-Child (Small-to-Big)</h2>
+    <p class="desc">Search with small pieces for precision. Hand the LLM the larger section they came from.</p>
+    <div class="svgcard card">
+      <svg viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Query matches a small child chunk, and the larger parent section is sent to the LLM">
+        <rect x="0" y="36" width="82" height="36" rx="8" fill="#161B26" stroke="#232838"/>
+        <text x="41" y="58" text-anchor="middle">query</text>
+        <path d="M84 54 H118" stroke="#8B5CF6" stroke-width="2"/>
+        <path d="M112 49 L119 54 L112 59" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <rect x="110" y="8" width="200" height="122" rx="10" fill="rgba(255,255,255,0.02)" stroke="#6B7280" stroke-dasharray="4 3"/>
+        <text x="122" y="25">parent section</text>
+        <rect x="122" y="34" width="84" height="40" rx="6" fill="rgba(139,92,246,0.25)" stroke="#8B5CF6"/>
+        <text x="164" y="51" text-anchor="middle" class="hi">child 1</text>
+        <text x="164" y="66" text-anchor="middle" class="hi">match</text>
+        <rect x="214" y="34" width="84" height="40" rx="6" fill="#161B26" stroke="#232838"/>
+        <text x="256" y="58" text-anchor="middle">child 2</text>
+        <rect x="122" y="82" width="84" height="40" rx="6" fill="#161B26" stroke="#232838"/>
+        <text x="164" y="106" text-anchor="middle">child 3</text>
+        <rect x="214" y="82" width="84" height="40" rx="6" fill="#161B26" stroke="#232838"/>
+        <text x="256" y="106" text-anchor="middle">child 4</text>
+        <path d="M312 69 H334" stroke="#8B5CF6" stroke-width="2"/>
+        <path d="M328 64 L335 69 L328 74" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+        <rect x="338" y="51" width="82" height="36" rx="8" fill="rgba(139,92,246,0.12)" stroke="rgba(139,92,246,0.35)"/>
+        <text x="379" y="73" text-anchor="middle" class="hi">LLM</text>
+        <text x="0" y="152">match the child, send the parent</text>
+        <text x="420" y="152" text-anchor="end">illustrative</text>
+      </svg>
+    </div>
+    <div class="cmp">
+      <div class="card new"><h5>SEARCH SMALL</h5><p>Short child chunks give sharp, focused embeddings.</p></div>
+      <div class="card"><h5>ANSWER BIG</h5><p>The parent restores the surrounding context for the model.</p></div>
+    </div>
+    <div class="facts">
+      <div class="card"><b>Cost.</b> You store two levels and keep a child-to-parent mapping.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>06</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide s7">
+  <div class="content">
+    <div class="kicker">Strategy 5</div>
+    <h2>Contextual Chunks</h2>
+    <p class="desc">A chunk read alone loses its subject. Prepend where it came from, then embed.</p>
+    <div class="code">
+      <div class="l c"># before: embedded as-is (illustrative)</div>
+      <div class="l bad e">It rises to 20 days after the change.</div>
+    </div>
+    <div class="code">
+      <div class="l c"># after: context prepended, then embedded</div>
+      <div class="l k">[Handbook &gt; Parental Leave Policy &gt; Duration]</div>
+      <div class="l s">It rises to 20 days after the change.</div>
+    </div>
+    <div class="cmp">
+      <div class="card"><h5>TITLE / SECTION PATH</h5><p>Cheap and deterministic. Keeps "the policy" tied to its name.</p></div>
+      <div class="card new"><h5>GENERATED SUMMARY</h5><p>A short LLM-written note per chunk. Richer, but costs a call per chunk.</p></div>
+    </div>
+    <p class="quote-line">So "<span>it</span>" and "<span>the policy</span>" keep their meaning.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>07</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide s8">
+  <div class="content">
+    <div class="kicker">Special content</div>
+    <h2>Not Everything Is Prose</h2>
+    <p class="desc">Each content type has its own natural unit. Chunk by that unit, not by character count.</p>
+    <div class="grid4">
+      <div class="card"><h5>TABLES</h5><div class="t">Keep the header</div><p>Repeat the header with every group of rows. Never cut a row in half.</p></div>
+      <div class="card"><h5>CODE</h5><div class="t">Split by function or class</div><p>Keep each signature with its body so a chunk stands on its own.</p></div>
+      <div class="card"><h5>PDFs</h5><div class="t">Parse the layout first</div><p>Recover columns, headings and tables before you chunk the text.</p></div>
+      <div class="card"><h5>SLIDES AND IMAGES</h5><div class="t">Captions and OCR</div><p>Turn visuals into searchable text with captions, alt text or OCR.</p></div>
+    </div>
+    <p class="quote-line">Bad parsing makes <span>every strategy</span> worse.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>08</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide s9">
+  <div class="content">
+    <div class="kicker">Decision guide</div>
+    <h2>How to Choose and Test</h2>
+    <p class="desc">Let your own data pick the winner.</p>
+    <div class="tips" style="margin-bottom:14px;">
+      <div class="card"><div class="n">01</div><div><h5>Build a labelled question set</h5><p>Real questions, each paired with the passage that answers it.</p></div></div>
+      <div class="card"><div class="n">02</div><div><h5>Compare strategies</h5><p>Same questions: retrieval recall and answer quality.</p></div></div>
+      <div class="card"><div class="n">03</div><div><h5>Keep metadata on every chunk</h5><p>Source, section and date, for filtering and citations.</p></div></div>
+      <div class="card"><div class="n">04</div><div><h5>Version your chunking config</h5><p>So any result can be reproduced or rolled back.</p></div></div>
+    </div>
+    <div class="code">
+      <div class="l c"># illustrative chunking config</div>
+      <div class="l"><span class="k">strategy:</span> recursive  <span class="k">size:</span> 512  <span class="k">overlap:</span> 64</div>
+      <div class="l"><span class="k">version:</span> 2026-12-a</div>
+    </div>
+    <p class="quote-line">Don't guess the chunker. <span>Measure it.</span></p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>09</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide s10">
+  <div class="content">
+    <div class="kicker">Takeaway</div>
+    <p class="bigquote">Garbage chunks in, <span>confident garbage out.</span></p>
+    <p class="sub">Your retriever can only find what you stored. Chunk with care, then test it.</p>
+    <div class="recap">
+      <div class="item"><div class="chk">✓</div>One idea per chunk, cut along real structure</div>
+      <div class="item"><div class="chk">✓</div>Add context and metadata before you embed</div>
+      <div class="item"><div class="chk">✓</div>Measure strategies on your own questions</div>
+    </div>
+    <div class="follow card">
+      <div class="av">VP</div>
+      <div class="txt"><h5>Vijay Pradeep</h5><p>Senior AI Architect — follow for the next deep dive</p></div>
+    </div>
+    <p class="note" style="margin-top:14px;">Chunking is a design decision, not a default.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>10</em> / 10</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agent-to-Agent Protocols</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --accent:#8B5CF6;
+    --accent-soft:rgba(139,92,246,0.12);
+    --accent-line:rgba(139,92,246,0.35);
+    --text:#F4F3F8;
+    --text-dim:#9CA3AF;
+    --text-dimmer:#6B7280;
+    --panel:#12161F;
+    --panel-2:#161B26;
+    --border:#232838;
+    --good:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:0;background:#05070A;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(139,92,246,0.16) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, rgba(139,92,246,0.10) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .content{position:relative;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;min-height:0;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block;}
+  /* Footer */
+  .footer{
+    position:relative;
+    padding:14px 40px 22px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer .line{
+    position:absolute;
+    top:0;left:40px;right:40px;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(139,92,246,0.05) 100%);
+  }
+  .footer .author{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .footer .author b{color:var(--text);font-weight:500;}
+  .footer .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dimmer);
+  }
+  .footer .num em{color:var(--accent);font-style:normal;}
+
+  /* Generic bits */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:20px;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
+    color:#C4B5FD;
+    width:fit-content;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+  .tag.good{background:rgba(52,211,153,0.12);color:var(--good);border:1px solid rgba(52,211,153,0.3);}
+  .tag.warn{background:rgba(251,191,36,0.12);color:var(--warn);border:1px solid rgba(251,191,36,0.3);}
+  .tag.bad{background:rgba(248,113,113,0.12);color:var(--bad);border:1px solid rgba(248,113,113,0.3);}
+  .tag.accent{background:var(--accent-soft);color:#C4B5FD;border:1px solid var(--accent-line);}
+
+
+  h2{font-size:27px;margin-bottom:10px;line-height:1.2;}
+  .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:18px;max-width:450px;}
+  .quote-line{font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);line-height:1.4;}
+  .quote-line span{color:var(--accent);}
+  .note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.02em;}
+
+  /* S1 */
+  .s1 .content{justify-content:center;padding-top:0;}
+  .s1 .num-badge{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.1em;margin-bottom:22px;}
+  .s1 .divider{width:64px;height:3px;background:var(--accent);border-radius:2px;margin:0 0 26px 0;}
+  .s1 h1{font-size:42px;line-height:1.14;margin-bottom:18px;}
+  .s1 h1 span{color:var(--accent);}
+  .s1 .sub{font-size:16px;color:var(--text-dim);line-height:1.55;max-width:430px;margin-bottom:30px;}
+  .s1 .chiprow{display:flex;flex-wrap:wrap;gap:8px;}
+
+  .cmp{display:flex;gap:12px;margin-bottom:14px;}
+  .cmp .card{flex:1;padding:14px;}
+  .cmp h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;margin-bottom:6px;color:var(--text-dimmer);}
+  .cmp .new h5{color:var(--accent);}
+  .cmp p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .cmp .new{border-color:var(--accent-line);background:var(--accent-soft);}
+  .cmp .new p{color:var(--text);}
+
+  .loop{display:flex;flex-direction:column;gap:0;margin-bottom:14px;}
+  .lstep{display:flex;gap:12px;align-items:center;padding:11px 14px;}
+  .lstep .dot{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#C4B5FD;}
+  .lstep h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .lstep p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .lcon{width:1px;height:10px;background:var(--border);margin-left:27px;}
+  .feedback{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;padding:9px 14px;border:1px dashed var(--accent-line);border-radius:10px;}
+
+  .cols{display:flex;gap:12px;margin-bottom:14px;}
+  .cols .card{flex:1;padding:16px 14px;}
+  .cols h5{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;margin-bottom:12px;}
+  .cols .g h5{color:var(--good);} .cols .o h5{color:var(--warn);}
+  .cols .g{border-color:rgba(52,211,153,0.3);} .cols .o{border-color:rgba(251,191,36,0.3);}
+  .cols ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .cols li{font-size:13px;color:var(--text);padding:9px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);line-height:1.3;}
+  .cols li span{display:block;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .cols .o li{color:var(--text-dim);}
+
+  .route{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .route .rq{width:100%;text-align:center;padding:10px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .route .vl{width:1px;height:10px;background:var(--accent-line);}
+  .route .rt{padding:9px 24px;border-radius:10px;background:var(--accent);color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(139,92,246,0.4);}
+  .route .br{display:flex;gap:12px;width:100%;margin-top:10px;}
+  .route .br .card{flex:1;padding:11px 12px;}
+  .route .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .route .br .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:4px;}
+  .route .br p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .route .fast .lbl{color:var(--good);} .route .slow{border-color:var(--accent-line);background:var(--accent-soft);} .route .slow .lbl{color:#C4B5FD;}
+  .tips{display:flex;flex-direction:column;gap:8px;}
+  .tips .card{display:flex;gap:12px;align-items:center;padding:10px 14px;}
+  .tips .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);width:22px;flex-shrink:0;}
+  .tips h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .tips p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S10 */
+  .s10 .content{justify-content:center;align-items:flex-start;padding-top:0;}
+  .s10 .bigquote{font-family:'Space Grotesk',sans-serif;font-size:29px;line-height:1.32;font-weight:700;margin-bottom:22px;}
+  .s10 .bigquote span{color:var(--accent);}
+  .s10 .sub{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:430px;margin-bottom:26px;}
+  .s10 .recap{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;width:100%;}
+  .s10 .recap .item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);}
+  .s10 .recap .chk{width:18px;height:18px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent);flex-shrink:0;}
+  .s10 .follow{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--accent-line);width:100%;}
+  .s10 .follow .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4C1D95);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;}
+  .s10 .follow h5{font-size:13px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .s10 .follow p{font-size:12px;color:var(--text-dim);}
+
+  /* Tech18 additions */
+  .code{background:#0A0D13;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.55;color:var(--text);margin-bottom:14px;overflow:hidden;}
+  .code .l{white-space:pre;min-height:18px;}
+  .code .l.bad{background:rgba(248,113,113,0.12);margin:0 -16px;padding:0 16px;}
+  .code .c{color:var(--text-dimmer);}
+  .code .k{color:#C4B5FD;}
+  .code .s{color:var(--good);}
+  .code .e{color:var(--bad);}
+  .code .w{color:var(--warn);}
+  .fails{display:flex;flex-direction:column;gap:6px;}
+  .fails .row{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12px;color:var(--text-dim);}
+  .fails .tag{width:134px;flex-shrink:0;text-align:center;}
+  .cmp .pro h5{color:var(--good);}
+  .cmp .con h5{color:var(--warn);}
+  .flow3{display:flex;align-items:stretch;gap:6px;margin-bottom:14px;}
+  .flow3 .card{flex:1;padding:12px;}
+  .flow3 .card.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .flow3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:6px;}
+  .flow3 p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .flow3 .arr{align-self:center;color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:16px;}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+
+  /* Tech26 additions */
+  .dia{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .dia .row{display:flex;align-items:center;gap:8px;padding:14px 12px;}
+  .dia .row.hot{border-color:var(--accent-line);background:var(--accent-soft);}
+  .dia .node{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .dia .node small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .dia .link{width:104px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;}
+  .dia .link i{display:block;font-style:normal;font-size:16px;color:var(--accent);line-height:1.1;}
+  .stack3{display:flex;gap:10px;margin-bottom:14px;}
+  .stack3 .card{flex:1;padding:12px;}
+  .stack3 h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:var(--accent);margin-bottom:5px;}
+  .stack3 p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .facts{display:flex;flex-direction:column;gap:8px;}
+  .facts .card{padding:10px 14px;font-size:12.5px;color:var(--text-dim);line-height:1.45;}
+  .facts .card b{color:var(--text);font-weight:500;}
+  .states{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;}
+  .states .st{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 9px;border-radius:8px;border:1px solid var(--accent-line);background:var(--accent-soft);color:#C4B5FD;}
+  .states .st.ok{background:rgba(52,211,153,0.12);color:var(--good);border-color:rgba(52,211,153,0.3);}
+  .states .st.no{background:rgba(248,113,113,0.12);color:var(--bad);border-color:rgba(248,113,113,0.3);}
+  .states .st.pause{background:rgba(251,191,36,0.12);color:var(--warn);border-color:rgba(251,191,36,0.3);}
+  .states .ar{color:var(--accent);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .orch{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .orch .rq{font-size:12px;color:var(--text-dim);margin-bottom:8px;text-align:center;}
+  .orch .vl{width:1px;height:12px;background:var(--accent-line);}
+  .orch .hl{width:78%;height:1px;background:var(--accent-line);}
+  .orch .br{display:flex;gap:10px;width:100%;}
+  .orch .br .card{flex:1;padding:11px 10px;text-align:center;position:relative;}
+  .orch .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .orch .br p{font-size:12px;color:var(--text-dim);line-height:1.35;}
+  .orch .br .v{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;margin-top:5px;}
+  .orch .drop{display:flex;justify-content:space-around;width:78%;}
+  .orch .drop i{display:block;width:1px;height:12px;background:var(--accent-line);}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="content">
+    <div class="num-badge mono">SERIES · TECHNICAL DEEP DIVE 26</div>
+    <div class="divider"></div>
+    <h1>Agent-to-Agent Protocols — <span>How AI Agents Will Talk to Each Other</span></h1>
+    <p class="sub">From custom glue code to open protocols: what it takes for agents from different teams and vendors to work together.</p>
+    <div class="chiprow">
+      <div class="pill">A2A</div>
+      <div class="pill">MCP</div>
+      <div class="pill">Interoperability</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>01</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="content">
+    <div class="kicker">The problem</div>
+    <h2>Agents Built Apart Can't Work Together</h2>
+    <p class="desc">Different teams, vendors and frameworks each ship their own agents. Coordinating them usually means custom glue.</p>
+    <div class="cols">
+      <div class="card o"><h5>TODAY</h5>
+        <ul>
+          <li>One-off integrations<span>Every pair of agents needs its own adapter</span></li>
+          <li>Framework lock-in<span>Agents only talk inside their own stack</span></li>
+          <li>Hidden assumptions<span>Formats, auth and errors differ everywhere</span></li>
+        </ul></div>
+      <div class="card g"><h5>WITH A STANDARD</h5>
+        <ul>
+          <li>Shared contract<span>One way to discover and call any agent</span></li>
+          <li>Swap the parts<span>Replace an agent without rewiring</span></li>
+          <li>Less glue<span>Integration effort grows slower</span></li>
+        </ul></div>
+    </div>
+    <p class="quote-line">Custom glue doesn't <span>scale</span>. Shared contracts do.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>02</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="content">
+    <div class="kicker">Two layers</div>
+    <h2>MCP vs A2A</h2>
+    <p class="desc">They solve different problems. Complementary, not competing.</p>
+    <div class="dia">
+      <div class="card row">
+        <div class="node">Agent<small>reasons, plans</small></div>
+        <div class="link"><i>↔</i>MCP</div>
+        <div class="node">Tools &amp; data<small>APIs, files, DBs</small></div>
+      </div>
+      <div class="card row hot">
+        <div class="node">Agent<small>client</small></div>
+        <div class="link"><i>↔</i>A2A</div>
+        <div class="node">Agent<small>remote, opaque</small></div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="card"><h5>MCP · AGENT ↔ TOOL</h5><p>Gives one agent hands: access to tools and context.</p></div>
+      <div class="card new"><h5>A2A · AGENT ↔ AGENT</h5><p>Lets agents delegate to peers they did not build.</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>03</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="content">
+    <div class="kicker">A2A in brief</div>
+    <h2>An Open Protocol for Agents</h2>
+    <p class="desc">Built on web standards you already run in production.</p>
+    <div class="stack3">
+      <div class="card"><h5>HTTP</h5><p>The transport. Works with existing infrastructure.</p></div>
+      <div class="card"><h5>JSON-RPC</h5><p>Structured requests and responses.</p></div>
+      <div class="card"><h5>SSE</h5><p>Server-sent events for streamed updates.</p></div>
+    </div>
+    <div class="facts">
+      <div class="card"><b>Announced by Google in April 2025.</b> Introduced as an open protocol with industry partners.</div>
+      <div class="card"><b>Later contributed to the Linux Foundation.</b> Moved toward neutral, community governance.</div>
+      <div class="card"><b>Reuses what exists.</b> No new transport to learn or secure.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>04</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="content">
+    <div class="kicker">Discovery</div>
+    <h2>The Agent Card</h2>
+    <p class="desc">A JSON document, commonly served at a well-known URL, that tells other agents who you are and how to call you.</p>
+    <div class="code">
+      <div class="l"><span class="c"># e.g. /.well-known/agent-card.json</span></div>
+      <div class="l">{</div>
+      <div class="l">  <span class="k">"name"</span>: <span class="s">"flight-finder"</span>,</div>
+      <div class="l">  <span class="k">"skills"</span>: [<span class="s">"search-flights"</span>],</div>
+      <div class="l">  <span class="k">"url"</span>: <span class="s">"https://agent.example/a2a"</span>,</div>
+      <div class="l">  <span class="k">"auth"</span>: {<span class="k">"scheme"</span>: <span class="s">"bearer"</span>}</div>
+      <div class="l">}</div>
+    </div>
+    <div class="pills">
+      <div class="pill">name</div>
+      <div class="pill">skills</div>
+      <div class="pill">endpoint</div>
+      <div class="pill">auth requirements</div>
+    </div>
+    <p class="note">ILLUSTRATIVE · FIELD NAMES DIFFER ACROSS SPEC VERSIONS</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>05</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="content">
+    <div class="kicker">Tasks</div>
+    <h2>Tasks &amp; Their Lifecycle</h2>
+    <p class="desc">The client agent sends a task. The remote agent works on it and reports back.</p>
+    <div class="states">
+      <span class="st">submitted</span><span class="ar">→</span>
+      <span class="st">working</span><span class="ar">→</span>
+      <span class="st pause">input-required</span><span class="ar">→</span>
+      <span class="st ok">completed</span><span class="st no">failed</span>
+    </div>
+    <div class="loop">
+      <div class="card lstep"><div class="dot">1</div><div><h5>Client sends a task</h5><p>A goal plus the context the remote agent needs.</p></div></div>
+      <div class="lcon"></div>
+      <div class="card lstep"><div class="dot">2</div><div><h5>Remote agent reports status</h5><p>Status updates, or a question when it needs more input.</p></div></div>
+      <div class="lcon"></div>
+      <div class="card lstep"><div class="dot">3</div><div><h5>Results come back as artifacts</h5><p>Outputs such as documents, data or files.</p></div></div>
+    </div>
+    <p class="note">STATE NAMES ILLUSTRATIVE · CHECK THE CURRENT SPEC</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>06</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide s7">
+  <div class="content">
+    <div class="kicker">Real-world work</div>
+    <h2>Long-Running &amp; Streaming</h2>
+    <p class="desc">Some tasks finish in seconds. Others take minutes or hours.</p>
+    <div class="cmp">
+      <div class="card new"><h5>STREAMING</h5><p>Progress and partial results arrive over a live connection while the task runs.</p></div>
+      <div class="card"><h5>PUSH NOTIFICATIONS</h5><p>For slow tasks, the remote agent calls back when something changes.</p></div>
+    </div>
+    <div class="card" style="padding:14px 16px;">
+      <div class="mono" style="font-size:11px;color:var(--accent);letter-spacing:0.06em;margin-bottom:8px;">AGENTS STAY OPAQUE</div>
+      <div class="cols" style="margin-bottom:0;">
+        <div class="card g" style="padding:12px;"><h5 style="margin-bottom:8px;">SHARED</h5><ul><li>Results<span>Artifacts and status</span></li></ul></div>
+        <div class="card o" style="padding:12px;"><h5 style="margin-bottom:8px;">KEPT PRIVATE</h5><ul><li>Internals<span>Memory, tools, reasoning</span></li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>07</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide s8">
+  <div class="content">
+    <div class="kicker">Example flow</div>
+    <h2>A Trip, Planned by Many Agents</h2>
+    <p class="desc">An orchestrator delegates to specialists built by different vendors.</p>
+    <div class="orch">
+      <div class="rq">"Book me a trip to Lisbon"</div>
+      <div class="rt" style="padding:9px 24px;border-radius:10px;background:var(--accent);color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(139,92,246,0.4);">Travel orchestrator</div>
+      <div class="vl"></div>
+      <div class="hl"></div>
+      <div class="drop"><i></i><i></i><i></i></div>
+      <div class="br">
+        <div class="card"><h5>Flights</h5><p>Search and price</p><div class="v">vendor A</div></div>
+        <div class="card"><h5>Hotels</h5><p>Match and hold</p><div class="v">vendor B</div></div>
+        <div class="card"><h5>Payments</h5><p>Charge and confirm</p><div class="v">vendor C</div></div>
+      </div>
+    </div>
+    <p class="quote-line">Each one is found by its <span>Agent Card</span>, called as a <span>task</span>.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>08</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide s9">
+  <div class="content">
+    <div class="kicker">Open questions</div>
+    <h2>Risks &amp; Open Questions</h2>
+    <p class="desc">The protocol is the easy part. Trust is harder.</p>
+    <div class="tips">
+      <div class="card"><div class="n">01</div><div><h5>Authentication and trust</h5><p>How does one agent verify another, and what may it ask for?</p></div></div>
+      <div class="card"><div class="n">02</div><div><h5>Prompt injection in transit</h5><p>Untrusted text can pass from agent to agent.</p></div></div>
+      <div class="card"><div class="n">03</div><div><h5>Accountability</h5><p>Who is responsible when a chain of agents fails?</p></div></div>
+      <div class="card"><div class="n">04</div><div><h5>Cost loops</h5><p>Agents calling agents can spiral without limits.</p></div></div>
+      <div class="card"><div class="n">05</div><div><h5>Standards still evolving</h5><p>Competing approaches may converge, or may not.</p></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>09</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide s10">
+  <div class="content">
+    <div class="kicker">Takeaway</div>
+    <p class="bigquote">MCP gave agents <span>hands</span>. Agent-to-agent protocols give them <span>colleagues</span>.</p>
+    <p class="sub">Design agents as services other agents can discover, call and trust, within clear limits.</p>
+    <div class="recap">
+      <div class="item"><div class="chk">✓</div>MCP: agent to tools and data</div>
+      <div class="item"><div class="chk">✓</div>A2A: agent to agent, via cards and tasks</div>
+      <div class="item"><div class="chk">✓</div>Trust and limits remain open work</div>
+    </div>
+    <div class="follow card">
+      <div class="av">VP</div>
+      <div class="txt"><h5>Vijay Pradeep</h5><p>Senior AI Architect — follow for the next deep dive</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>10</em> / 10</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

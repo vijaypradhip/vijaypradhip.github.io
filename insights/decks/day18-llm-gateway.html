@@ -1,0 +1,671 @@
+<title>Day 18 — The LLM Gateway Pattern</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: 'DM Sans', sans-serif;
+    color: #E2E8F0;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+    font-weight: 400;
+  }
+
+  .slide-content {
+    padding: 40px 36px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: #10B981;
+    text-transform: uppercase;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .accent { color: #10B981; }
+  .dim { color: #94A3B8; }
+  .muted { color: #64748B; }
+  .surface { background: #141922; }
+  .surface-light { background: #1E2530; }
+
+  .code-block {
+    background: #141922;
+    border: 1px solid #1E293B;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #E2E8F0;
+    overflow: hidden;
+  }
+
+  .code-block .kw { color: #C084FC; }
+  .code-block .fn { color: #60A5FA; }
+  .code-block .str { color: #34D399; }
+  .code-block .cm { color: #64748B; }
+  .code-block .num { color: #F59E0B; }
+
+  .node-box {
+    background: #141922;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .node-box.highlight {
+    border-color: #10B981;
+    background: rgba(16,185,129,0.08);
+  }
+
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    font-size: 18px;
+  }
+
+  .metric-card {
+    background: #141922;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .metric-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .metric-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #fff;
+  }
+
+  .alert-banner {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #FCA5A5;
+  }
+
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #141922;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .rule-arrow {
+    color: #10B981;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .shield-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #141922;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .shield-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+</style>
+
+<!-- ====== SLIDE 1: COVER ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Cover</span>
+  <div class="slide">
+    <div class="slide-content" style="justify-content:center;gap:24px;">
+      <span class="tag">ARCHITECTURE PATTERN</span>
+      <h1 style="font-size:34px;">Stop Calling<br>LLM APIs Directly</h1>
+      <p style="font-size:15px;color:#94A3B8;line-height:1.6;">
+        The gateway pattern that saved us from vendor lock-in, cost surprises, and compliance nightmares.
+      </p>
+      <div style="margin-top:auto;display:flex;align-items:center;gap:12px;">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#10B981,#059669);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:#fff;">VP</div>
+        <div>
+          <div style="font-weight:500;font-size:14px;color:#fff;">Vijay Pradeep</div>
+          <div style="font-size:12px;color:#64748B;">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">1 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 2: THE PROBLEM ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">The Problem</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:16px;">
+      <span class="tag" style="font-size:10px;">THE PROBLEM</span>
+      <h2 style="font-size:24px;">12 Teams. 8 Integrations.<br>Zero Centralized Control.</h2>
+
+      <!-- Chaos diagram -->
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+        <!-- Teams column -->
+        <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:start;">
+          <!-- Left: Teams -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="node-box" style="font-size:12px;border-color:#3B82F6;"><span class="mono" style="color:#3B82F6;">Team A</span><br><span class="muted" style="font-size:10px;">OpenAI direct</span></div>
+            <div class="node-box" style="font-size:12px;border-color:#8B5CF6;"><span class="mono" style="color:#8B5CF6;">Team B</span><br><span class="muted" style="font-size:10px;">Azure OpenAI</span></div>
+            <div class="node-box" style="font-size:12px;border-color:#F59E0B;"><span class="mono" style="color:#F59E0B;">Team C</span><br><span class="muted" style="font-size:10px;">Anthropic</span></div>
+            <div class="node-box" style="font-size:12px;border-color:#EF4444;"><span class="mono" style="color:#EF4444;">Team D</span><br><span class="muted" style="font-size:10px;">Bedrock</span></div>
+            <div class="node-box" style="font-size:12px;border-color:#06B6D4;"><span class="mono" style="color:#06B6D4;">Team E</span><br><span class="muted" style="font-size:10px;">OpenAI (again)</span></div>
+          </div>
+          <!-- Middle: chaos arrows -->
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#EF4444;font-size:20px;padding-top:10px;">
+            <span style="transform:rotate(-20deg);">&rarr;</span>
+            <span style="transform:rotate(-8deg);">&rarr;</span>
+            <span>&rarr;</span>
+            <span style="transform:rotate(8deg);">&rarr;</span>
+            <span style="transform:rotate(20deg);">&rarr;</span>
+          </div>
+          <!-- Right: Providers -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="node-box" style="font-size:12px;">OpenAI</div>
+            <div class="node-box" style="font-size:12px;">Azure OpenAI</div>
+            <div class="node-box" style="font-size:12px;">Anthropic</div>
+            <div class="node-box" style="font-size:12px;">Bedrock</div>
+          </div>
+        </div>
+
+        <!-- Problem bullets -->
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FCA5A5;">
+            <span style="color:#EF4444;">&#x2717;</span> No shared rate limiting
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FCA5A5;">
+            <span style="color:#EF4444;">&#x2717;</span> No cost tracking across teams
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FCA5A5;">
+            <span style="color:#EF4444;">&#x2717;</span> No audit logs or compliance trail
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FCA5A5;">
+            <span style="color:#EF4444;">&#x2717;</span> No centralized API key management
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">2 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 3: THE GATEWAY ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">The Gateway</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:16px;">
+      <span class="tag" style="font-size:10px;">THE SOLUTION</span>
+      <h2 style="font-size:24px;">One Abstraction Layer.<br>Total Control.</h2>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+        <!-- Apps row -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div class="node-box" style="font-size:11px;">App A</div>
+          <div class="node-box" style="font-size:11px;">App B</div>
+          <div class="node-box" style="font-size:11px;">App C</div>
+          <div class="node-box" style="font-size:11px;">App D</div>
+        </div>
+
+        <div class="connector">&darr;&nbsp;&darr;&nbsp;&darr;&nbsp;&darr;</div>
+
+        <!-- Gateway -->
+        <div class="node-box highlight" style="padding:16px;font-size:15px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:#10B981;font-size:16px;">LLM Gateway</div>
+          <div style="display:flex;justify-content:center;gap:16px;margin-top:8px;">
+            <span class="mono" style="font-size:9px;color:#64748B;background:#1E2530;padding:3px 8px;border-radius:4px;">AUTH</span>
+            <span class="mono" style="font-size:9px;color:#64748B;background:#1E2530;padding:3px 8px;border-radius:4px;">ROUTING</span>
+            <span class="mono" style="font-size:9px;color:#64748B;background:#1E2530;padding:3px 8px;border-radius:4px;">BILLING</span>
+            <span class="mono" style="font-size:9px;color:#64748B;background:#1E2530;padding:3px 8px;border-radius:4px;">LOGGING</span>
+          </div>
+        </div>
+
+        <div class="connector">&darr;&nbsp;&darr;&nbsp;&darr;&nbsp;&darr;</div>
+
+        <!-- Providers row -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div class="node-box" style="font-size:11px;border-color:#3B82F6;">OpenAI</div>
+          <div class="node-box" style="font-size:11px;border-color:#C084FC;">Anthropic</div>
+          <div class="node-box" style="font-size:11px;border-color:#06B6D4;">Azure</div>
+          <div class="node-box" style="font-size:11px;border-color:#F59E0B;">Bedrock</div>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:#94A3B8;text-align:center;line-height:1.5;">
+        All requests flow through one gateway.<br>Add a provider in hours, not weeks.
+      </p>
+    </div>
+    <span class="slide-counter">3 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 4: UNIFIED API ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Unified API</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:16px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10B981;font-size:16px;font-weight:700;">1</div>
+        <span class="tag" style="font-size:10px;">CAPABILITY</span>
+      </div>
+      <h2 style="font-size:26px;">Unified API</h2>
+      <p style="font-size:14px;color:#94A3B8;line-height:1.5;">One API contract for all providers. Swap OpenAI for Anthropic without changing a single line of application code.</p>
+
+      <div class="code-block" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+        <div><span class="cm">// One interface, any provider</span></div>
+        <div style="margin-top:6px;"><span class="kw">const</span> response = <span class="kw">await</span> gateway.<span class="fn">complete</span>({</div>
+        <div>&nbsp;&nbsp;model: <span class="str">"default-reasoning"</span>,</div>
+        <div>&nbsp;&nbsp;messages: [{ role: <span class="str">"user"</span>,</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;content: prompt }],</div>
+        <div>&nbsp;&nbsp;budget: <span class="str">"team-analytics"</span>,</div>
+        <div>&nbsp;&nbsp;pii_check: <span class="num">true</span>,</div>
+        <div>});</div>
+        <div style="margin-top:12px;"><span class="cm">// Gateway resolves "default-reasoning"</span></div>
+        <div><span class="cm">// to the best provider based on</span></div>
+        <div><span class="cm">// cost, latency, and availability</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <div style="flex:1;background:#141922;border-radius:6px;padding:8px 12px;text-align:center;">
+          <div class="mono" style="font-size:9px;color:#64748B;letter-spacing:1px;">BEFORE</div>
+          <div style="font-size:13px;color:#FCA5A5;margin-top:4px;">8 SDKs, 8 configs</div>
+        </div>
+        <div style="flex:1;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:6px;padding:8px 12px;text-align:center;">
+          <div class="mono" style="font-size:9px;color:#64748B;letter-spacing:1px;">AFTER</div>
+          <div style="font-size:13px;color:#34D399;margin-top:4px;">1 SDK, 1 config</div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">4 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 5: COST CONTROL ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Cost Control</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10B981;font-size:16px;font-weight:700;">2</div>
+        <span class="tag" style="font-size:10px;">CAPABILITY</span>
+      </div>
+      <h2 style="font-size:26px;">Cost Control</h2>
+
+      <!-- Dashboard mockup -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="metric-card">
+          <div class="label">Today's Spend</div>
+          <div class="value">$847</div>
+          <div class="mono" style="font-size:10px;color:#10B981;">&#9650; on track</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">Monthly Budget</div>
+          <div class="value">$24K</div>
+          <div class="mono" style="font-size:10px;color:#64748B;">62% used</div>
+        </div>
+      </div>
+
+      <!-- Per-team bars -->
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="mono" style="font-size:10px;color:#64748B;letter-spacing:1px;">PER-TEAM USAGE</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span style="width:70px;color:#94A3B8;">Analytics</span>
+          <div style="flex:1;height:14px;background:#1E2530;border-radius:3px;overflow:hidden;">
+            <div style="width:72%;height:100%;background:linear-gradient(90deg,#10B981,#059669);border-radius:3px;"></div>
+          </div>
+          <span class="mono" style="color:#10B981;font-size:11px;">$8.2K</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span style="width:70px;color:#94A3B8;">Platform</span>
+          <div style="flex:1;height:14px;background:#1E2530;border-radius:3px;overflow:hidden;">
+            <div style="width:45%;height:100%;background:linear-gradient(90deg,#3B82F6,#2563EB);border-radius:3px;"></div>
+          </div>
+          <span class="mono" style="color:#3B82F6;font-size:11px;">$5.1K</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span style="width:70px;color:#94A3B8;">Search</span>
+          <div style="flex:1;height:14px;background:#1E2530;border-radius:3px;overflow:hidden;">
+            <div style="width:28%;height:100%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);border-radius:3px;"></div>
+          </div>
+          <span class="mono" style="color:#8B5CF6;font-size:11px;">$3.2K</span>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-banner">
+        <div style="font-weight:500;margin-bottom:4px;">&#9888; Alert: Runaway batch job detected</div>
+        <div style="font-size:12px;color:#94A3B8;">Team Analytics &mdash; 14,200 requests in 47 min. Estimated cost if unchecked: <strong style="color:#EF4444;">$12,400</strong>. Auto-throttled.</div>
+      </div>
+
+      <p style="font-size:13px;color:#94A3B8;line-height:1.5;margin-top:auto;">
+        Per-team budgets. Per-request cost tracking. Automatic alerts before the damage is done.
+      </p>
+    </div>
+    <span class="slide-counter">5 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 6: SMART ROUTING ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Smart Routing</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:16px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10B981;font-size:16px;font-weight:700;">3</div>
+        <span class="tag" style="font-size:10px;">CAPABILITY</span>
+      </div>
+      <h2 style="font-size:26px;">Smart Routing</h2>
+      <p style="font-size:14px;color:#94A3B8;line-height:1.5;">Route by cost, latency, or capability. The right model for each task.</p>
+
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center;">
+        <div class="rule-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;color:#fff;">Simple classification</div>
+            <div class="mono" style="font-size:10px;color:#64748B;margin-top:2px;">sentiment, tagging, extraction</div>
+          </div>
+          <span class="rule-arrow">&rarr;</span>
+          <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:6px;padding:6px 12px;text-align:center;">
+            <div class="mono" style="font-size:11px;color:#10B981;">Haiku</div>
+            <div style="font-size:10px;color:#64748B;">fast + cheap</div>
+          </div>
+        </div>
+
+        <div class="rule-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;color:#fff;">Complex reasoning</div>
+            <div class="mono" style="font-size:10px;color:#64748B;margin-top:2px;">analysis, synthesis, planning</div>
+          </div>
+          <span class="rule-arrow">&rarr;</span>
+          <div style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:6px;padding:6px 12px;text-align:center;">
+            <div class="mono" style="font-size:11px;color:#A78BFA;">Opus</div>
+            <div style="font-size:10px;color:#64748B;">accurate</div>
+          </div>
+        </div>
+
+        <div class="rule-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;color:#fff;">Sensitive data</div>
+            <div class="mono" style="font-size:10px;color:#64748B;margin-top:2px;">PII, PHI, patient records</div>
+          </div>
+          <span class="rule-arrow">&rarr;</span>
+          <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:6px;padding:6px 12px;text-align:center;">
+            <div class="mono" style="font-size:11px;color:#F59E0B;">On-Prem</div>
+            <div style="font-size:10px;color:#64748B;">air-gapped</div>
+          </div>
+        </div>
+
+        <div class="rule-row">
+          <div style="flex:1;">
+            <div style="font-size:13px;color:#fff;">High-volume batch</div>
+            <div class="mono" style="font-size:10px;color:#64748B;margin-top:2px;">embeddings, summarization</div>
+          </div>
+          <span class="rule-arrow">&rarr;</span>
+          <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:6px;padding:6px 12px;text-align:center;">
+            <div class="mono" style="font-size:11px;color:#3B82F6;">Sonnet</div>
+            <div style="font-size:10px;color:#64748B;">balanced</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">6 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 7: SECURITY & COMPLIANCE ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Security</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10B981;font-size:16px;font-weight:700;">4</div>
+        <span class="tag" style="font-size:10px;">CAPABILITY</span>
+      </div>
+      <h2 style="font-size:26px;">Security &amp; Compliance</h2>
+
+      <!-- Security layer diagram -->
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+        <div class="node-box" style="font-size:12px;text-align:left;padding:10px 14px;">
+          <span class="mono" style="color:#94A3B8;font-size:10px;">INCOMING REQUEST</span>
+        </div>
+
+        <div class="connector" style="font-size:14px;">&darr;</div>
+
+        <div class="shield-row">
+          <div class="shield-icon" style="background:rgba(239,68,68,0.15);color:#EF4444;">&#x1F6E1;</div>
+          <div>
+            <div style="color:#fff;font-weight:500;">PII Detection</div>
+            <div style="font-size:11px;color:#64748B;">Scan &amp; redact before data leaves network</div>
+          </div>
+        </div>
+
+        <div class="shield-row">
+          <div class="shield-icon" style="background:rgba(245,158,11,0.15);color:#F59E0B;">&#x1F512;</div>
+          <div>
+            <div style="color:#fff;font-weight:500;">Content Filtering</div>
+            <div style="font-size:11px;color:#64748B;">Block prompt injection, jailbreaks, policy violations</div>
+          </div>
+        </div>
+
+        <div class="shield-row">
+          <div class="shield-icon" style="background:rgba(59,130,246,0.15);color:#3B82F6;">&#x1F4DD;</div>
+          <div>
+            <div style="color:#fff;font-weight:500;">Audit Logging</div>
+            <div style="font-size:11px;color:#64748B;">Full input/output logging for compliance review</div>
+          </div>
+        </div>
+
+        <div class="shield-row">
+          <div class="shield-icon" style="background:rgba(16,185,129,0.15);color:#10B981;">&#x23F1;</div>
+          <div>
+            <div style="color:#fff;font-weight:500;">Rate Limiting</div>
+            <div style="font-size:11px;color:#64748B;">Per-user, per-team, per-application throttling</div>
+          </div>
+        </div>
+
+        <div class="connector" style="font-size:14px;">&darr;</div>
+
+        <div class="node-box highlight" style="font-size:12px;text-align:left;padding:10px 14px;">
+          <span class="mono" style="color:#10B981;font-size:10px;">SANITIZED REQUEST &rarr; LLM PROVIDER</span>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">7 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 8: RESILIENCE ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Resilience</span>
+  <div class="slide">
+    <div class="slide-content" style="gap:16px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10B981;font-size:16px;font-weight:700;">5</div>
+        <span class="tag" style="font-size:10px;">CAPABILITY</span>
+      </div>
+      <h2 style="font-size:26px;">Resilience</h2>
+      <p style="font-size:14px;color:#94A3B8;line-height:1.5;">Automatic failover. Your app never sees a provider outage.</p>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+        <!-- Failover diagram -->
+        <div style="display:grid;grid-template-columns:1fr 50px 1fr;gap:8px;align-items:center;">
+          <!-- Primary -->
+          <div class="node-box" style="font-size:12px;border-color:#EF4444;">
+            <div style="font-size:10px;color:#EF4444;" class="mono">PRIMARY</div>
+            <div style="color:#fff;font-weight:500;margin:4px 0;">OpenAI</div>
+            <div style="font-size:10px;background:rgba(239,68,68,0.15);color:#FCA5A5;padding:2px 8px;border-radius:3px;display:inline-block;">&#x26A0; DOWN</div>
+          </div>
+          <!-- Arrow -->
+          <div style="text-align:center;">
+            <div class="mono" style="font-size:10px;color:#10B981;">failover</div>
+            <div style="color:#10B981;font-size:20px;">&rarr;</div>
+          </div>
+          <!-- Fallback -->
+          <div class="node-box highlight" style="font-size:12px;">
+            <div style="font-size:10px;color:#10B981;" class="mono">FALLBACK</div>
+            <div style="color:#fff;font-weight:500;margin:4px 0;">Anthropic</div>
+            <div style="font-size:10px;background:rgba(16,185,129,0.15);color:#34D399;padding:2px 8px;border-radius:3px;display:inline-block;">&#x2713; HEALTHY</div>
+          </div>
+        </div>
+
+        <!-- Patterns -->
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <div class="mono" style="font-size:10px;color:#64748B;letter-spacing:1px;">RESILIENCE PATTERNS</div>
+          <div class="node-box" style="text-align:left;display:flex;align-items:start;gap:10px;padding:12px 14px;">
+            <span style="color:#10B981;font-size:16px;">&#x21BB;</span>
+            <div>
+              <div style="font-size:13px;color:#fff;font-weight:500;">Circuit Breaker</div>
+              <div style="font-size:11px;color:#64748B;margin-top:2px;">Stop calling a failing provider after N errors. Auto-recover when it heals.</div>
+            </div>
+          </div>
+          <div class="node-box" style="text-align:left;display:flex;align-items:start;gap:10px;padding:12px 14px;">
+            <span style="color:#3B82F6;font-size:16px;">&#x23F3;</span>
+            <div>
+              <div style="font-size:13px;color:#fff;font-weight:500;">Exponential Backoff</div>
+              <div style="font-size:11px;color:#64748B;margin-top:2px;">Retry with increasing delays: 1s, 2s, 4s, 8s. Prevent thundering herd.</div>
+            </div>
+          </div>
+          <div class="node-box" style="text-align:left;display:flex;align-items:start;gap:10px;padding:12px 14px;">
+            <span style="color:#F59E0B;font-size:16px;">&#x2696;</span>
+            <div>
+              <div style="font-size:13px;color:#fff;font-weight:500;">Load Balancing</div>
+              <div style="font-size:11px;color:#64748B;margin-top:2px;">Distribute across regions and providers to avoid single points of failure.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">8 / 9</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 9: CTA ====== -->
+<div class="slide-wrapper">
+  <span class="slide-label">CTA</span>
+  <div class="slide">
+    <div class="slide-content" style="justify-content:center;align-items:center;text-align:center;gap:24px;">
+      <!-- Gateway icon -->
+      <div style="width:72px;height:72px;border-radius:16px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;font-size:32px;">&#x1F310;</div>
+
+      <h1 style="font-size:26px;line-height:1.3;">
+        Every enterprise will<br>build an LLM gateway.
+      </h1>
+      <p style="font-size:16px;color:#94A3B8;line-height:1.6;max-width:400px;">
+        The question is whether you build it <span style="color:#10B981;font-weight:500;">before</span> or <span style="color:#EF4444;font-weight:500;">after</span> the $50K surprise invoice.
+      </p>
+
+      <!-- Recap -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px;margin-top:8px;">
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Unified API</div>
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Cost Control</div>
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Smart Routing</div>
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Security</div>
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Compliance</div>
+        <div style="background:#141922;border-radius:6px;padding:8px 12px;font-size:12px;color:#94A3B8;">&#x2713; Resilience</div>
+      </div>
+
+      <!-- Follow -->
+      <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="background:#10B981;color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;padding:10px 32px;border-radius:6px;letter-spacing:0.5px;">+ Follow for more</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#10B981,#059669);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11px;color:#fff;">VP</div>
+          <span style="font-size:13px;color:#94A3B8;">Vijay Pradeep &middot; Senior AI Architect</span>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">9 / 9</span>
+  </div>
+</div>

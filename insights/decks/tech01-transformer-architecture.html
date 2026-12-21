@@ -1,0 +1,720 @@
+<title>How Transformers Actually Work — The Engine Behind Every LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.25);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.1);
+    color: #06B6D4;
+    margin-bottom: 14px;
+  }
+
+  .cyan { color: #06B6D4; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.35);
+    color: #06B6D4;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(6,182,212,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(6,182,212,0.4);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits / list */
+  .benefits {
+    list-style: none;
+    margin-top: 12px;
+  }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+
+  .when-to-use {
+    margin-top: auto;
+    padding: 10px 14px;
+    background: rgba(6,182,212,0.05);
+    border-left: 2px solid rgba(6,182,212,0.3);
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.6);
+    margin-bottom: 24px;
+  }
+  .when-to-use strong {
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  /* Stat tiles */
+  .stat-row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .stat-tile {
+    flex: 1;
+    background: rgba(6,182,212,0.06);
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #06B6D4;
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8.5px;
+    color: rgba(248,250,252,0.45);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+  }
+
+  /* Comparison / scaling table */
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+  }
+  .matrix-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #06B6D4;
+    padding: 6px 4px;
+    text-align: left;
+    border-bottom: 1px solid rgba(6,182,212,0.2);
+  }
+  .matrix-table td {
+    padding: 7px 4px;
+    color: rgba(248,250,252,0.7);
+    border-bottom: 1px solid rgba(248,250,252,0.05);
+    vertical-align: middle;
+    font-size: 11px;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.9);
+    font-weight: 500;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+</style>
+
+<!-- ============================================ -->
+<!-- SLIDE 1: Title -->
+<!-- ============================================ -->
+<div class="slide">
+  <!-- Neural network node/edge motif -->
+  <svg width="540" height="675" style="position:absolute;top:0;left:0;opacity:0.14;" viewBox="0 0 540 675">
+    <g stroke="#06B6D4" stroke-width="1">
+      <line x1="60" y1="120" x2="220" y2="70"/>
+      <line x1="60" y1="120" x2="220" y2="170"/>
+      <line x1="60" y1="120" x2="220" y2="260"/>
+      <line x1="60" y1="240" x2="220" y2="70"/>
+      <line x1="60" y1="240" x2="220" y2="170"/>
+      <line x1="60" y1="240" x2="220" y2="260"/>
+      <line x1="60" y1="360" x2="220" y2="170"/>
+      <line x1="60" y1="360" x2="220" y2="260"/>
+      <line x1="220" y1="70" x2="400" y2="140"/>
+      <line x1="220" y1="170" x2="400" y2="140"/>
+      <line x1="220" y1="260" x2="400" y2="140"/>
+      <line x1="220" y1="170" x2="400" y2="230"/>
+      <line x1="220" y1="260" x2="400" y2="230"/>
+    </g>
+    <g fill="#06B6D4">
+      <circle cx="60" cy="120" r="4"/>
+      <circle cx="60" cy="240" r="4"/>
+      <circle cx="60" cy="360" r="4"/>
+      <circle cx="220" cy="70" r="4"/>
+      <circle cx="220" cy="170" r="4"/>
+      <circle cx="220" cy="260" r="4"/>
+      <circle cx="400" cy="140" r="4"/>
+      <circle cx="400" cy="230" r="4"/>
+    </g>
+  </svg>
+  <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 70%);"></div>
+
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <span class="tag" style="margin-bottom:20px;">Deep Technical Breakdown</span>
+
+    <h1 style="font-size:32px;margin-bottom:20px;">How Transformers<br>Actually Work</h1>
+
+    <p style="font-size:16px;color:#06B6D4;font-family:'Space Grotesk',sans-serif;font-weight:700;margin-bottom:18px;">
+      The Engine Behind Every LLM
+    </p>
+
+    <p style="font-size:14px;color:rgba(248,250,252,0.5);max-width:380px;margin-bottom:28px;">
+      From tokens to attention to scaling laws — a first-principles walk through the architecture that powers GPT, Claude, and every modern LLM.
+    </p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="mono" style="font-size:10px;color:rgba(6,182,212,0.5);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.1);">Attention</span>
+      <span class="mono" style="font-size:10px;color:rgba(6,182,212,0.5);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.1);">Embeddings</span>
+      <span class="mono" style="font-size:10px;color:rgba(6,182,212,0.5);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.1);">FFN</span>
+      <span class="mono" style="font-size:10px;color:rgba(6,182,212,0.5);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.1);">Residuals</span>
+      <span class="mono" style="font-size:10px;color:rgba(6,182,212,0.5);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.1);">Scaling</span>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">1 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 2: The Big Picture -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">01 · Architecture</span>
+  <h2>The Big Picture</h2>
+  <p style="margin-bottom:14px;">Every Transformer is the same repeating block, stacked N times.</p>
+
+  <div style="display:flex;flex-direction:column;gap:5px;">
+    <div class="diagram-box" style="text-align:center;padding:9px;">Input Text</div>
+    <div class="diagram-arrow-down">↓</div>
+    <div class="diagram-box diagram-box-accent" style="text-align:center;padding:9px;">Token + Positional Embedding</div>
+    <div class="diagram-arrow-down">↓</div>
+
+    <div style="border:1px dashed rgba(6,182,212,0.35);border-radius:10px;padding:10px;margin:2px 0;">
+      <div style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:9px;color:#06B6D4;letter-spacing:0.6px;margin-bottom:8px;">× N LAYERS</div>
+      <div class="diagram-box" style="text-align:center;padding:8px;margin-bottom:5px;">Multi-Head Self-Attention</div>
+      <div class="diagram-arrow-down" style="padding:0;">↓</div>
+      <div class="diagram-box" style="text-align:center;padding:6px;font-size:10px;margin:5px 0;">Add &amp; Norm <span style="opacity:0.5;">(residual)</span></div>
+      <div class="diagram-arrow-down" style="padding:0;">↓</div>
+      <div class="diagram-box" style="text-align:center;padding:8px;margin-bottom:5px;">Feed-Forward Network</div>
+      <div class="diagram-arrow-down" style="padding:0;">↓</div>
+      <div class="diagram-box" style="text-align:center;padding:6px;font-size:10px;">Add &amp; Norm <span style="opacity:0.5;">(residual)</span></div>
+    </div>
+
+    <div class="diagram-arrow-down">↓</div>
+    <div class="diagram-box diagram-box-accent" style="text-align:center;padding:9px;">Output Probabilities</div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Key idea:</strong> Stack the same attention + FFN block dozens or hundreds of times — depth is where reasoning capacity comes from.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">2 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 3: Tokenization & Embeddings -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">02 · Input Layer</span>
+  <h2>Tokenization &amp; Embeddings</h2>
+  <p style="margin-bottom:14px;">Text isn't fed to the model as words — it's split into sub-word tokens, then mapped to vectors.</p>
+
+  <div style="margin-bottom:12px;">
+    <div class="mono" style="font-size:9px;color:rgba(6,182,212,0.6);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Step 1 — BPE Tokenization</div>
+    <div style="background:rgba(248,250,252,0.03);border-radius:8px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(248,250,252,0.8);">
+      "The cat sat" → <span style="color:#06B6D4;">[ "The", " cat", " sat" ]</span>
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <div class="mono" style="font-size:9px;color:rgba(6,182,212,0.6);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Step 2 — Token IDs → Vectors</div>
+    <div style="display:flex;gap:6px;">
+      <div class="diagram-box" style="flex:1;">The<br><span style="font-size:9px;opacity:0.5;">id 464</span></div>
+      <div class="diagram-arrow">→</div>
+      <div class="diagram-box diagram-box-accent" style="flex:1.6;font-size:10px;">[0.12, -0.08,<br>…, 0.41]<br><span style="font-size:9px;opacity:0.6;">768-dim</span></div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="stat-num">~50K</div>
+      <div class="stat-label">Vocab size (BPE)</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">768–12K</div>
+      <div class="stat-label">Embedding dims</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li>BPE merges frequent character pairs into sub-words</li>
+    <li>Each token ID indexes a learned embedding matrix</li>
+    <li>Similar meanings end up as nearby vectors</li>
+  </ul>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">3 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 4: Positional Encoding -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">03 · Input Layer</span>
+  <h2>Positional Encoding</h2>
+  <p style="margin-bottom:14px;">Attention has no built-in sense of order — position must be injected explicitly.</p>
+
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+    <div class="diagram-box" style="flex:1;font-size:10px;">Token<br>Embedding</div>
+    <div class="diagram-arrow" style="font-size:18px;">+</div>
+    <div class="diagram-box" style="flex:1;font-size:10px;">Positional<br>Encoding</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1;font-size:10px;">Final<br>Input Vector</div>
+  </div>
+
+  <!-- sine wave visualization -->
+  <div style="background:rgba(248,250,252,0.03);border-radius:8px;padding:12px;margin-bottom:14px;">
+    <div class="mono" style="font-size:9px;color:rgba(6,182,212,0.6);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">Sinusoidal encoding, per dimension</div>
+    <svg width="100%" height="70" viewBox="0 0 460 70" preserveAspectRatio="none">
+      <polyline points="0,35 20,15 40,10 60,20 80,40 100,55 120,50 140,30 160,12 180,15 200,35 220,55 240,50 260,25 280,10 300,20 320,45 340,55 360,35 380,15 400,15 420,35 440,55 460,45" fill="none" stroke="#06B6D4" stroke-width="1.5" opacity="0.7"/>
+      <polyline points="0,50 20,45 40,30 60,15 80,15 100,30 120,45 140,50 160,45 180,30 200,15 220,15 240,30 260,45 280,50 300,45 320,30 340,15 360,15 380,30 400,45 420,50 440,45 460,30" fill="none" stroke="#06B6D4" stroke-width="1.5" opacity="0.35"/>
+    </svg>
+    <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.5);text-align:center;margin-top:6px;">PE(pos, 2i) = sin(pos / 10000<sup>2i/d</sup>)</div>
+  </div>
+
+  <ul class="benefits">
+    <li>Original Transformer: fixed sine/cosine waves per dimension</li>
+    <li>Modern LLMs (GPT, LLaMA): learned or rotary (RoPE) positions</li>
+    <li>Lets the model generalize to unseen sequence lengths</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Why it matters:</strong> Without it, "dog bites man" and "man bites dog" would look identical to the model.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">4 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 5: Self-Attention -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">04 · Core Mechanism</span>
+  <h2>Self-Attention</h2>
+  <p style="margin-bottom:12px;">Every token asks: <span class="cyan">"which other tokens matter to me?"</span></p>
+
+  <div style="display:flex;gap:6px;margin-bottom:12px;">
+    <div class="diagram-box" style="flex:1;">
+      <div style="color:#06B6D4;font-size:13px;">Q</div>
+      <div style="font-size:9px;opacity:0.5;margin-top:2px;">Query<br>"what am I<br>looking for?"</div>
+    </div>
+    <div class="diagram-box" style="flex:1;">
+      <div style="color:#06B6D4;font-size:13px;">K</div>
+      <div style="font-size:9px;opacity:0.5;margin-top:2px;">Key<br>"what do I<br>contain?"</div>
+    </div>
+    <div class="diagram-box" style="flex:1;">
+      <div style="color:#06B6D4;font-size:13px;">V</div>
+      <div style="font-size:9px;opacity:0.5;margin-top:2px;">Value<br>"what I<br>pass on"</div>
+    </div>
+  </div>
+
+  <div style="background:rgba(248,250,252,0.03);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+    <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.8);text-align:center;">Attention(Q,K,V) = softmax( QK<sup>T</sup> / √d<sub>k</sub> ) V</div>
+  </div>
+
+  <!-- Attention score matrix -->
+  <div class="mono" style="font-size:9px;color:rgba(6,182,212,0.6);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Attention scores after softmax</div>
+  <div style="display:grid;grid-template-columns:36px repeat(3,1fr);gap:3px;margin-bottom:12px;">
+    <div></div>
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);text-align:center;">The</div>
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);text-align:center;">cat</div>
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);text-align:center;">sat</div>
+
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);">The</div>
+    <div style="background:rgba(6,182,212,0.7);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.15);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.1);border-radius:3px;height:20px;"></div>
+
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);">cat</div>
+    <div style="background:rgba(6,182,212,0.2);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.85);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.3);border-radius:3px;height:20px;"></div>
+
+    <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);">sat</div>
+    <div style="background:rgba(6,182,212,0.1);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.55);border-radius:3px;height:20px;"></div>
+    <div style="background:rgba(6,182,212,0.75);border-radius:3px;height:20px;"></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Intuition:</strong> "sat" attends strongly to "cat" — the model learns who did the sitting.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">5 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 6: Multi-Head Attention -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">05 · Core Mechanism</span>
+  <h2>Multi-Head Attention</h2>
+  <p style="margin-bottom:14px;">One attention pass sees one pattern. Run 8–16 heads in parallel to see many at once.</p>
+
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+    <div class="diagram-box" style="text-align:center;padding:9px;">Input Sequence</div>
+    <div class="diagram-arrow-down">↓ split into heads</div>
+    <div style="display:flex;gap:5px;">
+      <div class="diagram-box diagram-box-accent" style="flex:1;font-size:9px;padding:7px 4px;">Head 1<br><span style="opacity:0.6;font-size:8px;">syntax</span></div>
+      <div class="diagram-box diagram-box-accent" style="flex:1;font-size:9px;padding:7px 4px;">Head 2<br><span style="opacity:0.6;font-size:8px;">coreference</span></div>
+      <div class="diagram-box diagram-box-accent" style="flex:1;font-size:9px;padding:7px 4px;">Head 3<br><span style="opacity:0.6;font-size:8px;">position</span></div>
+      <div class="diagram-box" style="flex:1;font-size:9px;padding:7px 4px;color:rgba(248,250,252,0.5);">⋯<br><span style="opacity:0.6;font-size:8px;">…</span></div>
+      <div class="diagram-box diagram-box-accent" style="flex:1;font-size:9px;padding:7px 4px;">Head N<br><span style="opacity:0.6;font-size:8px;">semantics</span></div>
+    </div>
+    <div class="diagram-arrow-down">↓ concatenate</div>
+    <div class="diagram-box" style="text-align:center;padding:8px;">Concat(head₁ … head_N)</div>
+    <div class="diagram-arrow-down">↓ linear projection</div>
+    <div class="diagram-box diagram-box-accent" style="text-align:center;padding:9px;">Output Projection (W<sup>O</sup>)</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="stat-num">8–16</div>
+      <div class="stat-label">Heads per layer</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">64 dims</div>
+      <div class="stat-label">Per-head size</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li>Each head learns a different relationship type</li>
+    <li>Heads run in parallel — no extra sequential cost</li>
+  </ul>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">6 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 7: Feed-Forward Network -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">06 · Core Mechanism</span>
+  <h2>Feed-Forward Network</h2>
+  <p style="margin-bottom:6px;"><span class="cyan">Where knowledge is stored.</span> Attention moves information around — the FFN is where it gets processed and memorized.</p>
+
+  <div style="display:flex;align-items:center;gap:6px;margin:14px 0;">
+    <div class="diagram-box" style="flex:1;font-size:10px;">768<br><span style="opacity:0.5;font-size:9px;">input dim</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1.5;font-size:10px;">3072<br><span style="opacity:0.6;font-size:9px;">hidden (4×)</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="flex:1;font-size:10px;">768<br><span style="opacity:0.5;font-size:9px;">output dim</span></div>
+  </div>
+
+  <div style="background:rgba(248,250,252,0.03);border-radius:8px;padding:10px 12px;margin-bottom:14px;">
+    <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.8);text-align:center;">FFN(x) = GELU(x·W<sub>1</sub> + b<sub>1</sub>)·W<sub>2</sub> + b<sub>2</sub></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-tile">
+      <div class="stat-num">4×</div>
+      <div class="stat-label">Expansion factor</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">~66%</div>
+      <div class="stat-label">Of model params</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li>Applied identically, position-by-position</li>
+    <li>GELU activation adds smooth non-linearity</li>
+    <li>Widely believed to store factual "knowledge"</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Rule of thumb:</strong> Attention decides <em>what to look at</em>; the FFN decides <em>what to do with it</em>.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">7 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 8: Layer Norm & Residuals -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">07 · Stability</span>
+  <h2>Layer Norm &amp; Residual Connections</h2>
+  <p style="margin-bottom:12px;">Stacking 96+ layers only works because of two quiet stabilizers.</p>
+
+  <!-- residual diagram -->
+  <div style="position:relative;display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:14px 10px;background:rgba(248,250,252,0.02);border-radius:10px;">
+    <div class="diagram-box" style="flex:1;font-size:10px;">x</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1.4;font-size:10px;">Sublayer(x)<br><span style="opacity:0.6;font-size:9px;">attention / FFN</span></div>
+    <div class="diagram-arrow" style="font-size:18px;">+</div>
+    <div class="diagram-box" style="flex:1;font-size:10px;">x</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1;font-size:10px;">Norm</div>
+  </div>
+
+  <div style="background:rgba(248,250,252,0.03);border-radius:8px;padding:10px 12px;margin-bottom:14px;">
+    <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.8);text-align:center;">output = LayerNorm(x + Sublayer(x))</div>
+  </div>
+
+  <ul class="benefits">
+    <li><strong style="color:#06B6D4;font-family:'IBM Plex Mono',monospace;font-size:12px;">Residuals:</strong> a shortcut path so gradients can skip straight back to earlier layers</li>
+    <li><strong style="color:#06B6D4;font-family:'IBM Plex Mono',monospace;font-size:12px;">LayerNorm:</strong> rescales activations so values don't explode or vanish</li>
+    <li>Together they make 96+ layer networks trainable at all</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Without this:</strong> deep stacks suffer vanishing gradients and simply fail to train.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">8 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 9: Scaling Laws -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">08 · Scale</span>
+  <h2>Scaling Laws</h2>
+  <p style="margin-bottom:14px;">Same architecture. The difference between models is almost entirely scale.</p>
+
+  <table class="matrix-table" style="margin-bottom:14px;">
+    <thead>
+      <tr><th>Model</th><th>Params</th><th>Year</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>GPT-2</td><td>1.5B</td><td style="font-size:10px;">2019</td></tr>
+      <tr><td>GPT-3</td><td>175B</td><td style="font-size:10px;">2020</td></tr>
+      <tr><td>GPT-4</td><td>~1.8T <span class="mono" style="font-size:9px;opacity:0.5;">(MoE, est.)</span></td><td style="font-size:10px;">2023</td></tr>
+    </tbody>
+  </table>
+
+  <!-- bar visualization -->
+  <div style="display:flex;align-items:flex-end;gap:16px;height:90px;margin-bottom:16px;padding:0 10px;">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">
+      <div style="width:100%;height:6px;background:#06B6D4;border-radius:3px 3px 0 0;opacity:0.4;"></div>
+      <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);margin-top:6px;">GPT-2</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">
+      <div style="width:100%;height:36px;background:#06B6D4;border-radius:3px 3px 0 0;opacity:0.65;"></div>
+      <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);margin-top:6px;">GPT-3</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">
+      <div style="width:100%;height:84px;background:#06B6D4;border-radius:3px 3px 0 0;"></div>
+      <div class="mono" style="font-size:9px;color:rgba(248,250,252,0.4);margin-top:6px;">GPT-4</div>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Chinchilla scaling law:</strong> for compute-optimal training, use roughly <span class="cyan">20 tokens per parameter</span> — more data, not just more parameters, wins.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">9 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 10: CTA -->
+<!-- ============================================ -->
+<div class="slide">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 70%);"></div>
+
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <div style="margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+      <span class="mono" style="font-size:11px;color:#06B6D4;letter-spacing:1px;text-transform:uppercase;">Architecture Deep Dive</span>
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+    </div>
+
+    <h1 style="font-size:24px;margin-bottom:24px;line-height:1.35;">Understanding the<br>architecture is the first<br>step to building<br>better AI systems.</h1>
+
+    <p style="font-size:14px;color:rgba(248,250,252,0.5);margin-bottom:32px;max-width:360px;line-height:1.6;">
+      Which layer of the Transformer do you find hardest to reason about — attention, the FFN, or scaling? Drop it in the comments.
+    </p>
+
+    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:10px;padding:20px 28px;max-width:380px;">
+      <p style="font-size:15px;color:#F8FAFC;font-weight:500;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;">
+        Follow for more deep technical breakdowns
+      </p>
+      <p style="font-size:12px;color:rgba(248,250,252,0.4);font-family:'IBM Plex Mono',monospace;">
+        Architecture, training, and systems — explained from first principles.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>

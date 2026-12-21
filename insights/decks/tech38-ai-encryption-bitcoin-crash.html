@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI, Encryption & the Bitcoin Crash — What Actually Happened (Dec 2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .red { color: #F87171; }
+  .green { color: #10B981; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 26px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 26px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F59E0B; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 4px; padding: 3px 8px; }
+  .num-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    flex-shrink: 0; margin-right: 10px;
+  }
+  .step-row { display: flex; align-items: flex-start; margin-bottom: 10px; }
+  .step-text p { font-size: 12.5px; margin-top: 2px; line-height: 1.4; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Threat / fix additions (red = threat/drop, green = fix) ===== */
+  .tag-red { background: rgba(239,68,68,0.12); color: #F87171; }
+  .tag-green { background: rgba(16,185,129,0.12); color: #10B981; }
+  .panel-red { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.3); }
+  .panel-red .panel-title { color: #F87171; }
+  .panel-green { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.3); }
+  .panel-green .panel-title { color: #10B981; }
+  .box-red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.35); color: #F87171; }
+  .box-green { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.35); color: #10B981; }
+  b.w { color: #F8FAFC; font-weight: 500; }
+
+  /* Timeline */
+  .tl { position: relative; padding-left: 20px; }
+  .tl::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: rgba(245,158,11,0.3); }
+  .tl-item { position: relative; display: flex; gap: 10px; padding: 5px 0; align-items: flex-start; }
+  .tl-item::before { content: ''; position: absolute; left: -20px; top: 11px; width: 9px; height: 9px; border-radius: 50%; background: #0B0F15; border: 2px solid #F59E0B; }
+  .tl-item.t-red::before { border-color: #EF4444; }
+  .tl-item.t-green::before { border-color: #10B981; }
+  .tl-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 78px; flex-shrink: 0; padding-top: 3px; }
+  .t-red .tl-date { color: #F87171; }
+  .t-green .tl-date { color: #10B981; }
+  .tl-item p { font-size: 13px; line-height: 1.4; }
+
+  /* Quote cards */
+  .qcard { border: 1px solid rgba(245,158,11,0.2); border-left: 3px solid #F59E0B; background: rgba(245,158,11,0.05); border-radius: 6px; padding: 9px 12px; margin-bottom: 9px; }
+  .qdate { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 3px; }
+  .qtext { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #F8FAFC; line-height: 1.3; }
+  .qctx { font-size: 12px; line-height: 1.4; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="kicker">AI × Crypto · Dec 2026</div>
+  <h1 class="title-main">AI, Encryption &amp; the Bitcoin Crash</h1>
+  <p class="title-sub">What actually happened — and <span class="amber mono">what didn't</span>.</p>
+  <svg viewBox="0 0 440 150" width="440" height="150" style="margin-bottom:14px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <line x1="10" y1="132" x2="430" y2="132" stroke="rgba(248,250,252,0.2)" stroke-width="1.5"/>
+    <line x1="10" y1="10" x2="10" y2="132" stroke="rgba(248,250,252,0.2)" stroke-width="1.5"/>
+    <path d="M10 30 L70 26 L120 40 L170 34 L215 70 L260 96 L300 88 L345 112 L385 104 L430 118 L430 132 L10 132 Z" fill="rgba(239,68,68,0.08)"/>
+    <path d="M10 30 L70 26 L120 40 L170 34 L215 70 L260 96 L300 88 L345 112 L385 104 L430 118" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="430" cy="118" r="4" fill="#EF4444"/>
+    <text x="20" y="147" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.55)">illustrative — not real price data</text>
+  </svg>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">Reported</div><div class="title-stat-label">Facts only</div></div>
+    <div class="title-stat"><div class="title-stat-num">Hedged</div><div class="title-stat-label">Where unconfirmed</div></div>
+    <div class="title-stat"><div class="title-stat-num">No advice</div><div class="title-stat-label">Not a trade call</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — TIMELINE ===================== -->
+<div class="slide">
+  <div class="tag">Timeline</div>
+  <h2>22 Nov → 10 Dec: How It Unfolded</h2>
+  <div class="tl">
+    <div class="tl-item"><div class="tl-date">22 Nov</div><p>Musk posts "singularity" claim; no model or evidence named</p></div>
+    <div class="tl-item"><div class="tl-date">Early Dec</div><p>Anthropic says unreleased Claude versions helped find theoretical weaknesses in post-quantum standards</p></div>
+    <div class="tl-item"><div class="tl-date">2 Dec</div><p>NSA advisory: speed up post-quantum migration</p></div>
+    <div class="tl-item t-red"><div class="tl-date">3 Dec</div><p>Bitcoin falls <b class="w red">11%+</b> in an afternoon</p></div>
+    <div class="tl-item"><div class="tl-date">3 Dec</div><p>Musk: BTC "is safe (for now)"</p></div>
+    <div class="tl-item t-red"><div class="tl-date">4 Dec</div><p>Below <b class="w red">$50K</b> for the first time in two years</p></div>
+    <div class="tl-item t-red"><div class="tl-date">5 Dec</div><p>About <b class="w red">$40.9K</b>, ~35-month low, about half its price a month earlier</p></div>
+    <div class="tl-item"><div class="tl-date">6 Dec</div><p>Musk replies "True" to a post calling Bitcoin's cryptography very safe</p></div>
+    <div class="tl-item t-green"><div class="tl-date">Then</div><p>Rebound toward and above $50K; still under pressure as of 10 Dec</p></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — WHAT THE AI FOUND ===================== -->
+<div class="slide">
+  <div class="tag">The AI Finding</div>
+  <h2>What the AI Actually Found</h2>
+  <p style="margin-bottom:12px;">Anthropic said unreleased versions of Claude helped uncover <b class="w">theoretical weaknesses</b> in two post-quantum standards, reportedly <span class="amber mono">ML-KEM</span> and <span class="amber mono">ML-DSA</span> (per VentureBeat).</p>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">Expert read</div>
+    <p>Scott Aaronson called it "not an imminent danger to current encryption".</p>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">NSA read</div>
+    <p>AI advances "do not present an immediate and widespread threat", yet it still urged faster migration.</p>
+  </div>
+  <div class="panel panel-red" style="margin-bottom:10px;">
+    <div class="panel-title">Still unknown</div>
+    <p>The specific attack behind the NSA warning has <b class="w">not been published</b>. Some cryptographers (e.g. Filippo Valsorda) infer a classical, non-quantum advance against a widely deployed public-key system. <span class="red">Unconfirmed by the NSA.</span></p>
+  </div>
+  <div class="formula" style="font-size:12px;">Theoretical weakness <span class="amber">≠</span> practical break</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — MUSK ===================== -->
+<div class="slide">
+  <div class="tag">Elon Musk</div>
+  <h2>What Elon Musk Said</h2>
+  <div class="qcard">
+    <div class="qdate">22 Nov 2026</div>
+    <div class="qtext">"Undeniable superintelligence has arrived. Welcome to the singularity."</div>
+    <p class="qctx">Replying about the Riemann hypothesis. No model named, no evidence given; Yann LeCun questioned the claim.</p>
+  </div>
+  <div class="qcard">
+    <div class="qdate">3 Dec 2026</div>
+    <div class="qtext">BTC "is safe (for now)"</div>
+    <p class="qctx">Also said no immediate risk to bank accounts or crypto, and urged people to upgrade their cryptography.</p>
+  </div>
+  <div class="qcard">
+    <div class="qdate">6 Dec 2026</div>
+    <div class="qtext">"True"</div>
+    <p class="qctx">Reply to a post calling Bitcoin's cryptography extremely safe.</p>
+  </div>
+  <div class="panel panel-red">
+    <div class="panel-title">Note</div>
+    <p>Reports say his posts did <b class="w">not stop the fall</b>. Nothing here shows his posts caused it.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — HOW BITCOIN CRYPTO WORKS ===================== -->
+<div class="slide">
+  <div class="tag">Background</div>
+  <h2>How Bitcoin's Cryptography Works</h2>
+  <p style="margin-bottom:12px;">Two jobs, two tools: hashing secures mining and addresses; signatures prove you own the coins.</p>
+  <div class="pipe" style="margin-bottom:6px;">
+    <div class="diagram-box" style="width:112px;">Private key<br><span class="note">secret</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:112px;">Public key<br><span class="note">secp256k1</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:112px;">Address<br><span class="note">hashed key</span></div>
+  </div>
+  <p class="note" style="text-align:center; margin-bottom:12px;">Each step is one-way: easy forward, infeasible to reverse today</p>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">SHA-256 · hashing</div>
+    <p>Used in <b class="w">mining</b> and in <b class="w">addresses</b>.</p>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">ECDSA / Schnorr · signatures</div>
+    <p>Elliptic-curve signatures on secp256k1 (Schnorr since Taproot) <b class="w">prove ownership</b> when spending.</p>
+  </div>
+  <div class="formula" style="font-size:12px;">The signature scheme is what <span class="amber">quantum</span> would target</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — WHY MARKET PANICKED ===================== -->
+<div class="slide">
+  <div class="tag tag-red">Market Reaction</div>
+  <h2>Why the Market Panicked Anyway</h2>
+  <p style="margin-bottom:12px;">Headlines blurred two different things: a finding about <b class="w">post-quantum standards</b> is not a break in <b class="w">Bitcoin's ECDSA</b>.</p>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">Binance</div>
+    <p>"no public evidence" that the algorithms securing Bitcoin or other major blockchains have been broken.</p>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">BitGo's CEO</div>
+    <p>No one has shown a flaw in ECDSA, the signature scheme Bitcoin uses; the selloff ran ahead of the evidence.</p>
+  </div>
+  <div class="panel panel-red" style="margin-bottom:12px;">
+    <div class="panel-title">Other pressures cited</div>
+    <p>Higher Federal Reserve rates, and investors rotating into AI stocks.</p>
+  </div>
+  <div class="formula" style="font-size:12px;">Fear moved <span class="amber">faster than the math</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — REAL LONG-TERM RISK ===================== -->
+<div class="slide">
+  <div class="tag tag-red">Long-Term Risk</div>
+  <h2>The Real Long-Term Risk: Quantum</h2>
+  <p class="note" style="margin-bottom:12px;">General background, not tied to this incident</p>
+  <div class="panel panel-red" style="margin-bottom:10px;">
+    <div class="panel-title">Shor's algorithm</div>
+    <p>A large fault-tolerant quantum computer could in principle <b class="w">derive private keys from exposed public keys</b>.</p>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">Which coins are exposed</div>
+    <div class="chips" style="margin-top:4px;"><span class="chip" style="color:#F87171;border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.08);">Reused addresses</span><span class="chip" style="color:#F87171;border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.08);">Very old P2PK outputs</span></div>
+    <p style="margin-top:6px;">Their public keys are already visible on-chain.</p>
+  </div>
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="panel-title">Grover vs SHA-256</div>
+    <p>Grover's algorithm weakens hashing <b class="w">far less</b>, so mining and hashed addresses are a smaller concern.</p>
+  </div>
+  <div class="formula" style="font-size:12px;">Exposed keys matter most, <span class="amber">hashes much less</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — THE FIX ===================== -->
+<div class="slide">
+  <div class="tag tag-green">The Fix</div>
+  <h2>The Fix Is Already Standardized</h2>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px; color:#10B981;">NIST 2024</div><p>Post-quantum standards published in Aug 2024: <b>FIPS 203</b> (ML-KEM), <b>FIPS 204</b> (ML-DSA), <b>FIPS 205</b> (SLH-DSA).</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px; color:#10B981;">NSA</div><p>Seven-page advisory with <b>six prioritized actions</b>. No new deadline.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px; color:#10B981;">Bitcoin devs</div><p>Targeting <b>draft quantum-resistant signature proposals</b> by end of January 2027.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px; color:#10B981;">Migration</div><p>Takes <b>years</b>: a protocol change, then users moving their coins.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Standards exist; the work is <span class="amber">migration</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — WHAT LEADERS SHOULD DO ===================== -->
+<div class="slide">
+  <div class="tag tag-green">Action</div>
+  <h2>What Leaders Should Do Now</h2>
+  <div class="step-row"><span class="num-badge">1</span><div class="step-text"><div class="step-title">Build a crypto inventory</div><p>Know where every algorithm and key is used.</p></div></div>
+  <div class="step-row"><span class="num-badge">2</span><div class="step-text"><div class="step-title">Design for crypto-agility</div><p>Swap algorithms without rebuilding systems.</p></div></div>
+  <div class="step-row"><span class="num-badge">3</span><div class="step-text"><div class="step-title">Use hybrid key exchange</div><p>Classical plus post-quantum, side by side.</p></div></div>
+  <div class="step-row"><span class="num-badge">4</span><div class="step-text"><div class="step-title">Protect long-lived secrets first</div><p>"Harvest now, decrypt later": data stolen today may be decrypted later.</p></div></div>
+  <div class="step-row"><span class="num-badge">5</span><div class="step-text"><div class="step-title">Follow the NSA guidance</div><p>Six prioritized actions for national security systems.</p></div></div>
+  <div class="step-row"><span class="num-badge">6</span><div class="step-text"><div class="step-title">Verify before reacting</div><p>Check the primary source before acting on a headline.</p></div></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">AI just became a <span class="amber">cryptanalyst</span>. Crypto-agility isn't <span class="amber">optional</span> anymore.</div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Finding: theoretical, not an imminent break</li>
+    <li>Market: fear ran ahead of the evidence</li>
+    <li>Risk: quantum vs exposed public keys, long term</li>
+    <li>Fix: standardized; migration is the work</li>
+  </ul>
+  <div class="follow-box">
+    <p>Want more plain-English breakdowns of AI and security?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <p class="note" style="margin-top:16px;">As reported, 11 Dec 2026 · Not investment advice</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

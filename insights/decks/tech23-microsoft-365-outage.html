@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Outlook Went Down — How to Be Ready Next Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #EF4444;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #EF4444 0%, rgba(239,68,68,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #F87171;
+    border: 1px solid rgba(239,68,68,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(239,68,68,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.35); }
+  .card.ok { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #F87171; }
+  .lbl.grn { color: #10B981; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #F87171; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(248,113,113,0.75); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5;
+  }
+  .chip.dim { background: rgba(248,250,252,0.05); border-color: rgba(248,250,252,0.12); color: rgba(248,250,252,0.55); }
+
+  .note { margin-top: 10px; font-size: 12px; color: rgba(248,250,252,0.5); }
+  .note .mono { font-size: 11px; color: #F87171; }
+
+  svg text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: rgba(248,250,252,0.6); }
+  svg text.b { fill: #F8FAFC; font-weight: 500; }
+  svg text.r { fill: #FCA5A5; }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FCA5A5; letter-spacing: 0.5px;
+  }
+
+  /* additions for this deck */
+  .item { display: flex; gap: 12px; align-items: flex-start; }
+  .item .n { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F87171; padding-top: 2px; width: 20px; flex-shrink: 0; }
+  .item.ok .n { color: #10B981; }
+  .pill { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(248,250,252,0.04); border: 1px solid rgba(248,250,252,0.09); }
+  .pill .name { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC; }
+  .pill .st { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F87171; margin-left: auto; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); flex-shrink: 0; }
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1px; background: rgba(239,68,68,0.4); }
+  .tl .ev { position: relative; margin-bottom: 10px; }
+  .tl .ev::before { content: ""; position: absolute; left: -22px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #EF4444; }
+  .quote { border-left: 3px solid #EF4444; padding: 8px 12px; background: rgba(248,250,252,0.03); border-radius: 0 8px 8px 0; }
+  .quote h4 { font-size: 14px; margin-bottom: 2px; }
+  .quote p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">INCIDENT BREAKDOWN · 12–13 NOV 2026</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">Outlook Went Down.<br>Here's How to Be<br>Ready Next Time</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        What happened, what we can and can't conclude, and the optimal way to respond.
+      </p>
+      <div class="card" style="margin-top: 24px; padding: 12px;">
+        <div class="lbl" style="margin-bottom: 8px;">Microsoft 365 · status board (illustrative)</div>
+        <div class="grid2">
+          <div class="pill"><span class="dot"></span><span class="name">Outlook</span><span class="st">degraded</span></div>
+          <div class="pill"><span class="dot"></span><span class="name">Teams</span><span class="st">degraded</span></div>
+          <div class="pill"><span class="dot"></span><span class="name">Copilot</span><span class="st">degraded</span></div>
+          <div class="pill"><span class="dot"></span><span class="name">SharePoint</span><span class="st">degraded</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — WHAT HAPPENED ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">WHAT HAPPENED</div>
+      <h2>A Mid-Afternoon Outage Across Microsoft 365</h2>
+      <div class="tl" style="margin-top: 4px;">
+        <div class="ev"><div class="lbl acc">Thu 12 Nov · ~1 p.m. ET</div><p style="font-size:13px;">Outage begins. Outlook, Teams, Copilot and SharePoint Online are affected.</p></div>
+        <div class="ev"><div class="lbl acc">Shortly after</div><p style="font-size:13px;">Downdetector shows more than <b style="color:#F8FAFC; font-weight:500;">130,000</b> Outlook reports.</p></div>
+        <div class="ev"><div class="lbl acc">Scope</div><p style="font-size:13px;">Users in North America and other regions.</p></div>
+        <div class="ev"><div class="lbl acc">Fri 13 Nov</div><p style="font-size:13px;">Clean-up continues. Some users still report intermittent issues.</p></div>
+      </div>
+      <div class="lbl" style="margin: 2px 0 6px;">Reported real-world impact</div>
+      <div class="grid2">
+        <div class="card accent"><h4>Local government</h4><p>Some Sydney councils' customer-service systems were affected.</p></div>
+        <div class="card accent"><h4>Public services</h4><p>A Colorado sheriff's office's online bond payments were affected.</p></div>
+      </div>
+      <p class="note"><span class="mono">PER MEDIA REPORTS</span> &nbsp;ABC News, NBC News, Variety, BleepingComputer and others.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — WHAT MICROSOFT SAID ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">WHAT MICROSOFT SAID</div>
+      <h2>The Company's Account So Far</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="quote"><div class="lbl acc" style="margin-bottom:3px;">The trigger</div><h4>A "large number" of servers became "unexpectedly unavailable"</h4></div>
+        <div class="quote"><div class="lbl acc" style="margin-bottom:3px;">The mitigation</div><h4>A targeted change and an alternative health-check method</h4><p>Aimed at stopping more servers going offline while capacity was rebuilt.</p></div>
+        <div class="quote"><div class="lbl acc" style="margin-bottom:3px;">The recovery</div><h4>Affected servers were restarted</h4></div>
+        <div class="quote"><div class="lbl acc" style="margin-bottom:3px;">The caveat</div><h4>Restored servers could become unresponsive again</h4><p>Microsoft noted this could happen once they received traffic.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 10px;">
+        <div class="lbl acc" style="margin-bottom: 4px;">Status as of 13 Nov</div>
+        <p style="font-size:13px; color:rgba(248,250,252,0.85); line-height:1.45;"><b style="color:#F8FAFC; font-weight:500;">Root cause: not yet published.</b> No sign of a cyberattack.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — ARCHITECT'S READ ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">ARCHITECT'S READ — NOT A CONFIRMED CAUSE</div>
+      <h2>The Signals Resemble a Cascading Failure</h2>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <div class="lbl acc" style="margin: 0 6px 4px;">Hypothesis · feedback loop</div>
+        <svg viewBox="0 0 460 190" width="100%" height="190" aria-hidden="true">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#F87171"/></marker></defs>
+          <g stroke="#F87171" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+            <line x1="190" y1="38" x2="262" y2="38"/>
+            <line x1="365" y1="58" x2="365" y2="118"/>
+            <line x1="262" y1="146" x2="190" y2="146"/>
+            <line x1="95" y1="118" x2="95" y2="58"/>
+          </g>
+          <rect x="10" y="18" width="180" height="40" rx="6" fill="rgba(239,68,68,0.12)" stroke="#EF4444"/>
+          <text x="100" y="42" text-anchor="middle" class="b">1 · fail health check</text>
+          <rect x="262" y="18" width="188" height="40" rx="6" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.3)"/>
+          <text x="356" y="42" text-anchor="middle" class="b">2 · removed from pool</text>
+          <rect x="262" y="126" width="188" height="40" rx="6" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.3)"/>
+          <text x="356" y="150" text-anchor="middle" class="b">3 · survivors take load</text>
+          <rect x="10" y="126" width="180" height="40" rx="6" fill="rgba(239,68,68,0.12)" stroke="#EF4444"/>
+          <text x="100" y="150" text-anchor="middle" class="b">4 · more fail checks</text>
+          <text x="230" y="95" text-anchor="middle" class="r">loop repeats</text>
+        </svg>
+      </div>
+      <div class="card accent" style="margin-top: 8px;">
+        <h4>Then: the thundering herd</h4>
+        <p>If restored servers get full traffic at once, they can be overwhelmed again. That would fit Microsoft's caveat about restored servers.</p>
+      </div>
+      <p class="note" style="margin-top:8px;"><span class="mono">ANALYSIS</span> &nbsp;My inference from public statements. Microsoft has not confirmed a cause.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — WHY OUTAGES HAPPEN ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">IN GENERAL · NOT THIS INCIDENT</div>
+      <h2>Why Big SaaS Outages Usually Happen</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="card item"><span class="n">01</span><div><h4>Config and deployment changes</h4><p>A bad push reaches many systems fast.</p></div></div>
+        <div class="card item"><span class="n">02</span><div><h4>Capacity overload</h4><p>Demand or lost capacity outruns what is healthy.</p></div></div>
+        <div class="card item"><span class="n">03</span><div><h4>Shared dependencies</h4><p>Identity, DNS or network fail, and many services fail with them.</p></div></div>
+        <div class="card item"><span class="n">04</span><div><h4>Automation feedback loops</h4><p>Health checks and auto-scaling can amplify a small fault.</p></div></div>
+        <div class="card item"><span class="n">05</span><div><h4>Attacks</h4><p>Real, but a smaller share of large outages.</p></div></div>
+      </div>
+      <div class="card accent" style="margin-top: 10px; text-align: center;">
+        <p style="font-size:14px; color:#F8FAFC; font-family:'Space Grotesk',sans-serif; font-weight:700;">Most large outages start with a change, not a hacker.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — USER ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">FIX IT · AS A USER</div>
+      <h2>Your First 15 Minutes</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="card ok item"><span class="n">1</span><div><h4>Check the official source</h4><p>Microsoft 365 status or Service Health first, not only Downdetector.</p></div></div>
+        <div class="card ok item"><span class="n">2</span><div><h4>Try another client</h4><p>Outlook on the web vs desktop vs mobile. One may still work.</p></div></div>
+        <div class="card ok item"><span class="n">3</span><div><h4>Use cached mode</h4><p>Desktop cached mode still shows mail that already synced.</p></div></div>
+        <div class="card ok item"><span class="n">4</span><div><h4>Draft now, send later</h4><p>Write replies offline and send once service returns.</p></div></div>
+        <div class="card accent item"><span class="n">X</span><div><h4>Don't reinstall or reset your profile</h4><p>It's not your PC. You'd lose time and gain nothing.</p></div></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — IT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">FIX IT · AS IT</div>
+      <h2>Run the Incident, Don't Chase It</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="card ok item"><span class="n">1</span><div><h4>Watch the admin center</h4><p>Follow the Service Health advisory for official updates.</p></div></div>
+        <div class="card ok item"><span class="n">2</span><div><h4>Tell users once, early</h4><p>Use a channel that doesn't depend on M365: SMS, Slack or WhatsApp, an intranet banner.</p></div></div>
+        <div class="card ok item"><span class="n">3</span><div><h4>Pause duplicate tickets</h4><p>Auto-reply or merge them so the desk stays usable.</p></div></div>
+        <div class="card ok item"><span class="n">4</span><div><h4>Log the timeline</h4><p>Needed for the post-incident review and any SLA credit claim.</p></div></div>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// principle</span><br>
+        comms channel <span class="kw">≠</span> the system that is down
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — BUSINESS CONTINUITY ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">BE RESILIENT</div>
+      <h2>Business Continuity Before the Next One</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="card item"><span class="n">01</span><div><h4>Backup channel outside M365</h4><p>Agreed in advance, not improvised mid-outage.</p></div></div>
+        <div class="card item"><span class="n">02</span><div><h4>Offline critical-contacts list</h4><p>Printed or on phones, not only in Outlook.</p></div></div>
+        <div class="card item"><span class="n">03</span><div><h4>Cached mode as the default</h4><p>Recent mail stays readable when the service is not.</p></div></div>
+        <div class="card item"><span class="n">04</span><div><h4>Manual fallbacks</h4><p>For payments, bookings and customer service.</p></div></div>
+        <div class="card ok item"><span class="n">05</span><div><h4>Tabletop drill</h4><p>Test the plan so the first run isn't a real outage.</p></div></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — ENGINEERS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">FOR ENGINEERS</div>
+      <h2>Lessons for Systems You Build</h2>
+      <div class="col" style="gap: 8px;">
+        <div class="card item"><span class="n">01</span><div><h4>Cap health-check ejections</h4><p>Limit how many servers a check can remove at once.</p></div></div>
+        <div class="card item"><span class="n">02</span><div><h4>Shed load</h4><p>Protect what's still up by rejecting the excess early.</p></div></div>
+        <div class="card item"><span class="n">03</span><div><h4>Warm up gradually</h4><p>Ramp traffic to restored capacity, not full load at once.</p></div></div>
+        <div class="card item"><span class="n">04</span><div><h4>Staged rollouts, auto rollback</h4><p>Catch a bad change while the blast radius is small.</p></div></div>
+        <div class="card item"><span class="n">05</span><div><h4>Cell-based architecture</h4><p>Isolate cells so one failure stays local.</p></div></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(239,68,68,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 430px; margin-top: -10px;">You can't stop your provider's outage.</h1>
+      <h1 style="font-size: 26px; max-width: 430px; color: #F87171; margin-top: 8px;">You can decide how much it costs you.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Verify · Communicate · Fall back · Rehearse</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON RESILIENT SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,68,68,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F87171;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+      <p style="margin-top: 18px; font-family:'IBM Plex Mono',monospace; font-size: 11px; color: rgba(248,250,252,0.4);">Facts as reported 13 Nov 2026</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

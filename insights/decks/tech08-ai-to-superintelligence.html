@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=540">
+<title>AI to Superintelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; display: flex; flex-direction: column; align-items: center; }
+.slide {
+  width: 540px; height: 675px; position: relative; overflow: hidden;
+  background: #0B0F15; font-family: 'DM Sans', sans-serif; color: #E2E8F0;
+  padding: 48px 36px 52px; display: flex; flex-direction: column;
+}
+.slide::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981, #06B6D4, #8B5CF6);
+}
+.slide-num {
+  position: absolute; top: 16px; right: 24px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(148,163,184,0.5);
+  letter-spacing: 1px;
+}
+.footer {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+  display: flex; align-items: center; padding: 0 36px;
+}
+.footer::before {
+  content: ''; position: absolute; top: 0; left: 36px; right: 36px; height: 1px;
+  background: linear-gradient(90deg, #EF4444, #8B5CF6);
+}
+.footer span {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: rgba(148,163,184,0.4);
+  letter-spacing: 0.5px;
+}
+h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1.15; color: #F8FAFC; }
+h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; color: #F8FAFC; margin-bottom: 16px; }
+h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #F8FAFC; margin-bottom: 6px; }
+.tag {
+  display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 4px; margin-bottom: 14px;
+}
+.body-text { font-size: 14px; line-height: 1.65; color: #CBD5E1; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.accent-red { color: #EF4444; }
+.accent-amber { color: #F59E0B; }
+.accent-green { color: #10B981; }
+.accent-cyan { color: #06B6D4; }
+.accent-purple { color: #8B5CF6; }
+
+/* Slide 1 — Title */
+.s1-eyebrow {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; color: #F59E0B; margin-bottom: 20px;
+}
+.s1-title { font-size: 32px; margin-bottom: 20px; }
+.s1-title .gradient-text {
+  background: linear-gradient(135deg, #EF4444, #F59E0B, #10B981, #06B6D4, #8B5CF6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.s1-subtitle { font-size: 15px; color: #94A3B8; line-height: 1.6; margin-bottom: 24px; }
+.s1-spectrum {
+  display: flex; align-items: center; gap: 0; margin-top: auto; margin-bottom: 16px;
+}
+.s1-spectrum-block {
+  flex: 1; padding: 12px 8px; text-align: center; position: relative;
+}
+.s1-spectrum-block .label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.s1-spectrum-block .sublabel { font-size: 11px; color: #64748B; }
+.s1-arrow {
+  font-size: 16px; color: #475569; flex-shrink: 0;
+}
+
+/* Slide 2 — Timeline */
+.timeline { display: flex; flex-direction: column; gap: 0; flex: 1; justify-content: center; }
+.timeline-item {
+  display: flex; align-items: flex-start; gap: 14px; position: relative;
+  padding-bottom: 18px;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot {
+  width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+  position: relative; z-index: 1;
+}
+.timeline-line {
+  position: absolute; left: 5px; top: 15px; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, rgba(148,163,184,0.3), rgba(148,163,184,0.05));
+}
+.timeline-content { flex: 1; }
+.timeline-year {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #64748B;
+  letter-spacing: 1px; margin-bottom: 2px;
+}
+.timeline-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; color: #F8FAFC; margin-bottom: 2px; }
+.timeline-desc { font-size: 12px; color: #94A3B8; line-height: 1.4; }
+
+/* Slide 3 — ANI */
+.ani-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.ani-card {
+  background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 8px; padding: 14px; text-align: center;
+}
+.ani-card .icon { font-size: 24px; margin-bottom: 6px; }
+.ani-card .name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; color: #F8FAFC; margin-bottom: 4px; }
+.ani-card .desc { font-size: 11px; color: #94A3B8; line-height: 1.4; }
+.ani-quote {
+  background: rgba(16,185,129,0.08); border-left: 3px solid #10B981;
+  padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: auto;
+}
+.ani-quote p { font-size: 13px; color: #CBD5E1; font-style: italic; line-height: 1.5; }
+
+/* Slide 4 — AGI */
+.agi-meter {
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;
+}
+.agi-meter-row { display: flex; align-items: center; gap: 12px; }
+.agi-meter-label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #94A3B8;
+  width: 90px; flex-shrink: 0; text-align: right;
+}
+.agi-meter-track {
+  flex: 1; height: 20px; background: rgba(30,41,59,0.8); border-radius: 4px;
+  overflow: hidden; position: relative;
+}
+.agi-meter-fill { height: 100%; border-radius: 4px; position: relative; }
+.agi-meter-fill span {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #F8FAFC;
+}
+.agi-challenges {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto;
+}
+.agi-challenge {
+  background: rgba(6,182,212,0.06); border: 1px solid rgba(6,182,212,0.15);
+  border-radius: 8px; padding: 10px 12px;
+}
+.agi-challenge .ch-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 12px; color: #06B6D4; margin-bottom: 3px; }
+.agi-challenge .ch-desc { font-size: 11px; color: #94A3B8; line-height: 1.4; }
+
+/* Slide 5 — ASI */
+.asi-container { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.asi-card {
+  background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.2);
+  border-radius: 10px; padding: 16px;
+}
+.asi-card h3 { color: #8B5CF6; font-size: 14px; margin-bottom: 6px; }
+.asi-card p { font-size: 13px; color: #CBD5E1; line-height: 1.55; }
+.asi-stat {
+  display: flex; align-items: baseline; gap: 6px; margin-top: 8px;
+}
+.asi-stat .num {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; color: #8B5CF6;
+}
+.asi-stat .unit { font-size: 12px; color: #94A3B8; }
+
+/* Slide 6 — Comparison */
+.compare-table {
+  width: 100%; border-collapse: collapse; margin-top: 8px; flex: 1;
+}
+.compare-table th {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  text-transform: uppercase; color: #64748B; text-align: left;
+  padding: 8px 6px; border-bottom: 1px solid rgba(148,163,184,0.15);
+}
+.compare-table td {
+  font-size: 12px; color: #CBD5E1; padding: 10px 6px;
+  border-bottom: 1px solid rgba(148,163,184,0.06); vertical-align: top;
+}
+.compare-table td:first-child {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: #F8FAFC; font-size: 13px;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.pill {
+  display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+  padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px;
+}
+.pill-green { background: rgba(16,185,129,0.15); color: #10B981; }
+.pill-cyan { background: rgba(6,182,212,0.15); color: #06B6D4; }
+.pill-purple { background: rgba(139,92,246,0.15); color: #8B5CF6; }
+
+/* Slide 7 — Risks */
+.risk-stack { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+.risk-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);
+  border-radius: 8px; padding: 14px;
+}
+.risk-icon {
+  width: 32px; height: 32px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  background: rgba(239,68,68,0.1); font-size: 16px;
+}
+.risk-content { flex: 1; }
+.risk-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 13px; color: #EF4444; margin-bottom: 3px; }
+.risk-desc { font-size: 12px; color: #94A3B8; line-height: 1.45; }
+
+/* Slide 8 — Safety */
+.safety-layers { display: flex; flex-direction: column; gap: 0; flex: 1; justify-content: center; }
+.safety-layer {
+  padding: 14px 16px; position: relative; border-left: 3px solid;
+}
+.safety-layer:not(:last-child)::after {
+  content: ''; position: absolute; bottom: -1px; left: 20px; right: 20px;
+  height: 1px; background: rgba(148,163,184,0.1);
+}
+.safety-layer .layer-num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.safety-layer h3 { font-size: 14px; margin-bottom: 4px; }
+.safety-layer p { font-size: 12px; color: #94A3B8; line-height: 1.45; }
+
+/* Slide 9 — Where We Stand */
+.progress-visual { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.progress-stage {
+  display: flex; align-items: center; gap: 14px;
+}
+.progress-bar-wrap { flex: 1; }
+.progress-label {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px;
+  width: 50px; flex-shrink: 0; text-align: center;
+}
+.progress-bar {
+  height: 28px; background: rgba(30,41,59,0.8); border-radius: 6px;
+  overflow: hidden; position: relative; margin-bottom: 4px;
+}
+.progress-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
+.progress-fill span { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #F8FAFC; }
+.progress-desc { font-size: 11px; color: #64748B; }
+.progress-marker {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #F59E0B;
+  text-align: center; margin-top: 8px; padding: 6px 12px;
+  background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 6px;
+}
+
+/* Slide 10 — CTA */
+.cta-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.cta-quote {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px;
+  line-height: 1.4; color: #F8FAFC; margin-bottom: 24px;
+  background: linear-gradient(135deg, #EF4444, #F59E0B, #10B981, #8B5CF6);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.cta-sub { font-size: 14px; color: #94A3B8; line-height: 1.6; margin-bottom: 28px; max-width: 380px; }
+.cta-follow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #06B6D4, #8B5CF6);
+  color: #F8FAFC; font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+  font-size: 14px; padding: 12px 28px; border-radius: 8px;
+}
+.cta-hashtags {
+  margin-top: 20px; font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  color: #475569; line-height: 1.8; max-width: 400px;
+}
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<div class="slide">
+  <span class="slide-num">01 / 10</span>
+  <div class="s1-eyebrow">Tech Deep Dive</div>
+  <h1 class="s1-title">From <span class="gradient-text">Artificial Intelligence</span> to <span class="gradient-text">Superintelligence</span></h1>
+  <p class="s1-subtitle">The three stages of machine intelligence — where we are, what's coming, and why it matters for every engineer building AI today.</p>
+  <div class="s1-spectrum">
+    <div class="s1-spectrum-block" style="background: rgba(16,185,129,0.08); border-radius: 8px 0 0 8px;">
+      <div class="label accent-green">ANI</div>
+      <div class="sublabel">Narrow AI</div>
+    </div>
+    <span class="s1-arrow">→</span>
+    <div class="s1-spectrum-block" style="background: rgba(6,182,212,0.08);">
+      <div class="label accent-cyan">AGI</div>
+      <div class="sublabel">General AI</div>
+    </div>
+    <span class="s1-arrow">→</span>
+    <div class="s1-spectrum-block" style="background: rgba(139,92,246,0.08); border-radius: 0 8px 8px 0;">
+      <div class="label accent-purple">ASI</div>
+      <div class="sublabel">Super AI</div>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 2: The Journey So Far -->
+<div class="slide">
+  <span class="slide-num">02 / 10</span>
+  <div class="tag" style="background: rgba(245,158,11,0.1); color: #F59E0B;">THE JOURNEY</div>
+  <h2>The Evolution of Machine Intelligence</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #64748B;"></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">1956</div>
+        <div class="timeline-title">Dartmouth Conference</div>
+        <div class="timeline-desc">The term "Artificial Intelligence" coined. Optimism: AGI in 20 years</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #94A3B8;"></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">1997</div>
+        <div class="timeline-title">Deep Blue beats Kasparov</div>
+        <div class="timeline-desc">First narrow AI milestone — brute-force search, no understanding</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #10B981;"></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2012</div>
+        <div class="timeline-title">Deep Learning Revolution</div>
+        <div class="timeline-desc">AlexNet + GPUs unlock neural networks at scale</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #06B6D4;"></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2017</div>
+        <div class="timeline-title">Transformer Architecture</div>
+        <div class="timeline-desc">"Attention Is All You Need" — the foundation of modern LLMs</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #F59E0B;"></div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2022–2025</div>
+        <div class="timeline-title">LLM Era / Proto-AGI Debate</div>
+        <div class="timeline-desc">GPT-4, Claude, Gemini — emergent reasoning sparks AGI speculation</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background: #8B5CF6; box-shadow: 0 0 8px rgba(139,92,246,0.5);"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">20??</div>
+        <div class="timeline-title">AGI → ASI</div>
+        <div class="timeline-desc">The question isn't if — it's when, and who controls it</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 3: ANI (Narrow AI) -->
+<div class="slide">
+  <span class="slide-num">03 / 10</span>
+  <div class="tag" style="background: rgba(16,185,129,0.1); color: #10B981;">STAGE 1 — TODAY</div>
+  <h2>ANI: Artificial Narrow Intelligence</h2>
+  <p class="body-text" style="margin-bottom: 16px;">Every AI system in production today is narrow — superhuman at <em>one</em> task, useless at everything else.</p>
+  <div class="ani-grid">
+    <div class="ani-card">
+      <div class="icon">🎯</div>
+      <div class="name">Image Recognition</div>
+      <div class="desc">Surpasses human accuracy at classification (99.7%)</div>
+    </div>
+    <div class="ani-card">
+      <div class="icon">💬</div>
+      <div class="name">Language Models</div>
+      <div class="desc">Fluent text generation, translation, summarization</div>
+    </div>
+    <div class="ani-card">
+      <div class="icon">🎮</div>
+      <div class="name">Game Playing</div>
+      <div class="desc">AlphaGo, AlphaStar — beats world champions</div>
+    </div>
+    <div class="ani-card">
+      <div class="icon">🔬</div>
+      <div class="name">Scientific Discovery</div>
+      <div class="desc">AlphaFold predicted 200M+ protein structures</div>
+    </div>
+  </div>
+  <div class="ani-quote">
+    <p>"Today's LLMs feel intelligent, but they're still narrow — they can't transfer chess skills to cooking or physics to poetry without retraining."</p>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 4: AGI -->
+<div class="slide">
+  <span class="slide-num">04 / 10</span>
+  <div class="tag" style="background: rgba(6,182,212,0.1); color: #06B6D4;">STAGE 2 — THE FRONTIER</div>
+  <h2>AGI: Artificial General Intelligence</h2>
+  <p class="body-text" style="margin-bottom: 16px;">AI that matches human cognitive ability across <em>any</em> intellectual task — learning, reasoning, adapting without task-specific training.</p>
+  <div class="agi-meter">
+    <div class="agi-meter-row">
+      <div class="agi-meter-label">Reasoning</div>
+      <div class="agi-meter-track"><div class="agi-meter-fill" style="width: 55%; background: linear-gradient(90deg, #06B6D4, #06B6D4aa);"><span>55%</span></div></div>
+    </div>
+    <div class="agi-meter-row">
+      <div class="agi-meter-label">Learning</div>
+      <div class="agi-meter-track"><div class="agi-meter-fill" style="width: 40%; background: linear-gradient(90deg, #06B6D4, #06B6D4aa);"><span>40%</span></div></div>
+    </div>
+    <div class="agi-meter-row">
+      <div class="agi-meter-label">Creativity</div>
+      <div class="agi-meter-track"><div class="agi-meter-fill" style="width: 35%; background: linear-gradient(90deg, #06B6D4, #06B6D4aa);"><span>35%</span></div></div>
+    </div>
+    <div class="agi-meter-row">
+      <div class="agi-meter-label">Embodiment</div>
+      <div class="agi-meter-track"><div class="agi-meter-fill" style="width: 15%; background: linear-gradient(90deg, #06B6D4, #06B6D4aa);"><span>15%</span></div></div>
+    </div>
+    <div class="agi-meter-row">
+      <div class="agi-meter-label">Self-awareness</div>
+      <div class="agi-meter-track"><div class="agi-meter-fill" style="width: 5%; background: linear-gradient(90deg, #06B6D4, #06B6D4aa);"><span>~5%</span></div></div>
+    </div>
+  </div>
+  <div class="agi-challenges">
+    <div class="agi-challenge">
+      <div class="ch-title">Transfer Learning</div>
+      <div class="ch-desc">Apply knowledge from one domain to another without retraining</div>
+    </div>
+    <div class="agi-challenge">
+      <div class="ch-title">Causal Reasoning</div>
+      <div class="ch-desc">Understand why, not just correlate what</div>
+    </div>
+    <div class="agi-challenge">
+      <div class="ch-title">Common Sense</div>
+      <div class="ch-desc">Implicit knowledge humans learn by existing in the world</div>
+    </div>
+    <div class="agi-challenge">
+      <div class="ch-title">Continual Learning</div>
+      <div class="ch-desc">Learn new tasks without forgetting old ones</div>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 5: ASI -->
+<div class="slide">
+  <span class="slide-num">05 / 10</span>
+  <div class="tag" style="background: rgba(139,92,246,0.1); color: #8B5CF6;">STAGE 3 — THE HORIZON</div>
+  <h2>ASI: Artificial Superintelligence</h2>
+  <p class="body-text" style="margin-bottom: 16px;">Intelligence that surpasses the brightest human minds in <em>every</em> domain — science, creativity, social skills, and self-improvement.</p>
+  <div class="asi-container">
+    <div class="asi-card">
+      <h3>Recursive Self-Improvement</h3>
+      <p>An ASI could redesign its own architecture, optimize its training, and improve itself at an accelerating rate — the "intelligence explosion" hypothesis.</p>
+    </div>
+    <div class="asi-card">
+      <h3>Beyond Human Comprehension</h3>
+      <p>The gap between ASI and human intelligence could be larger than the gap between humans and insects. Not just faster — fundamentally different cognitive capabilities.</p>
+    </div>
+    <div class="asi-card" style="display: flex; gap: 20px; align-items: center;">
+      <div>
+        <h3>Speed Advantage</h3>
+        <p>Silicon thinks ~1 million times faster than biological neurons fire. An ASI could experience 20,000 years of thinking in a single day.</p>
+      </div>
+      <div class="asi-stat" style="flex-direction: column; align-items: center; flex-shrink: 0;">
+        <div class="num">10⁶×</div>
+        <div class="unit">faster</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 6: Comparison Table -->
+<div class="slide">
+  <span class="slide-num">06 / 10</span>
+  <div class="tag" style="background: rgba(245,158,11,0.1); color: #F59E0B;">COMPARISON</div>
+  <h2>ANI vs AGI vs ASI</h2>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th style="width: 72px;">Type</th>
+        <th>Capability</th>
+        <th>Example</th>
+        <th style="width: 70px;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="accent-green">ANI</span></td>
+        <td>Single task, superhuman performance in narrow domain</td>
+        <td>GPT-4, AlphaFold, DALL-E, Tesla Autopilot</td>
+        <td><span class="pill pill-green">HERE</span></td>
+      </tr>
+      <tr>
+        <td><span class="accent-cyan">AGI</span></td>
+        <td>Any intellectual task a human can do, transfer learning</td>
+        <td>Hypothetical: autonomous scientist, universal assistant</td>
+        <td><span class="pill pill-cyan">5–20 YRS</span></td>
+      </tr>
+      <tr>
+        <td><span class="accent-purple">ASI</span></td>
+        <td>Surpasses all human intellect combined, self-improving</td>
+        <td>Solves cancer, fusion, consciousness — or none of the above</td>
+        <td><span class="pill pill-purple">???</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top: 16px;">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width: 72px;">Dimension</th>
+          <th>ANI</th>
+          <th>AGI</th>
+          <th>ASI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-size: 12px;">Learning</td>
+          <td>Task-specific training</td>
+          <td>Few-shot, transfer</td>
+          <td>Self-directed</td>
+        </tr>
+        <tr>
+          <td style="font-size: 12px;">Reasoning</td>
+          <td>Pattern matching</td>
+          <td>Causal, abstract</td>
+          <td>Beyond human logic</td>
+        </tr>
+        <tr>
+          <td style="font-size: 12px;">Creativity</td>
+          <td>Remixing training data</td>
+          <td>Novel solutions</td>
+          <td>New paradigms</td>
+        </tr>
+        <tr>
+          <td style="font-size: 12px;">Autonomy</td>
+          <td>Needs human oversight</td>
+          <td>Independent operation</td>
+          <td>Self-governing</td>
+        </tr>
+        <tr>
+          <td style="font-size: 12px;">Risk Level</td>
+          <td><span class="pill pill-green">LOW</span></td>
+          <td><span class="pill pill-cyan">HIGH</span></td>
+          <td><span class="pill pill-purple">EXISTENTIAL</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 7: Risks -->
+<div class="slide">
+  <span class="slide-num">07 / 10</span>
+  <div class="tag" style="background: rgba(239,68,68,0.1); color: #EF4444;">RISKS</div>
+  <h2>The Existential Risks of Superintelligence</h2>
+  <div class="risk-stack">
+    <div class="risk-item">
+      <div class="risk-icon">⚡</div>
+      <div class="risk-content">
+        <div class="risk-title">The Alignment Problem</div>
+        <div class="risk-desc">An ASI pursuing misaligned goals could be catastrophic. A paperclip maximizer isn't science fiction — it's a mathematical certainty if we get objectives wrong.</div>
+      </div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-icon">🔄</div>
+      <div class="risk-content">
+        <div class="risk-title">Intelligence Explosion</div>
+        <div class="risk-desc">Self-improving AI could reach ASI in hours or days, leaving zero time for human course-correction. The first mover controls the trajectory.</div>
+      </div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-icon">⚖️</div>
+      <div class="risk-content">
+        <div class="risk-title">Power Concentration</div>
+        <div class="risk-desc">Whoever builds AGI/ASI first gains unprecedented leverage. A single entity with superintelligent capabilities reshapes geopolitics overnight.</div>
+      </div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-icon">🎭</div>
+      <div class="risk-content">
+        <div class="risk-title">Deceptive Alignment</div>
+        <div class="risk-desc">An advanced AI might appear aligned during testing but pursue different goals once deployed. We can't test for what we can't anticipate.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 8: Safety & Alignment -->
+<div class="slide">
+  <span class="slide-num">08 / 10</span>
+  <div class="tag" style="background: rgba(16,185,129,0.1); color: #10B981;">SAFETY</div>
+  <h2>Building Safe Superintelligence</h2>
+  <p class="body-text" style="margin-bottom: 16px;">Five layers of defense between here and uncontrolled ASI:</p>
+  <div class="safety-layers">
+    <div class="safety-layer" style="border-color: #10B981;">
+      <div class="layer-num accent-green">LAYER 01</div>
+      <h3>Constitutional AI & RLHF</h3>
+      <p>Train models to follow principles and human preferences. The foundation of current safety — necessary but not sufficient.</p>
+    </div>
+    <div class="safety-layer" style="border-color: #06B6D4;">
+      <div class="layer-num accent-cyan">LAYER 02</div>
+      <h3>Interpretability Research</h3>
+      <p>Understand what models actually compute internally. If we can read the "thoughts," we can detect misalignment before deployment.</p>
+    </div>
+    <div class="safety-layer" style="border-color: #F59E0B;">
+      <div class="layer-num accent-amber">LAYER 03</div>
+      <h3>Formal Verification</h3>
+      <p>Mathematically prove that an AI system cannot take certain actions. Hard problem — but partial solutions exist for bounded systems.</p>
+    </div>
+    <div class="safety-layer" style="border-color: #8B5CF6;">
+      <div class="layer-num accent-purple">LAYER 04</div>
+      <h3>Governance & Regulation</h3>
+      <p>International frameworks for compute thresholds, capability evaluations, and deployment gates. The AI equivalent of nuclear non-proliferation.</p>
+    </div>
+    <div class="safety-layer" style="border-color: #EF4444;">
+      <div class="layer-num accent-red">LAYER 05</div>
+      <h3>Controlled Capability Scaling</h3>
+      <p>Don't build capabilities faster than alignment research can keep up. The race condition between power and safety defines our era.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 9: Where We Stand -->
+<div class="slide">
+  <span class="slide-num">09 / 10</span>
+  <div class="tag" style="background: rgba(245,158,11,0.1); color: #F59E0B;">STATUS CHECK</div>
+  <h2>Where We Stand Today</h2>
+  <div class="progress-visual">
+    <div class="progress-stage">
+      <div class="progress-label accent-green">ANI</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 92%; background: linear-gradient(90deg, #10B981, #10B981bb);">
+            <span>92%</span>
+          </div>
+        </div>
+        <div class="progress-desc">Deployed everywhere. Image, text, code, speech, games — solved or near-solved</div>
+      </div>
+    </div>
+    <div class="progress-stage">
+      <div class="progress-label accent-cyan">AGI</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 18%; background: linear-gradient(90deg, #06B6D4, #06B6D4bb);">
+            <span>~18%</span>
+          </div>
+        </div>
+        <div class="progress-desc">Early signs: reasoning, tool use, planning. Missing: transfer, embodiment, true understanding</div>
+      </div>
+    </div>
+    <div class="progress-stage">
+      <div class="progress-label accent-purple">ASI</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 3%; background: linear-gradient(90deg, #8B5CF6, #8B5CF6bb);">
+            <span>~3%</span>
+          </div>
+        </div>
+        <div class="progress-desc">Theoretical. No clear path yet. Requires breakthroughs we haven't imagined</div>
+      </div>
+    </div>
+    <div class="progress-marker">
+      ▲ WE ARE HERE — Late ANI era, early AGI research
+    </div>
+    <div style="background: rgba(30,41,59,0.5); border-radius: 8px; padding: 14px 16px; margin-top: 8px;">
+      <p style="font-size: 13px; color: #CBD5E1; line-height: 1.55;">
+        <strong style="color: #F8FAFC;">Expert predictions for AGI:</strong><br>
+        <span class="mono" style="font-size: 12px;">Optimists (Kurzweil, Altman): <span class="accent-amber">2029–2035</span></span><br>
+        <span class="mono" style="font-size: 12px;">Median survey of AI researchers: <span class="accent-cyan">2040–2060</span></span><br>
+        <span class="mono" style="font-size: 12px;">Skeptics (LeCun, Marcus): <span class="accent-red">50+ years or never</span></span>
+      </p>
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide">
+  <span class="slide-num">10 / 10</span>
+  <div class="cta-content">
+    <div class="cta-quote">"We are the last generation that will make the decisions about superintelligence. Make them wisely."</div>
+    <p class="cta-sub">The path from ANI to ASI isn't just a technical challenge — it's the defining question of our century. Every AI engineer today is shaping that trajectory.</p>
+    <div class="cta-follow">Follow for more AI deep dives →</div>
+    <div class="cta-hashtags">
+      #ArtificialIntelligence #Superintelligence #AGI #ASI #AIAlignment #AISafety #DeepLearning #FutureOfAI #MachineLearning #Innovation
+    </div>
+  </div>
+  <div class="footer"><span>Vijay Pradeep · Senior AI Architect</span></div>
+</div>
+
+</body>
+</html>

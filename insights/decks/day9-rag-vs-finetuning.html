@@ -1,0 +1,616 @@
+<title>RAG vs Fine-Tuning: Decision Framework</title>
+<meta name="hz:slide-selector" content=".slide">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #10B981;
+    --accent-dim: rgba(16,185,129,0.15);
+    --accent-mid: rgba(16,185,129,0.35);
+    --text: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --surface: #151B24;
+    --surface-light: #1E2733;
+    --border: #1E293B;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --blue: #3B82F6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .slide-wrapper { margin: 20px auto; max-width: 540px; }
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+  }
+  p, li, span {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-secondary);
+  }
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  .accent { color: var(--accent); }
+  .bar-track {
+    width: 100%;
+    height: 20px;
+    background: var(--surface);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 9</div>
+  <div class="slide" style="justify-content: center; align-items: flex-start;">
+    <div class="tag" style="margin-bottom: 28px;">Technical Deep Dive</div>
+    <h1 style="font-size: 38px; line-height: 1.15; margin-bottom: 12px;">
+      RAG vs<br>Fine-Tuning
+    </h1>
+    <p style="font-size: 16px; line-height: 1.5; max-width: 420px; margin-bottom: 36px;">
+      I've deployed both in production.<br>Here's the decision framework I actually use.
+    </p>
+    <div style="display: flex; align-items: center; gap: 14px; margin-top: auto; margin-bottom: 30px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+        <span style="font-family: 'Space Grotesk'; font-weight: 700; font-size: 18px; color: var(--accent);">VP</span>
+      </div>
+      <div>
+        <p style="font-size: 14px; font-weight: 500; color: var(--text);">Vijay Pradeep</p>
+        <p style="font-size: 12px; color: var(--text-muted);">Senior AI Architect</p>
+      </div>
+    </div>
+    <span class="slide-counter">1 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE CONFUSION -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;">The Confusion</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 20px;">
+      "Should I fine-tune<br>or use RAG?"
+    </h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 30px;">
+      The answer isn't one or the other.<br>It depends on <span class="accent" style="font-weight: 500;">5 critical factors.</span>
+    </p>
+    <!-- Decision fork visual -->
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 0; flex: 1; justify-content: center;">
+      <div style="background: var(--accent); color: var(--bg); font-family: 'Space Grotesk'; font-weight: 700; font-size: 13px; padding: 10px 22px; border-radius: 6px;">
+        Your LLM Project
+      </div>
+      <div style="width: 2px; height: 24px; background: var(--accent-mid);"></div>
+      <div style="background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 6px; font-family: 'IBM Plex Mono'; font-size: 12px; color: var(--text-secondary);">
+        Evaluate 5 Factors
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 0; width: 100%; justify-content: center; margin-top: 0;">
+        <div style="display: flex; flex-direction: column; align-items: center; width: 140px;">
+          <div style="width: 2px; height: 20px; background: var(--accent-mid);"></div>
+          <div style="width: 60px; height: 2px; background: var(--accent-mid); transform: translateX(30px);"></div>
+          <div style="width: 2px; height: 20px; background: var(--accent-mid); transform: translateX(60px);"></div>
+          <div style="background: var(--accent-dim); border: 1px solid rgba(16,185,129,0.3); padding: 8px 14px; border-radius: 6px; transform: translateX(60px);">
+            <p style="font-family: 'Space Grotesk'; font-size: 13px; color: var(--accent); font-weight: 700;">RAG</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; width: 60px;">
+          <div style="width: 2px; height: 20px; background: var(--accent-mid);"></div>
+          <div style="background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px;">
+            <p style="font-family: 'Space Grotesk'; font-size: 13px; color: var(--text); font-weight: 700;">Both</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; width: 140px;">
+          <div style="width: 2px; height: 20px; background: var(--accent-mid);"></div>
+          <div style="width: 60px; height: 2px; background: var(--accent-mid); transform: translateX(-30px);"></div>
+          <div style="width: 2px; height: 20px; background: var(--accent-mid); transform: translateX(-60px);"></div>
+          <div style="background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); padding: 8px 14px; border-radius: 6px; transform: translateX(-60px);">
+            <p style="font-family: 'Space Grotesk'; font-size: 13px; color: var(--blue); font-weight: 700;">Fine-Tune</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--surface); border-left: 2px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 16px;">
+      <p style="font-size: 13px; line-height: 1.5;">
+        <span class="accent" style="font-weight: 500;">Most production systems use a combination.</span><br>
+        <span style="color: var(--text-muted); font-size: 12px;">The question is which layer handles what.</span>
+      </p>
+    </div>
+    <span class="slide-counter">2 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 3: FACTOR 1 — DATA FRESHNESS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">Factor 1</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 10px;">Data Freshness</h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 24px;">
+      How often does your knowledge change?
+    </p>
+    <!-- RAG timeline -->
+    <div style="background: var(--surface); border-radius: 8px; padding: 18px 20px; margin-bottom: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span class="mono" style="font-size: 12px; font-weight: 500; color: var(--accent);">RAG</span>
+        <span class="mono" style="font-size: 11px; color: var(--text-muted);">Real-time updates</span>
+      </div>
+      <div style="display: flex; gap: 3px; margin-bottom: 8px;">
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--accent); border-radius: 3px;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Jan</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Mar</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Jun</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Sep</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Dec</span>
+      </div>
+    </div>
+    <!-- Fine-tuning timeline -->
+    <div style="background: var(--surface); border-radius: 8px; padding: 18px 20px; margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span class="mono" style="font-size: 12px; font-weight: 500; color: var(--blue);">Fine-Tuning</span>
+        <span class="mono" style="font-size: 11px; color: var(--text-muted);">Quarterly retraining</span>
+      </div>
+      <div style="display: flex; gap: 3px; margin-bottom: 8px;">
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: var(--blue); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+        <div style="flex: 1; height: 6px; background: rgba(59,130,246,0.2); border-radius: 3px;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Jan</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Mar</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Jun</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Sep</span>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono';">Dec</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <div style="flex: 1; background: var(--accent-dim); border-radius: 6px; padding: 14px;">
+        <p class="mono" style="font-size: 11px; color: var(--accent); margin-bottom: 4px;">RAG wins for</p>
+        <p style="font-size: 13px; color: var(--text); line-height: 1.5;">Knowledge bases, docs, policies, FAQs, product catalogs</p>
+      </div>
+      <div style="flex: 1; background: rgba(59,130,246,0.08); border-radius: 6px; padding: 14px;">
+        <p class="mono" style="font-size: 11px; color: var(--blue); margin-bottom: 4px;">Fine-tune wins for</p>
+        <p style="font-size: 13px; color: var(--text); line-height: 1.5;">Stable domain knowledge, medical ontologies, legal reasoning</p>
+      </div>
+    </div>
+    <span class="slide-counter">3 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 4: FACTOR 2 — COST -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">Factor 2</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 10px;">Cost at Scale</h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 20px;">
+      Real numbers. Not theory.
+    </p>
+    <!-- Per-query cost -->
+    <div style="display: flex; gap: 12px; margin-bottom: 18px;">
+      <div style="flex: 1; background: var(--surface); border-radius: 6px; padding: 14px;">
+        <p class="mono" style="font-size: 10px; color: var(--accent); margin-bottom: 6px;">RAG / QUERY</p>
+        <p style="font-family: 'Space Grotesk'; font-size: 22px; color: var(--text); font-weight: 700;">$0.02-0.08</p>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">embed + retrieve + generate</p>
+      </div>
+      <div style="flex: 1; background: var(--surface); border-radius: 6px; padding: 14px;">
+        <p class="mono" style="font-size: 10px; color: var(--blue); margin-bottom: 6px;">FINE-TUNE / QUERY</p>
+        <p style="font-family: 'Space Grotesk'; font-size: 22px; color: var(--text); font-weight: 700;">$0.01-0.03</p>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">+ $500-5K upfront training</p>
+      </div>
+    </div>
+    <!-- Cost comparison table -->
+    <div style="background: var(--surface); border-radius: 8px; overflow: hidden;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border);">
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border);">
+          <p class="mono" style="font-size: 10px; color: var(--text-muted);">QUERIES/MO</p>
+        </div>
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border); text-align: center;">
+          <p class="mono" style="font-size: 10px; color: var(--accent);">RAG COST</p>
+        </div>
+        <div style="padding: 10px 14px; text-align: center;">
+          <p class="mono" style="font-size: 10px; color: var(--blue);">FT COST</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border);">
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border);">
+          <p class="mono" style="font-size: 13px; color: var(--text);">10K</p>
+        </div>
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border); text-align: center; background: var(--accent-dim);">
+          <p class="mono" style="font-size: 13px; color: var(--accent);">$500</p>
+        </div>
+        <div style="padding: 10px 14px; text-align: center;">
+          <p class="mono" style="font-size: 13px; color: var(--text);">$2,300</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border);">
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border);">
+          <p class="mono" style="font-size: 13px; color: var(--text);">100K</p>
+        </div>
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border); text-align: center;">
+          <p class="mono" style="font-size: 13px; color: var(--text);">$5,000</p>
+        </div>
+        <div style="padding: 10px 14px; text-align: center;">
+          <p class="mono" style="font-size: 13px; color: var(--text);">$3,800</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border);">
+          <p class="mono" style="font-size: 13px; color: var(--text);">1M</p>
+        </div>
+        <div style="padding: 10px 14px; border-right: 1px solid var(--border); text-align: center;">
+          <p class="mono" style="font-size: 13px; color: var(--text);">$50,000</p>
+        </div>
+        <div style="padding: 10px 14px; text-align: center; background: rgba(59,130,246,0.08);">
+          <p class="mono" style="font-size: 13px; color: var(--blue);">$18,000</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--surface); border-left: 2px solid var(--amber); padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 16px;">
+      <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+        <span style="color: var(--amber); font-weight: 500;">Crossover point:</span> Fine-tuning becomes cheaper at ~50K queries/month. Below that, RAG wins on total cost.
+      </p>
+    </div>
+    <span class="slide-counter">4 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 5: FACTOR 3 — ACCURACY -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">Factor 3</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 10px;">Accuracy on<br>Domain Tasks</h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 28px;">
+      Measured across 3 production deployments in healthcare NLP.
+    </p>
+    <!-- Accuracy bars -->
+    <div style="display: flex; flex-direction: column; gap: 20px; flex: 1; justify-content: center;">
+      <!-- RAG only -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <span class="mono" style="font-size: 12px; color: var(--accent);">RAG Only</span>
+          <span style="font-family: 'Space Grotesk'; font-size: 24px; font-weight: 700; color: var(--text);">85%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 85%;"></div>
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">+ provides source citations</p>
+      </div>
+      <!-- Fine-tuning only -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <span class="mono" style="font-size: 12px; color: var(--blue);">Fine-Tuned Only</span>
+          <span style="font-family: 'Space Grotesk'; font-size: 24px; font-weight: 700; color: var(--text);">92%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 92%; background: var(--blue);"></div>
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">no citation support</p>
+      </div>
+      <!-- RAG + Fine-tuning -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <span class="mono" style="font-size: 12px; color: var(--amber);">RAG + Fine-Tuned</span>
+          <span style="font-family: 'Space Grotesk'; font-size: 28px; font-weight: 700; color: var(--text);">96%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 96%; background: linear-gradient(90deg, var(--accent), var(--amber));"></div>
+        </div>
+        <p style="font-size: 11px; color: var(--accent); margin-top: 4px;">+ citations + domain understanding</p>
+      </div>
+    </div>
+    <div style="background: var(--surface); border-left: 2px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 20px;">
+      <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+        The combination outperforms either alone. Fine-tuning teaches <em>how</em> to reason; RAG provides <em>what</em> to reason about.
+      </p>
+    </div>
+    <span class="slide-counter">5 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 6: FACTOR 4 — HALLUCINATION CONTROL -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">Factor 4</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 10px;">Hallucination<br>Control</h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 24px;">
+      In healthcare and finance, source attribution isn't a feature. It's a requirement.
+    </p>
+    <!-- RAG example -->
+    <div style="background: var(--surface); border: 1px solid rgba(16,185,129,0.25); border-radius: 8px; padding: 16px 18px; margin-bottom: 14px;">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent);"></div>
+        <span class="mono" style="font-size: 11px; color: var(--accent);">RAG RESPONSE</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 10px;">
+        "Patient presents with Type 2 Diabetes with HbA1c of 8.2%. Recommend initiating metformin per ADA guidelines."
+      </p>
+      <div style="background: var(--accent-dim); border-radius: 4px; padding: 8px 12px;">
+        <p class="mono" style="font-size: 10px; color: var(--accent);">SOURCE: ADA Standards of Care 2024, Section 9.3</p>
+        <p class="mono" style="font-size: 10px; color: var(--accent);">CONFIDENCE: 0.94 | CHUNKS RETRIEVED: 3</p>
+      </div>
+    </div>
+    <!-- Fine-tuned example -->
+    <div style="background: var(--surface); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 16px 18px; margin-bottom: 24px;">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--red);"></div>
+        <span class="mono" style="font-size: 11px; color: var(--red);">FINE-TUNED RESPONSE</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 10px;">
+        "Patient presents with Type 2 Diabetes with HbA1c of 8.2%. Recommend initiating metformin."
+      </p>
+      <div style="background: rgba(239,68,68,0.08); border-radius: 4px; padding: 8px 12px;">
+        <p class="mono" style="font-size: 10px; color: var(--red);">SOURCE: None</p>
+        <p class="mono" style="font-size: 10px; color: var(--red);">Learned from training data. Not verifiable.</p>
+      </div>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <div style="flex: 1; text-align: center; padding: 10px; background: var(--accent-dim); border-radius: 6px;">
+        <p style="font-family: 'Space Grotesk'; font-size: 20px; font-weight: 700; color: var(--accent);">97%</p>
+        <p style="font-size: 11px; color: var(--text-muted);">RAG attributable</p>
+      </div>
+      <div style="flex: 1; text-align: center; padding: 10px; background: rgba(239,68,68,0.08); border-radius: 6px;">
+        <p style="font-family: 'Space Grotesk'; font-size: 20px; font-weight: 700; color: var(--red);">0%</p>
+        <p style="font-size: 11px; color: var(--text-muted);">FT attributable</p>
+      </div>
+    </div>
+    <span class="slide-counter">6 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 7: FACTOR 5 — COMPLIANCE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">Factor 5</p>
+    <h2 style="font-size: 26px; line-height: 1.25; margin-bottom: 10px;">Compliance &<br>Auditability</h2>
+    <p style="font-size: 14px; line-height: 1.6; margin-bottom: 24px;">
+      For regulated industries, this is often the deciding factor.
+    </p>
+    <!-- Compliance checklist -->
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 0 4px;">
+        <span class="mono" style="font-size: 11px; color: var(--text-muted);">REQUIREMENT</span>
+        <span class="mono" style="font-size: 11px; color: var(--accent); text-align: center; width: 60px;">RAG</span>
+        <span class="mono" style="font-size: 11px; color: var(--blue); text-align: center; width: 60px;">FT</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Data lineage tracking</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Right to be forgotten</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Audit trail per response</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Data isolation / multi-tenant</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Access control per document</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; background: var(--surface); padding: 12px 14px; border-radius: 6px;">
+        <span style="font-size: 13px; color: var(--text);">Consistent domain style</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#10060;</span>
+        <span style="text-align: center; width: 60px; font-size: 16px;">&#9989;</span>
+      </div>
+    </div>
+    <div style="background: var(--surface); border-left: 2px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0;">
+      <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+        RAG data lives in your retrieval layer -- you can delete, update, and audit it. Fine-tuned weights are a black box.
+      </p>
+    </div>
+    <span class="slide-counter">7 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 8: THE DECISION MATRIX -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 9</div>
+  <div class="slide">
+    <p class="mono" style="font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">The Decision Matrix</p>
+    <h2 style="font-size: 24px; line-height: 1.25; margin-bottom: 20px;">When to Use What</h2>
+    <!-- Two columns -->
+    <div style="display: flex; gap: 10px; margin-bottom: 14px; flex: 1;">
+      <!-- RAG column -->
+      <div style="flex: 1; background: var(--surface); border-radius: 8px; padding: 14px; border-top: 3px solid var(--accent);">
+        <p style="font-family: 'Space Grotesk'; font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px;">Use RAG</p>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--accent); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Data changes weekly or faster</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--accent); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Need source citations</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--accent); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Regulatory / compliance needs</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--accent); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Multi-tenant isolation</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--accent); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">&lt; 50K queries/month</p>
+          </div>
+        </div>
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <p class="mono" style="font-size: 10px; color: var(--text-muted); margin-bottom: 4px;">USE CASES</p>
+          <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.5;">Customer support, internal search, policy Q&A, clinical decision support</p>
+        </div>
+      </div>
+      <!-- Fine-tune column -->
+      <div style="flex: 1; background: var(--surface); border-radius: 8px; padding: 14px; border-top: 3px solid var(--blue);">
+        <p style="font-family: 'Space Grotesk'; font-size: 14px; font-weight: 700; color: var(--blue); margin-bottom: 12px;">Fine-Tune</p>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--blue); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Stable domain knowledge</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--blue); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Custom output format / style</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--blue); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">High volume (&gt; 100K/mo)</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--blue); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Latency-critical applications</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="color: var(--blue); font-size: 12px; margin-top: 2px;">&#9656;</span>
+            <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">Task-specific behavior</p>
+          </div>
+        </div>
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <p class="mono" style="font-size: 10px; color: var(--text-muted); margin-bottom: 4px;">USE CASES</p>
+          <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.5;">Code generation, medical NER, structured extraction, sentiment at scale</p>
+        </div>
+      </div>
+    </div>
+    <!-- Both row -->
+    <div style="background: var(--surface); border-radius: 8px; padding: 14px; border-top: 3px solid var(--amber);">
+      <p style="font-family: 'Space Grotesk'; font-size: 14px; font-weight: 700; color: var(--amber); margin-bottom: 6px;">Use Both (RAG + Fine-Tuned)</p>
+      <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+        Enterprise search with domain reasoning, clinical trial matching, financial analysis with real-time data, legal contract review with precedent retrieval.
+      </p>
+    </div>
+    <span class="slide-counter">8 / 9</span>
+  </div>
+</div>
+
+<!-- SLIDE 9: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 9</div>
+  <div class="slide" style="justify-content: center; align-items: center; text-align: center;">
+    <div style="max-width: 420px;">
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center; margin: 0 auto 28px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h2 style="font-size: 26px; line-height: 1.3; margin-bottom: 20px;">
+        The right answer is<br>usually <span class="accent">both</span>.
+      </h2>
+      <p style="font-size: 15px; line-height: 1.6; margin-bottom: 36px; color: var(--text-secondary);">
+        But knowing which layer handles what is the difference between a demo and production.
+      </p>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+            <span style="font-family: 'Space Grotesk'; font-weight: 700; font-size: 18px; color: var(--accent);">VP</span>
+          </div>
+          <div style="text-align: left;">
+            <p style="font-size: 14px; font-weight: 500; color: var(--text);">Vijay Pradeep</p>
+            <p style="font-size: 12px; color: var(--text-muted);">Senior AI Architect</p>
+          </div>
+        </div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--bg); font-family: 'Space Grotesk'; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 6px; cursor: pointer;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/>
+            <circle cx="8.5" cy="7" r="4"/>
+            <line x1="20" y1="8" x2="20" y2="14"/>
+            <line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+          Follow for more
+        </div>
+      </div>
+    </div>
+    <p class="mono" style="position: absolute; bottom: 36px; font-size: 11px; color: var(--text-muted);">
+      #AI #RAG #FineTuning #MLOps #GenAI
+    </p>
+    <span class="slide-counter">9 / 9</span>
+  </div>
+</div>

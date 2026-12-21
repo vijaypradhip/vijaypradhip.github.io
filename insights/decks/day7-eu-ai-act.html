@@ -1,0 +1,547 @@
+﻿<title>EU AI Act & Indian GCCs</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --card: #131820;
+    --accent: #3B82F6;
+    --accent-lt: #60A5FA;
+    --text: #F8FAFC;
+    --dim: rgba(248,250,252,0.55);
+    --muted: rgba(248,250,252,0.2);
+    --red: #EF4444;
+    --orange: #F59E0B;
+    --yellow: #FACC15;
+    --green: #22C55E;
+    --purple: #8B5CF6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #060810;
+    display: flex; flex-direction: column;
+    align-items: center; padding: 32px; gap: 32px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .slide-wrapper { display: flex; flex-direction: column; align-items: flex-start; }
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    color: #888; margin-bottom: 8px; letter-spacing: 1.5px;
+  }
+  .slide {
+    width: 540px; height: 675px; background: var(--bg);
+    color: var(--text); position: relative; overflow: hidden; border-radius: 4px;
+  }
+  .slide::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: var(--accent); z-index: 10;
+  }
+  .sc {
+    padding: 48px 40px 52px; height: 100%;
+    display: flex; flex-direction: column; position: relative; z-index: 2;
+  }
+  .counter {
+    position: absolute; bottom: 20px; right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted); z-index: 10;
+  }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent-lt);
+    border: 1px solid rgba(59,130,246,0.25);
+    display: inline-block; padding: 5px 12px; border-radius: 4px;
+    margin-bottom: 24px; width: fit-content;
+  }
+
+  /* ── S1: COVER ── */
+  .s1-mesh { position: absolute; inset: 0; z-index: 1; }
+  .s1-orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .s1-o1 { width: 300px; height: 300px; background: #003399; top: -80px; right: -40px; opacity: 0.15; }
+  .s1-o2 { width: 250px; height: 250px; background: #FFCC00; bottom: -60px; left: -30px; opacity: 0.08; }
+  .s1 h1 { font-size: 38px; line-height: 1.15; margin-bottom: 16px; }
+  .s1 h1 em { font-style: normal; color: var(--accent-lt); }
+  .s1 .hook {
+    font-size: 17px; color: var(--dim); line-height: 1.6;
+    max-width: 420px; margin-bottom: auto;
+  }
+  .s1 .hook strong { color: var(--text); font-weight: 600; }
+  .s1 .author { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+  .s1 .av {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .s1 .a-name { font-weight: 500; font-size: 15px; }
+  .s1 .a-title { font-size: 13px; color: var(--dim); margin-top: 2px; }
+
+  /* ── S2: THE ONE-LINER ── */
+  .s2 .sc { justify-content: center; }
+  .s2 .one-liner {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 28px; line-height: 1.4; margin-bottom: 28px;
+  }
+  .s2 .one-liner em { font-style: normal; color: var(--accent-lt); }
+  .s2 .explain {
+    background: var(--card); border-radius: 8px; padding: 20px;
+    border-left: 3px solid var(--accent);
+  }
+  .s2 .explain .label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--accent-lt); text-transform: uppercase;
+    letter-spacing: 1.5px; margin-bottom: 8px;
+  }
+  .s2 .explain p { font-size: 15px; color: var(--dim); line-height: 1.6; }
+  .s2 .explain p strong { color: var(--text); font-weight: 500; }
+  .s2 .bottom-note {
+    margin-top: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: rgba(248,250,252,0.25);
+  }
+
+  /* ── S3: 4 RISK TIERS ── */
+  .s3 .tiers { display: flex; flex-direction: column; gap: 10px; }
+  .tier-row {
+    display: flex; align-items: stretch; gap: 0;
+    border-radius: 8px; overflow: hidden; background: var(--card);
+  }
+  .tier-color { width: 6px; flex-shrink: 0; }
+  .tier-body { padding: 14px 18px; flex: 1; }
+  .tier-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .tier-name {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 15px;
+  }
+  .tier-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .tier-desc { font-size: 13px; color: var(--dim); line-height: 1.5; }
+  .tier-examples {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.35); margin-top: 4px;
+  }
+
+  /* ── S4: ARE YOU IN SCOPE? ── */
+  .s4 .sc { justify-content: center; }
+  .s4 .question {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 26px; line-height: 1.35; margin-bottom: 24px;
+  }
+  .scope-test { display: flex; flex-direction: column; gap: 10px; }
+  .scope-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px; border-radius: 8px; background: var(--card);
+    border: 1px solid rgba(248,250,252,0.06);
+  }
+  .scope-check {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: rgba(245,158,11,0.12); display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .scope-item .s-text { flex: 1; }
+  .scope-item .s-text h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .scope-item .s-text p { font-size: 12px; color: var(--dim); line-height: 1.5; }
+  .scope-result {
+    margin-top: 16px; padding: 14px 18px;
+    background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px; text-align: center;
+  }
+  .scope-result p {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 15px; color: var(--red);
+  }
+
+  /* ── S5: WHAT YOU MUST DO ── */
+  .s5 .must-list { display: flex; flex-direction: column; gap: 8px; }
+  .must-item {
+    display: flex; gap: 14px; padding: 12px 16px;
+    border-radius: 8px; background: var(--card);
+  }
+  .must-num {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 20px; color: var(--accent); min-width: 28px;
+  }
+  .must-item .m-body h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .must-item .m-body p { font-size: 12px; color: var(--dim); line-height: 1.5; }
+
+  /* ── S6: PENALTIES ── */
+  .s6 .sc { justify-content: center; }
+  .s6 .pen-grid { display: flex; flex-direction: column; gap: 12px; }
+  .pen-card {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 20px; border-radius: 10px;
+    background: var(--card); border: 1px solid rgba(248,250,252,0.06);
+  }
+  .pen-amount {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 28px; min-width: 100px;
+  }
+  .pen-detail h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .pen-detail p { font-size: 12px; color: var(--dim); line-height: 1.5; }
+  .pen-or {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.3); text-align: center; letter-spacing: 2px;
+  }
+
+  /* ── S7: 3-STEP ACTION PLAN ── */
+  .s7 .steps { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex; gap: 16px; padding: 16px 0;
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-marker {
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+  }
+  .step-dot {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 15px; color: #fff; flex-shrink: 0;
+  }
+  .step-line { width: 2px; flex: 1; min-height: 0; }
+  .step-body { flex: 1; padding-top: 6px; }
+  .step-body h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .step-body p { font-size: 13px; color: var(--dim); line-height: 1.6; }
+  .step-body .when {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--green); margin-top: 6px; text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── S8: CTA ── */
+  .s8 .sc { justify-content: center; align-items: center; text-align: center; }
+  .s8 h1 { font-size: 34px; line-height: 1.3; margin-bottom: 12px; }
+  .s8 h1 em { font-style: normal; color: var(--accent-lt); }
+  .s8 .cta-sub { font-size: 16px; color: var(--dim); margin-bottom: 32px; line-height: 1.5; }
+  .s8 .follow-btn {
+    display: inline-block; padding: 14px 40px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    font-size: 15px; border-radius: 28px; margin-bottom: 16px;
+  }
+  .s8 .topics {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: var(--dim);
+  }
+  .s8 .gbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--purple)); z-index: 10;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 8 — Cover</div>
+  <div class="slide s1">
+    <div class="s1-mesh">
+      <div class="s1-orb s1-o1"></div>
+      <div class="s1-orb s1-o2"></div>
+    </div>
+    <div class="sc">
+      <div class="tag">Governance</div>
+      <h1>The EU AI Act Just Made Your <em>Indian GCC</em> a Compliance Target</h1>
+      <p class="hook">You build AI in Hyderabad. It serves patients in Berlin. <strong>That makes you liable under EU law.</strong></p>
+      <p class="hook" style="margin-top:12px">Here's exactly what changes — and what to do about it.</p>
+      <div class="author">
+        <div class="av">VP</div>
+        <div>
+          <div class="a-name">Vijay Pradeep</div>
+          <div class="a-title">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="counter">01 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: WHAT IS IT — in plain English -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 8 — What is it</div>
+  <div class="slide s2">
+    <div class="sc">
+      <div class="tag">Plain English</div>
+      <p class="one-liner">The EU AI Act is the world's first <em>law that regulates AI by risk level</em>.</p>
+      <div class="explain">
+        <div class="label">What this means</div>
+        <p>Every AI system is classified into a <strong>risk tier</strong>. Higher risk = stricter rules. If your AI touches EU citizens — even from India — <strong>you must comply or face fines up to 7% of global revenue</strong>.</p>
+      </div>
+      <div style="margin-top:24px">
+        <div class="explain">
+          <div class="label">When it kicks in</div>
+          <p><strong>Feb 2025</strong> — Banned AI practices enforced<br><strong>Aug 2025</strong> — Governance obligations begin<br><strong>Aug 2026</strong> — Full high-risk compliance required</p>
+        </div>
+      </div>
+      <p class="bottom-note" style="margin-top:auto">The clock is already ticking.</p>
+    </div>
+    <div class="counter">02 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: 4 RISK TIERS — crystal clear -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 8 — Risk tiers</div>
+  <div class="slide s3">
+    <div class="sc">
+      <div class="tag">Risk Tiers</div>
+      <h2 style="font-size:22px;margin-bottom:18px">Every AI System Gets a Risk Label</h2>
+      <div class="tiers">
+        <div class="tier-row">
+          <div class="tier-color" style="background:var(--red)"></div>
+          <div class="tier-body">
+            <div class="tier-head">
+              <span class="tier-name" style="color:var(--red)">Unacceptable</span>
+              <span class="tier-badge" style="background:rgba(239,68,68,0.15);color:var(--red)">BANNED</span>
+            </div>
+            <div class="tier-desc">These AI uses are prohibited entirely.</div>
+            <div class="tier-examples">Social scoring, manipulative AI, mass surveillance</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-color" style="background:var(--orange)"></div>
+          <div class="tier-body">
+            <div class="tier-head">
+              <span class="tier-name" style="color:var(--orange)">High Risk</span>
+              <span class="tier-badge" style="background:rgba(245,158,11,0.15);color:var(--orange)">STRICT RULES</span>
+            </div>
+            <div class="tier-desc">Must meet all 5 compliance requirements (next slide).</div>
+            <div class="tier-examples">Healthcare, credit, HR, legal, critical infra</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-color" style="background:var(--yellow)"></div>
+          <div class="tier-body">
+            <div class="tier-head">
+              <span class="tier-name" style="color:var(--yellow)">Limited Risk</span>
+              <span class="tier-badge" style="background:rgba(250,204,21,0.15);color:var(--yellow)">DISCLOSE</span>
+            </div>
+            <div class="tier-desc">Must tell users they're interacting with AI.</div>
+            <div class="tier-examples">Chatbots, deepfakes, emotion detection</div>
+          </div>
+        </div>
+        <div class="tier-row">
+          <div class="tier-color" style="background:var(--green)"></div>
+          <div class="tier-body">
+            <div class="tier-head">
+              <span class="tier-name" style="color:var(--green)">Minimal Risk</span>
+              <span class="tier-badge" style="background:rgba(34,197,94,0.15);color:var(--green)">NO RULES</span>
+            </div>
+            <div class="tier-desc">No specific obligations.</div>
+            <div class="tier-examples">Spam filters, game AI, recommendation engines</div>
+          </div>
+        </div>
+      </div>
+      <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(248,250,252,0.25);margin-top:auto;text-align:center">Most GCC AI work falls under High Risk.</p>
+    </div>
+    <div class="counter">03 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: IS YOUR GCC IN SCOPE? — self-check -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 8 — Scope check</div>
+  <div class="slide s4">
+    <div class="sc">
+      <div class="tag">Self-check</div>
+      <p class="question">Is your GCC in scope? Check any that apply:</p>
+      <div class="scope-test">
+        <div class="scope-item">
+          <div class="scope-check">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="s-text">
+            <h3>Your AI serves EU customers or patients</h3>
+            <p>Even if the model is trained and hosted in India</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-check">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="s-text">
+            <h3>Your AI makes decisions about EU employees</h3>
+            <p>HR screening, performance reviews, access control</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-check">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="s-text">
+            <h3>Your AI outputs are used in EU operations</h3>
+            <p>Credit scoring, diagnostic support, fraud detection</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-check">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="s-text">
+            <h3>Your parent company has EU presence</h3>
+            <p>The liability flows down to the GCC</p>
+          </div>
+        </div>
+      </div>
+      <div class="scope-result">
+        <p>Even 1 check = you're in scope.</p>
+      </div>
+    </div>
+    <div class="counter">04 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: THE 5 REQUIREMENTS — clear and actionable -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 8 — Requirements</div>
+  <div class="slide s5">
+    <div class="sc">
+      <div class="tag">High-risk requirements</div>
+      <h2 style="font-size:22px;margin-bottom:18px">5 Things You Must Have</h2>
+      <div class="must-list">
+        <div class="must-item">
+          <div class="must-num">1</div>
+          <div class="m-body">
+            <h3>Risk management system</h3>
+            <p>Continuous risk identification, not a one-time assessment. Updated throughout the model lifecycle.</p>
+          </div>
+        </div>
+        <div class="must-item">
+          <div class="must-num">2</div>
+          <div class="m-body">
+            <h3>Data governance</h3>
+            <p>Training data must be relevant, representative, and free of bias. Full lineage documented.</p>
+          </div>
+        </div>
+        <div class="must-item">
+          <div class="must-num">3</div>
+          <div class="m-body">
+            <h3>Technical documentation</h3>
+            <p>Model cards, system architecture, capabilities, limitations — all written before deployment.</p>
+          </div>
+        </div>
+        <div class="must-item">
+          <div class="must-num">4</div>
+          <div class="m-body">
+            <h3>Human oversight mechanism</h3>
+            <p>Humans can intervene, override, or stop the AI. Not optional — it's a legal requirement.</p>
+          </div>
+        </div>
+        <div class="must-item">
+          <div class="must-num">5</div>
+          <div class="m-body">
+            <h3>Accuracy, robustness, and security</h3>
+            <p>Continuous monitoring, adversarial testing, and cybersecurity measures in place.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="counter">05 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: PENALTIES — the numbers that wake people up -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 8 — Penalties</div>
+  <div class="slide s6" style="">
+    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);z-index:10"></div>
+    <div class="sc">
+      <div class="tag" style="background:rgba(239,68,68,0.12);color:#FCA5A5;border-color:rgba(239,68,68,0.25)">Penalties</div>
+      <h2 style="font-size:22px;margin-bottom:24px">What Non-Compliance Costs</h2>
+      <div class="pen-grid">
+        <div class="pen-card">
+          <div class="pen-amount" style="color:var(--red)">7%</div>
+          <div class="pen-detail">
+            <h3>Banned AI practices</h3>
+            <p>Of annual global turnover, or up to &euro;35 million — whichever is higher</p>
+          </div>
+        </div>
+        <div class="pen-or">or</div>
+        <div class="pen-card">
+          <div class="pen-amount" style="color:var(--orange)">3%</div>
+          <div class="pen-detail">
+            <h3>High-risk non-compliance</h3>
+            <p>Of annual global turnover, or up to &euro;15 million — for failing requirements</p>
+          </div>
+        </div>
+        <div class="pen-or">or</div>
+        <div class="pen-card">
+          <div class="pen-amount" style="color:var(--yellow)">1.5%</div>
+          <div class="pen-detail">
+            <h3>Incorrect information</h3>
+            <p>Of annual global turnover, or up to &euro;7.5 million — for providing wrong data to regulators</p>
+          </div>
+        </div>
+      </div>
+      <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(248,250,252,0.3);margin-top:auto;text-align:center">For a $10B company, 3% = $300M fine.</p>
+    </div>
+    <div class="counter">06 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: YOUR 3-STEP ACTION PLAN -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 8 — Action plan</div>
+  <div class="slide s7">
+    <div class="sc">
+      <div class="tag">Action plan</div>
+      <h2 style="font-size:22px;margin-bottom:20px">What Your GCC Should Do Now</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-marker">
+            <div class="step-dot" style="background:var(--accent)">1</div>
+            <div class="step-line" style="background:linear-gradient(180deg,var(--accent),var(--green))"></div>
+          </div>
+          <div class="step-body">
+            <h3>Audit your AI inventory</h3>
+            <p>List every model in production. Classify each by EU AI Act risk tier. Identify which ones touch EU data or users. Most GCCs don't even know how many models they have live.</p>
+            <div class="when">Start this week</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-marker">
+            <div class="step-dot" style="background:var(--green)">2</div>
+            <div class="step-line" style="background:linear-gradient(180deg,var(--green),var(--purple))"></div>
+          </div>
+          <div class="step-body">
+            <h3>Build the 5 compliance layers</h3>
+            <p>Risk management, data governance, documentation, human oversight, and monitoring. Don't build from scratch — map what you already have and fill the gaps.</p>
+            <div class="when">Complete by Q4 2026</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-marker">
+            <div class="step-dot" style="background:var(--purple)">3</div>
+          </div>
+          <div class="step-body">
+            <h3>Make governance a pipeline, not a project</h3>
+            <p>Embed compliance checks into your MLOps pipeline. Automated bias testing, model cards in CI/CD, drift monitoring from day one. This isn't one-time — it's continuous.</p>
+            <div class="when">Ongoing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="counter">07 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 8 — CTA</div>
+  <div class="slide s8">
+    <div class="sc">
+      <div class="tag">Governance</div>
+      <h1>The GCCs that <em>start now</em> will lead.<br>The rest will scramble.</h1>
+      <p class="cta-sub">I post daily about AI governance, security, and the hard truths of deploying AI in regulated industries.</p>
+      <div class="follow-btn">+ Follow</div>
+      <p class="topics">AI Governance &middot; EU AI Act &middot; Responsible AI</p>
+    </div>
+    <div class="gbar"></div>
+    <div class="counter">08 / 08</div>
+  </div>
+</div>
+

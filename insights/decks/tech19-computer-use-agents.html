@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Computer-Use Agents — AI That Clicks, Types and Browses</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ===== Bar chart ===== */
+  .barchart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 190px;
+    margin: 18px 0 8px;
+    padding: 0 4px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #F8FAFC;
+    margin-bottom: 6px;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, rgba(245,158,11,0.35), rgba(245,158,11,0.1));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-bottom: none;
+  }
+  .bar-accent {
+    background: linear-gradient(180deg, #F59E0B, #B45309);
+    border: 1px solid #F59E0B;
+  }
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Progress / meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* Comparison table */
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  table.comp th {
+    text-align: left;
+    color: #F59E0B;
+    font-weight: 500;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(245,158,11,0.3);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+  table.comp td {
+    padding: 8px 6px;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  table.comp tr:last-child td { border-bottom: none; }
+  table.comp td.name { color: #F8FAFC; font-weight: 500; }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Diffusion additions ===== */
+  .ng { display: grid; gap: 1px; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .ng i { display: block; }
+  .fcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .flabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); white-space: nowrap; }
+  .frow { display: flex; justify-content: space-between; align-items: flex-start; }
+  .arrow-row { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
+  .arrow-fwd { background: rgba(248,250,252,0.04); color: rgba(248,250,252,0.7); border: 1px solid rgba(248,250,252,0.1); }
+  .arrow-rev { background: rgba(245,158,11,0.1); color: #F59E0B; border: 1px solid rgba(245,158,11,0.35); }
+  .op { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: rgba(245,158,11,0.7); align-self: center; padding-bottom: 18px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .unet { position: relative; width: 202px; height: 84px; margin: 0 auto; }
+  .ubar { position: absolute; width: 22px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); border-radius: 3px; }
+  .ubar-acc { background: rgba(245,158,11,0.4); border-color: #F59E0B; }
+  .uskip { position: absolute; height: 0; border-top: 1px dashed rgba(245,158,11,0.7); }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .stack .diagram-box { white-space: normal; padding: 7px 8px; font-size: 11px; }
+  .stack .diagram-arrow-down { font-size: 12px; padding: 1px 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .sq { background: rgba(245,158,11,0.18); border: 1px solid #F59E0B; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .title-stat-label { font-size: 11px; }
+
+  /* ===== Computer-use additions ===== */
+  .win { border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; overflow: hidden; background: #0f141c; position: relative; }
+  .win-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 9px; background: rgba(248,250,252,0.06); border-bottom: 1px solid rgba(248,250,252,0.08); }
+  .win-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(248,250,252,0.25); display: block; }
+  .win-url { margin-left: 8px; flex: 1; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); background: rgba(248,250,252,0.05); border-radius: 4px; padding: 2px 8px; white-space: nowrap; overflow: hidden; }
+  .win-body { padding: 12px 14px; position: relative; }
+  .fld { height: 22px; border: 1px solid rgba(248,250,252,0.18); border-radius: 4px; background: rgba(248,250,252,0.04); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.6); padding: 3px 8px; margin-bottom: 8px; position: relative; }
+  .btn { display: inline-block; height: 24px; line-height: 22px; padding: 0 16px; border-radius: 4px; background: rgba(245,158,11,0.2); border: 1px solid #F59E0B; color: #F59E0B; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; position: relative; }
+  .btn-ghost { background: transparent; border-color: rgba(248,250,252,0.25); color: rgba(248,250,252,0.6); margin-left: 8px; }
+  .mark { position: absolute; top: -9px; left: -9px; min-width: 16px; height: 16px; border-radius: 3px; background: #F59E0B; color: #0B0F15; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; line-height: 16px; text-align: center; padding: 0 3px; }
+  .cursor { position: absolute; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 14px solid #F8FAFC; transform: rotate(-30deg); filter: drop-shadow(0 0 2px rgba(0,0,0,0.8)); }
+  .ring { position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #F59E0B; background: rgba(245,158,11,0.15); }
+  .loop-grid { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; row-gap: 4px; }
+  .loop-grid .diagram-box { white-space: normal; padding: 10px 8px; line-height: 1.35; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F59E0B; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 4px; padding: 3px 8px; }
+  .pc li { font-size: 12.5px; line-height: 1.4; padding: 2px 0 2px 14px; position: relative; list-style: none; }
+  .pc li::before { position: absolute; left: 0; font-family: 'IBM Plex Mono', monospace; }
+  .pc .pro::before { content: '+'; color: #F59E0B; }
+  .pc .con::before { content: '–'; color: rgba(248,250,252,0.45); }
+  .pc { margin-top: 6px; }
+  .tri { display: flex; gap: 8px; }
+  .tri > div { flex: 1; border: 1px solid rgba(245,158,11,0.18); background: rgba(245,158,11,0.05); border-radius: 8px; padding: 10px 9px; }
+  .tri .tri-acc { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.12); }
+  .tri h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F8FAFC; margin-bottom: 8px; }
+  .tri .lbl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.6px; text-transform: uppercase; color: #F59E0B; margin-top: 8px; margin-bottom: 2px; }
+  .tri p { font-size: 12px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="kicker">Agentic AI // 19</div>
+  <h1 class="title-main">Computer-Use<br>Agents — AI That<br>Clicks, Types and<br>Browses</h1>
+  <p class="title-sub">Instead of calling an API, the model <span class="amber mono">looks at the screen</span> and operates software the way a person does.</p>
+  <div class="win" style="margin-bottom:26px; width:420px;">
+    <div class="win-bar"><i></i><i></i><i></i><span class="win-url">https://portal.example.com/new-claim</span></div>
+    <div class="win-body" style="height:112px;">
+      <div class="fld" style="width:260px;">Claim ID: 48213</div>
+      <div class="fld" style="width:200px;">Amount: 120.00</div>
+      <div style="margin-top:14px;"><span class="btn">Submit</span><span class="btn btn-ghost">Cancel</span></div>
+      <div class="ring" style="left:72px; top:84px;"></div>
+      <div class="cursor" style="left:90px; top:94px;"></div>
+    </div>
+  </div>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">x, y</div><div class="title-stat-label">Click target</div></div>
+    <div class="title-stat"><div class="title-stat-num">Loop</div><div class="title-stat-label">See, think, act</div></div>
+    <div class="title-stat"><div class="title-stat-num">UI</div><div class="title-stat-label">Is the API</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — WHY ===================== -->
+<div class="slide">
+  <div class="tag">Why It Exists</div>
+  <h2>Most Software Has No API. The UI Is the API.</h2>
+  <p style="margin-bottom:14px;">Integrations need an endpoint. Much of the software that runs real business processes never shipped one, but every one of them has a screen.</p>
+  <div class="pipe" style="margin-bottom:12px;">
+    <div class="diagram-box diagram-box-accent" style="width:96px;">AI agent</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:96px;">Screen</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:110px;">Any software</div>
+  </div>
+  <p class="note" style="margin-bottom:12px; text-align:center;">No endpoint, no SDK, no integration project</p>
+  <div class="row-item"><div class="row-key">Legacy systems</div><p>Decades-old desktop and terminal-style applications with <b>no integration surface</b> at all.</p></div>
+  <div class="row-item"><div class="row-key">Internal tools</div><p>Home-grown admin panels and back-office apps that <b>never got an API</b> because nobody budgeted for one.</p></div>
+  <div class="row-item"><div class="row-key">Portals</div><p>Supplier, payer and government portals that you can only use <b>through a browser</b>.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">If a human can do it on screen, an <span class="amber">agent can try</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — THE LOOP ===================== -->
+<div class="slide">
+  <div class="tag">The Loop</div>
+  <h2>Look, Reason, Act, Repeat</h2>
+  <p style="margin-bottom:14px;">A computer-use agent is a simple loop. The model never touches the app directly. It only sees pixels and emits actions.</p>
+  <div class="loop-grid">
+    <div class="diagram-box">1. Screenshot<br><span class="note">what is on screen now</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent">2. Model reasons<br><span class="note">goal + history + image</span></div>
+    <div class="diagram-arrow-down" style="grid-column:1;">↑</div>
+    <div></div>
+    <div class="diagram-arrow-down" style="grid-column:3;">↓</div>
+    <div class="diagram-box">4. New screenshot<br><span class="note">result of the action</span></div>
+    <div class="diagram-arrow">←</div>
+    <div class="diagram-box diagram-box-accent">3. Action<br><span class="note">executed by harness</span></div>
+  </div>
+  <div class="panel-title" style="margin-top:16px;">Typical action space</div>
+  <div class="chips" style="margin-bottom:14px;">
+    <span class="chip">click(x, y)</span><span class="chip">type("text")</span><span class="chip">scroll(dy)</span><span class="chip">key("Enter")</span><span class="chip">screenshot()</span>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Who does what</div>
+    <p>The <b style="color:#F8FAFC;font-weight:500;">model</b> decides the next action. Your <b style="color:#F8FAFC;font-weight:500;">harness</b> runs it, captures the screen and loops until the task is done or a step limit is hit.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — PERCEPTION ===================== -->
+<div class="slide">
+  <div class="tag">Perception</div>
+  <h2>Pixels or Structure?</h2>
+  <p style="margin-bottom:14px;">An agent has two broad ways to read an interface. Many systems combine them.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="panel-title">Pixels · vision</div>
+      <div class="win"><div class="win-body" style="height:70px; padding:10px;"><div class="fld" style="width:100%;margin-bottom:6px;"></div><span class="btn">Save</span></div></div>
+      <p class="note" style="margin-top:6px;">screenshot in, coordinates out</p>
+      <ul class="pc">
+        <li class="pro">Works on anything visible: web, desktop, remote desktop</li>
+        <li class="pro">No access to app internals needed</li>
+        <li class="con">Heavier: image tokens every step</li>
+        <li class="con">Small targets and dense UIs are error-prone</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="panel-title">DOM / a11y tree</div>
+      <div class="panel" style="height:96px; padding:8px 10px;"><div class="note" style="color:rgba(248,250,252,0.75);">form<br>&nbsp;&nbsp;textbox "Claim ID"<br>&nbsp;&nbsp;<span class="amber">button "Save" [ref 7]</span></div></div>
+      <p class="note" style="margin-top:6px;">text tree in, element refs out</p>
+      <ul class="pc">
+        <li class="pro">Precise, cheap, text-only</li>
+        <li class="pro">Exact element references, not guesses</li>
+        <li class="con">Needs a browser or accessibility support</li>
+        <li class="con">Canvas and custom widgets may be missing</li>
+      </ul>
+    </div>
+  </div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Vision for <span class="amber">coverage</span>, structure for <span class="amber">precision</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — GROUNDING ===================== -->
+<div class="slide">
+  <div class="tag">Grounding</div>
+  <h2>The Hard Part: Where Exactly Is "Submit"?</h2>
+  <p style="margin-bottom:12px;">The model must map an intent such as <span class="amber mono">"click the Submit button"</span> onto an exact pixel position or element reference.</p>
+  <div class="win" style="margin-bottom:12px;">
+    <div class="win-bar"><i></i><i></i><i></i><span class="win-url">set-of-marks view</span></div>
+    <div class="win-body" style="height:108px; padding-top:18px;">
+      <div class="fld" style="width:250px;">Name<span class="mark">1</span></div>
+      <div class="fld" style="width:250px;">Email<span class="mark">2</span></div>
+      <div style="margin-top:12px;"><span class="btn">Submit<span class="mark">3</span></span><span class="btn btn-ghost">Cancel<span class="mark">4</span></span></div>
+    </div>
+  </div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Coordinates</div><p>Model outputs <b>x, y</b> directly. Flexible, but depends on its spatial accuracy and screen scaling.</p></div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Element refs</div><p>Pick an ID from the DOM or accessibility tree. <b>Exact</b>, where a tree exists.</p></div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Set-of-marks</div><p>Overlay <b>numbered labels</b> on elements, then the model answers <span class="amber mono">click [3]</span> instead of guessing pixels.</p></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — BROWSER VS DESKTOP ===================== -->
+<div class="slide">
+  <div class="tag">Scope</div>
+  <h2>Browser Agents vs Desktop Agents</h2>
+  <p style="margin-bottom:14px;">The same loop runs at two levels of reach. More reach means more power, and more risk.</p>
+  <div class="cols">
+    <div class="col panel">
+      <div class="panel-title">Browser</div>
+      <p>Driven by automation libraries such as <span class="amber mono">Playwright</span>. Access to the page, DOM and tabs.</p>
+      <ul class="pc"><li class="pro">Structured page data available</li><li class="pro">Easy to isolate in a container</li><li class="con">Web only</li></ul>
+    </div>
+    <div class="col panel">
+      <div class="panel-title">Full desktop</div>
+      <p>Controls the whole OS through screenshots, mouse and keyboard. Any app, file dialog or terminal.</p>
+      <ul class="pc"><li class="pro">Cross-application workflows</li><li class="pro">Reaches native and legacy apps</li><li class="con">Wider blast radius</li></ul>
+    </div>
+  </div>
+  <div class="panel-title" style="margin-top:16px;">Run it inside a sandboxed VM</div>
+  <div class="stack">
+    <div class="diagram-box" style="text-align:left;">Your host machine and network</div>
+    <div class="diagram-arrow-down">↓ isolation boundary</div>
+    <div class="diagram-box diagram-box-accent" style="text-align:left;">Disposable VM / container<br><span class="note" style="color:rgba(248,250,252,0.6);">virtual display · browser · apps · harness</span></div>
+  </div>
+  <p style="margin-top:10px; font-size:12.5px;">The agent only touches what the sandbox contains. Snapshot, run, throw away.</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — BENCHMARKS ===================== -->
+<div class="slide">
+  <div class="tag">Benchmarks</div>
+  <h2>How We Measure Progress</h2>
+  <p style="margin-bottom:10px;">Each benchmark gives an agent a goal in a real or realistic interface, then checks whether the task actually succeeded.</p>
+  <table class="comp">
+    <tr><th>Benchmark</th><th>Environment</th><th>Tests</th></tr>
+    <tr><td class="name">OSWorld</td><td>Full desktop OS in a VM, many apps</td><td>Open-ended computer tasks</td></tr>
+    <tr><td class="name">WebArena</td><td>Self-hosted sites: shops, forums, code, CMS</td><td>Reproducible web tasks</td></tr>
+    <tr><td class="name">WebVoyager</td><td>Live, real-world websites</td><td>End-to-end web browsing</td></tr>
+  </table>
+  <svg viewBox="0 0 460 120" width="100%" style="margin-top:12px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <line x1="30" y1="104" x2="450" y2="104" stroke="rgba(248,250,252,0.25)"/>
+    <line x1="30" y1="104" x2="30" y2="8" stroke="rgba(248,250,252,0.25)"/>
+    <line x1="30" y1="26" x2="450" y2="26" stroke="rgba(248,250,252,0.5)" stroke-dasharray="5 4"/>
+    <path d="M30 98 C120 92 190 76 250 58 C320 40 390 38 450 40" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+    <text x="36" y="20" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.7)">human reference</text>
+    <text x="300" y="72" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">agents</text>
+    <text x="30" y="118" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">time →</text>
+    <text x="150" y="118" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">illustrative shape, not data</text>
+  </svg>
+  <p style="margin-top:8px; font-size:13px;">Agents have <b style="color:#F8FAFC;font-weight:500;">improved fast</b>, yet still trail humans, especially on <span class="amber">long, multi-step tasks</span> where small errors compound.</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — SECURITY ===================== -->
+<div class="slide">
+  <div class="tag">Security</div>
+  <h2>An Agent With a Mouse Is a Risk Surface</h2>
+  <div class="panel-title" style="margin-top:2px;">Risks</div>
+  <div class="row-item" style="padding:6px 0;"><div class="row-key" style="width:104px;">Prompt injection</div><p>A web page can hide text that tells the agent to <b>do something else</b>. Page content is untrusted input.</p></div>
+  <div class="row-item" style="padding:6px 0;"><div class="row-key" style="width:104px;">Credentials</div><p>Screens, cookies and logged-in sessions can <b>expose secrets</b> to the model or logs.</p></div>
+  <div class="row-item" style="padding:6px 0;"><div class="row-key" style="width:104px;">Irreversible</div><p>Payments, deletes and sent messages <b>cannot be undone</b>.</p></div>
+  <div class="panel-title" style="margin-top:12px;">Mitigations</div>
+  <ul class="benefits" style="margin-top:2px;">
+    <li style="font-size:13px;">Run in a <b style="color:#F8FAFC;font-weight:500;">sandbox VM</b> with minimal access</li>
+    <li style="font-size:13px;"><b style="color:#F8FAFC;font-weight:500;">Allowlist domains</b> the agent may visit</li>
+    <li style="font-size:13px;"><b style="color:#F8FAFC;font-weight:500;">Human confirmation</b> before sensitive actions</li>
+    <li style="font-size:13px;"><b style="color:#F8FAFC;font-weight:500;">No stored passwords</b> in the environment</li>
+  </ul>
+  <div class="formula" style="margin-top:12px; font-size:12px;">Assume the page is <span class="amber">hostile</span>, gate what is <span class="amber">irreversible</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — WHEN TO USE ===================== -->
+<div class="slide">
+  <div class="tag">Choosing</div>
+  <h2>API, RPA or Computer-Use Agent?</h2>
+  <p style="margin-bottom:12px;">Pick the most deterministic tool that does the job.</p>
+  <div class="tri">
+    <div>
+      <h3>API</h3>
+      <div class="lbl">Use when</div><p>An API exists. Always the first choice.</p>
+      <div class="lbl">Strength</div><p>Fast, reliable, testable, cheap.</p>
+      <div class="lbl">Limit</div><p>Only covers what the vendor exposes.</p>
+    </div>
+    <div>
+      <h3>RPA</h3>
+      <div class="lbl">Use when</div><p>Flow is stable and deterministic.</p>
+      <div class="lbl">Strength</div><p>Scripted, repeatable, auditable.</p>
+      <div class="lbl">Limit</div><p>Brittle when the UI changes or cases vary.</p>
+    </div>
+    <div class="tri-acc">
+      <h3 class="amber">Agent</h3>
+      <div class="lbl">Use when</div><p>UI is variable and the task needs judgement.</p>
+      <div class="lbl">Strength</div><p>Adapts to layouts and unexpected states.</p>
+      <div class="lbl">Limit</div><p>Slower, costlier, less predictable. Needs guardrails.</p>
+    </div>
+  </div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">API <span class="amber">&gt;</span> RPA <span class="amber">&gt;</span> agent, unless the task needs <span class="amber">judgement</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <div class="win" style="width:300px; margin-bottom:24px;">
+    <div class="win-bar"><i></i><i></i><i></i><span class="win-url">no-api-here.internal</span></div>
+    <div class="win-body" style="height:62px;"><span class="btn">Run task</span><div class="ring" style="left:72px; top:30px;"></div><div class="cursor" style="left:90px; top:40px;"></div></div>
+  </div>
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">When there's <span class="amber">no API</span>, the screen becomes <span class="amber">the interface</span>.</div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Loop: screenshot, reason, act, repeat</li>
+    <li>Ground: coordinates, refs or set-of-marks</li>
+    <li>Contain: sandbox, allowlists, human approval</li>
+    <li>Choose: API first, RPA for stable flows, agents for judgement</li>
+  </ul>
+  <div class="follow-box">
+    <p>Automating work that has no API?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

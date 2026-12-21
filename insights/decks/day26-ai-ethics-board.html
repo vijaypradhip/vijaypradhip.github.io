@@ -1,0 +1,793 @@
+<title>Day 26 — Building an AI Ethics Board That Actually Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #8B5CF6;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    border: 1px solid rgba(139,92,246,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(139,92,246,0.06);
+    border-left: 3px solid rgba(139,92,246,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #8B5CF6;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Failure items */
+  .fail-item {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fail-item .cross {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: rgba(239,68,68,0.5);
+    flex-shrink: 0;
+  }
+
+  .fail-item p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.4;
+  }
+
+  /* Role cards */
+  .role-card {
+    background: rgba(139,92,246,0.05);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .role-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: rgba(139,92,246,0.5);
+    flex-shrink: 0;
+    margin-top: 1px;
+    width: 18px;
+  }
+
+  .role-card h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 13.5px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .role-card p {
+    font-size: 11.5px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.4;
+  }
+
+  /* Tier cards */
+  .tier-card {
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .tier-card.low {
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+
+  .tier-card.med {
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.2);
+  }
+
+  .tier-card.high {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .tier-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .tier-card.low .tier-label { color: #22C55E; }
+  .tier-card.med .tier-label { color: #FBBF24; }
+  .tier-card.high .tier-label { color: #EF4444; }
+
+  .tier-card h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 3px;
+  }
+
+  .tier-card p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.45;
+  }
+
+  .tier-card .timeline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 3px;
+  }
+
+  /* Review items */
+  .review-item {
+    background: rgba(139,92,246,0.05);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .review-item h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    margin-bottom: 5px;
+  }
+
+  .review-item p {
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  /* Case study */
+  .case-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .case-marker {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #8B5CF6;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .case-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 3px;
+  }
+
+  .case-content p {
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.45;
+  }
+
+  /* Enforcement items */
+  .enforce-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .enforce-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #8B5CF6;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .enforce-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .enforce-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Workflow grid */
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .workflow-card {
+    background: rgba(139,92,246,0.06);
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 8px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+
+  .workflow-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #8B5CF6;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .workflow-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.45);
+    line-height: 1.4;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #8B5CF6;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #8B5CF6;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #8B5CF6;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(139,92,246,0.3);
+    margin: 16px 0;
+  }
+
+  /* Takeaway items */
+  .takeaway-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .takeaway-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #8B5CF6;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .takeaway-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .takeaway-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 9</div>
+  <div class="slide">
+    <div class="tag">GOVERNANCE</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <h1 style="font-size:30px; margin-bottom:16px;">Building an AI<br>Ethics Board<br>That Actually Works</h1>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.6); margin-top:12px;">Most ethics boards are checkbox exercises.<br>Here's how to build one with real authority<br>and real impact in healthcare AI.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: WHY MOST FAIL -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 9</div>
+  <div class="slide">
+    <div class="section-tag">THE PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">Why Most Ethics Boards Fail</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="fail-item">
+        <span class="cross">&#x2717;</span>
+        <p>Rubber-stamp committees that approve everything</p>
+      </div>
+      <div class="fail-item">
+        <span class="cross">&#x2717;</span>
+        <p>No technical expertise &mdash; can't evaluate model risks</p>
+      </div>
+      <div class="fail-item">
+        <span class="cross">&#x2717;</span>
+        <p>Meet quarterly &mdash; far too slow for AI deployment cycles</p>
+      </div>
+      <div class="fail-item">
+        <span class="cross">&#x2717;</span>
+        <p>No enforcement power &mdash; recommendations get ignored</p>
+      </div>
+      <div class="fail-item">
+        <span class="cross">&#x2717;</span>
+        <p>Checkbox compliance &mdash; exists for optics, not outcomes</p>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>In healthcare, a toothless ethics board isn't just ineffective</strong> &mdash; it's dangerous. Patient safety depends on real governance.</p>
+    </div>
+    <div class="slide-counter">02 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: THE RIGHT COMPOSITION -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 9</div>
+  <div class="slide">
+    <div class="section-tag">THE TEAM</div>
+    <h2 style="font-size:20px; margin-bottom:14px;">The Right Composition: 7 Roles</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="role-card">
+        <span class="role-num">1</span>
+        <div>
+          <h3>Chief Medical Officer</h3>
+          <p>Clinical authority &mdash; ensures patient safety stays paramount</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">2</span>
+        <div>
+          <h3>ML Engineer</h3>
+          <p>Technical depth &mdash; can actually read the model architecture</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">3</span>
+        <div>
+          <h3>Data Privacy Officer</h3>
+          <p>HIPAA, consent, data lineage &mdash; the regulatory guardrails</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">4</span>
+        <div>
+          <h3>Patient Advocate</h3>
+          <p>The voice of the people affected by these decisions</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">5</span>
+        <div>
+          <h3>Clinical Researcher</h3>
+          <p>Evidence standards &mdash; brings scientific rigor to AI claims</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">6</span>
+        <div>
+          <h3>Legal / Compliance</h3>
+          <p>Regulatory exposure &mdash; FDA, EU AI Act, liability frameworks</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <span class="role-num">7</span>
+        <div>
+          <h3>External Ethicist</h3>
+          <p>Independence &mdash; no internal politics, no conflicts of interest</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">03 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: DECISION FRAMEWORK -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 9</div>
+  <div class="slide">
+    <div class="section-tag">RISK-TIERED REVIEW</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Decision Framework</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Not every AI system needs the same scrutiny. Tier the review to match the risk.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="tier-card low">
+        <div class="tier-label">TIER 1 &mdash; LOW RISK</div>
+        <h3>Scheduling bots, resource optimization</h3>
+        <p>Automated approval with standard documentation. No patient-facing decisions.</p>
+        <div class="timeline">Review: Automated &middot; &lt; 24 hours</div>
+      </div>
+      <div class="tier-card med">
+        <div class="tier-label">TIER 2 &mdash; MEDIUM RISK</div>
+        <h3>Clinical decision support, diagnostic aids</h3>
+        <p>Board review required. Bias audit, fairness metrics, explainability check.</p>
+        <div class="timeline">Review: Board subcommittee &middot; 5 business days</div>
+      </div>
+      <div class="tier-card high">
+        <div class="tier-label">TIER 3 &mdash; HIGH RISK</div>
+        <h3>Autonomous diagnosis, treatment recommendations</h3>
+        <p>Full board review plus external expert panel. Patient consent model required.</p>
+        <div class="timeline">Review: Full board + external &middot; 15&ndash;30 days</div>
+      </div>
+    </div>
+    <div class="slide-counter">04 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: WHAT THEY REVIEW -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 9</div>
+  <div class="slide">
+    <div class="section-tag">REVIEW SCOPE</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">What They Actually Review</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="review-item">
+        <h3>BIAS AUDITS</h3>
+        <p>Demographic parity across patient populations &mdash; age, race, gender, socioeconomic status. No silent underperformance.</p>
+      </div>
+      <div class="review-item">
+        <h3>FAIRNESS METRICS</h3>
+        <p>Equalized odds, calibration across subgroups. Does the model perform equally well for all patients?</p>
+      </div>
+      <div class="review-item">
+        <h3>PATIENT CONSENT MODELS</h3>
+        <p>How are patients informed? Can they opt out? Is consent meaningful or buried in fine print?</p>
+      </div>
+      <div class="review-item">
+        <h3>DATA LINEAGE</h3>
+        <p>Where did the training data come from? Was it collected ethically? Is it representative?</p>
+      </div>
+      <div class="review-item">
+        <h3>EXPLAINABILITY</h3>
+        <p>Can a clinician understand why the model made a recommendation? If not, it doesn't ship.</p>
+      </div>
+    </div>
+    <div class="slide-counter">05 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: CASE STUDY -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 9</div>
+  <div class="slide">
+    <div class="section-tag">REAL CASE STUDY</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Ethics Board Catches<br>Age Bias in Triage Model</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="case-step">
+        <div class="case-marker">1</div>
+        <div class="case-content">
+          <h3>AI Triage Model Submitted for Tier 2 Review</h3>
+          <p>Emergency department triage system designed to prioritize patient acuity scores.</p>
+        </div>
+      </div>
+      <div class="case-step">
+        <div class="case-marker">2</div>
+        <div class="case-content">
+          <h3>Bias Audit Reveals 23% Accuracy Gap</h3>
+          <p>Model showed 23% lower accuracy for patients over 65. Training data skewed toward younger demographics.</p>
+        </div>
+      </div>
+      <div class="case-step">
+        <div class="case-marker">3</div>
+        <div class="case-content">
+          <h3>Board Issues Mandatory Hold</h3>
+          <p>Deployment blocked. Required retraining with age-balanced dataset before any clinical use.</p>
+        </div>
+      </div>
+      <div class="case-step">
+        <div class="case-marker">4</div>
+        <div class="case-content">
+          <h3>Retrained Model Passes Re-review</h3>
+          <p>Accuracy gap reduced to &lt;3% across all age groups. Deployed with ongoing monitoring mandate.</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box">
+      <p><strong>Without the ethics board,</strong> this model would have gone live &mdash; systematically undertriaging elderly patients in the emergency department.</p>
+    </div>
+    <div class="slide-counter">06 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: ENFORCEMENT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 9</div>
+  <div class="slide">
+    <div class="section-tag">ENFORCEMENT</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Binding, Not Advisory</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.55); margin-bottom:20px;">An ethics board without enforcement power is a suggestion box. Here's what real authority looks like.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="enforce-item">
+        <div class="enforce-icon">&#x2713;</div>
+        <p><strong>Veto power</strong> &mdash; board can block any AI deployment. No override by executives.</p>
+      </div>
+      <div class="enforce-item">
+        <div class="enforce-icon">&#x2713;</div>
+        <p><strong>Deployment gates</strong> &mdash; no model goes live without board sign-off at its risk tier.</p>
+      </div>
+      <div class="enforce-item">
+        <div class="enforce-icon">&#x2713;</div>
+        <p><strong>Mandatory remediation timelines</strong> &mdash; issues get fixed in 30/60/90 days, tracked publicly.</p>
+      </div>
+      <div class="enforce-item">
+        <div class="enforce-icon">&#x2713;</div>
+        <p><strong>Transparency reports</strong> &mdash; anonymized public reports on decisions, rejections, and remediations.</p>
+      </div>
+      <div class="enforce-item">
+        <div class="enforce-icon">&#x2713;</div>
+        <p><strong>Board decisions are binding</strong> &mdash; not recommendations. This is governance, not guidance.</p>
+      </div>
+    </div>
+    <div class="slide-counter">07 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: MEETING CADENCE & WORKFLOW -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 9</div>
+  <div class="slide">
+    <div class="section-tag">OPERATIONS</div>
+    <h2 style="font-size:20px; margin-bottom:12px;">Meeting Cadence &amp; Workflow</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Structure that keeps the board responsive without burning out members.</p>
+    <div class="workflow-grid" style="flex:1; align-content:center;">
+      <div class="workflow-card">
+        <div class="value">Monthly</div>
+        <div class="label">Scheduled<br>Board Reviews</div>
+      </div>
+      <div class="workflow-card">
+        <div class="value">48h</div>
+        <div class="label">Emergency<br>Session SLA</div>
+      </div>
+      <div class="workflow-card">
+        <div class="value">Async</div>
+        <div class="label">Pre-review<br>Process</div>
+      </div>
+      <div class="workflow-card">
+        <div class="value">Template</div>
+        <div class="label">Standardized<br>Submission Form</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:16px;">
+      <p><strong>Decision registry:</strong> Every review, every outcome, every condition logged permanently. Full audit trail for regulators, and institutional memory for future reviews.</p>
+    </div>
+    <div class="slide-counter">08 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 9</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="section-tag" style="margin-bottom:20px;">KEY TAKEAWAYS</div>
+      <div class="takeaway-item">
+        <div class="takeaway-icon">1</div>
+        <p><strong>Composition matters</strong> &mdash; diverse expertise beats homogeneous seniority</p>
+      </div>
+      <div class="takeaway-item">
+        <div class="takeaway-icon">2</div>
+        <p><strong>Tier the reviews</strong> &mdash; not every AI system needs the same scrutiny</p>
+      </div>
+      <div class="takeaway-item">
+        <div class="takeaway-icon">3</div>
+        <p><strong>Enforce or don't bother</strong> &mdash; advisory boards are expensive suggestion boxes</p>
+      </div>
+      <div class="takeaway-item">
+        <div class="takeaway-icon">4</div>
+        <p><strong>Speed matters</strong> &mdash; 48h emergency sessions, not quarterly meetings</p>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="divider"></div>
+        <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-top:16px; margin-bottom:24px;">Building responsible healthcare AI? Follow for more on governance, deployment, and the hard parts nobody talks about.</p>
+        <div><span class="follow-btn">+ Follow</span></div>
+        <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+      </div>
+    </div>
+    <div class="slide-counter">09 / 09</div>
+  </div>
+</div>

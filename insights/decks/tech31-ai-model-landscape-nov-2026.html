@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI Model Landscape — November 2026: What Changed and What It Means</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 56px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 14px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.78);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.1);
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .cyan { color: #06B6D4; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+  }
+  .diagram-box-accent {
+    background: rgba(6,182,212,0.14);
+    border: 1px solid rgba(6,182,212,0.45);
+    color: #06B6D4;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(6,182,212,0.6);
+    text-align: center;
+    padding: 1px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.2;
+  }
+  .sub { font-size: 11px; opacity: 0.65; }
+
+  .benefits { list-style: none; margin-top: 10px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .benefits b { color: #06B6D4; font-weight: 500; }
+
+  .when-to-use {
+    margin-top: auto;
+    padding: 10px 14px;
+    background: rgba(6,182,212,0.05);
+    border-left: 2px solid rgba(6,182,212,0.4);
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(248,250,252,0.7);
+  }
+  .when-to-use strong {
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .panel {
+    background: rgba(248,250,252,0.03);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  /* Grid cells */
+  .cell {
+    border-radius: 5px;
+    height: 36px;
+    background: rgba(248,250,252,0.05);
+    border: 1px solid rgba(248,250,252,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.3);
+  }
+  .cell.on {
+    background: rgba(6,182,212,0.55);
+    border-color: #06B6D4;
+    color: #0B0F15;
+    font-weight: 500;
+  }
+
+  /* Table */
+  .matrix-table { width: 100%; border-collapse: collapse; font-family: 'DM Sans', sans-serif; }
+  .matrix-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #06B6D4;
+    padding: 6px 6px;
+    text-align: left;
+    border-bottom: 1px solid rgba(6,182,212,0.3);
+  }
+  .matrix-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.07);
+    vertical-align: top;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F8FAFC;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Token chips (content-specific additions) */
+  .chip {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #F8FAFC;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid;
+    white-space: pre;
+    line-height: 1.2;
+  }
+  .c1 { background: rgba(6,182,212,0.22); border-color: #06B6D4; }
+  .c2 { background: rgba(167,139,250,0.2); border-color: #A78BFA; }
+  .c3 { background: rgba(251,191,36,0.18); border-color: #FBBF24; }
+  .c4 { background: rgba(244,114,182,0.18); border-color: #F472B6; }
+  .c5 { background: rgba(52,211,153,0.18); border-color: #34D399; }
+  .c6 { background: rgba(96,165,250,0.2); border-color: #60A5FA; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); }
+  .barrow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .barrow .nm { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 64px; color: #F8FAFC; }
+  .barrow .tr { flex: 1; height: 14px; background: rgba(248,250,252,0.04); border-radius: 3px; }
+  .barrow .fl { height: 100%; border-radius: 3px; }
+  .barrow .vl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 52px; color: rgba(248,250,252,0.7); text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- 01 -->
+<div class="slide">
+  <svg width="540" height="675" style="position:absolute;top:0;left:0;opacity:0.16;" viewBox="0 0 540 675">
+    <g stroke="#06B6D4" stroke-width="1" fill="none">
+      <line x1="60" y1="120" x2="190" y2="120"/><line x1="190" y1="120" x2="320" y2="120"/><line x1="320" y1="120" x2="450" y2="120"/>
+    </g>
+    <g fill="#06B6D4">
+      <circle cx="60" cy="120" r="5"/><circle cx="190" cy="120" r="5" opacity="0.6"/><circle cx="320" cy="120" r="5"/><circle cx="450" cy="120" r="5" opacity="0.6"/>
+    </g>
+  </svg>
+  <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <span class="tag" style="margin-bottom:20px;">AI MODELS · NOV 2026 EDITION</span>
+    <h1 style="font-size:32px;margin-bottom:20px;">The AI Model Landscape — <span class="cyan">What Changed and What It Means</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);max-width:390px;margin-bottom:24px;">
+      A new frontier release, huge open-weight models, and agents moving into the enterprise. Here is what an architect should take from November.
+    </p>
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="label">Three shifts, one month</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">01</span> &nbsp;Faster and cheaper frontier releases</div>
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">02</span> &nbsp;Open weights as huge sparse MoE models</div>
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">03</span> &nbsp;Safety and gating built into launches</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Frontier</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Open weights</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Agents</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Safety</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Evals</span></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 02 -->
+<div class="slide">
+  <span class="tag">01 · The Month</span>
+  <h2>The Month in One View</h2>
+  <p style="margin-bottom:12px;">Model releases and <span class="cyan">enterprise agent platforms</span> landed side by side.</p>
+
+  <div class="panel" style="margin-bottom:12px;padding:12px 12px 12px 12px;">
+    <div class="label">Oct – Nov 2026 timeline · as reported</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;border-left:1px solid rgba(6,182,212,0.35);margin-left:4px;padding-left:12px;">
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">15 Oct</span><div class="diagram-box" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;">Open-weight MoE giants (e.g. Meta Muse Spark Open, reported)</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">3 Nov</span><div class="diagram-box" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;">CrowdStrike introduces an "AI kill switch" for rogue agents</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">9 Nov</span><div class="diagram-box diagram-box-accent" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;"><b style="font-weight:500;">Frontier release:</b> Claude Fable 5.2 and Mythos 5.2</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">10 Nov</span><div class="diagram-box" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;">IBM and Microsoft announce a joint agent platform</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">12 Nov</span><div class="diagram-box" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;">Anthropic: Managed Agents can run inside a customer's security perimeter</div></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;"><span class="mono cyan" style="font-size:11px;width:50px;flex:none;">Oct–Nov</span><div class="diagram-box" style="flex:1;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 9px;border-style:dashed;">Other labs also shipped model updates</div></div>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Pattern:</strong> models, agent platforms and governance tools now ship together. As reported, Nov 2026 · vendor claims marked.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 03 -->
+<div class="slide">
+  <span class="tag">02 · Frontier</span>
+  <h2>Claude Fable 5.2: What Anthropic Says</h2>
+  <p style="margin-bottom:12px;">Released 9 Nov 2026. Anthropic says it is <span class="cyan">faster, cheaper and better at coding</span> than Fable 5.1.</p>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;text-align:center;padding:10px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;color:#06B6D4;">up to 30%</div>
+      <div class="note">faster outputs</div>
+    </div>
+    <div class="panel" style="flex:1;text-align:center;padding:10px;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;color:#06B6D4;">~20%</div>
+      <div class="note">lower API prices</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">FrontierCode 2.0 · Anthropic-reported</div>
+    <div class="barrow"><span class="nm" style="width:72px;">Fable 5.2</span><div class="tr"><div class="fl" style="width:49.1%;background:#06B6D4;"></div></div><span class="vl">49.1%</span></div>
+    <div class="barrow"><span class="nm" style="width:72px;">Opus 5.5</span><div class="tr"><div class="fl" style="width:45.5%;background:rgba(6,182,212,0.6);"></div></div><span class="vl">45.5%</span></div>
+    <div class="barrow"><span class="nm" style="width:72px;">Fable 5.1</span><div class="tr"><div class="fl" style="width:32.4%;background:rgba(6,182,212,0.4);"></div></div><span class="vl">32.4%</span></div>
+    <div class="note" style="margin-top:10px;">Vendor's own agentic coding test. Not independently verified.</div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Read it as:</strong> a vendor claim worth testing, not a verdict. Run it on your own tasks.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 04 -->
+<div class="slide">
+  <span class="tag">03 · Access</span>
+  <h2>One Model, Two Doors</h2>
+  <p style="margin-bottom:12px;">Fable and Mythos 5.2 are <span class="cyan">the same underlying model</span>, released with different access.</p>
+
+  <div class="diagram-box diagram-box-accent" style="padding:10px;margin-bottom:4px;font-size:13px;">Same underlying model · 5.2</div>
+  <div class="diagram-arrow-down" style="margin-bottom:4px;">↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓</div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;padding:10px;border:1px solid rgba(6,182,212,0.3);">
+      <div class="label">Claude Fable 5.2</div>
+      <p style="font-size:12px;line-height:1.4;margin-bottom:8px;"><span class="cyan">Broadly available.</span> The general-purpose door for most teams.</p>
+      <div class="note">access: broad</div>
+    </div>
+    <div class="panel" style="flex:1;padding:10px;border:1px solid rgba(6,182,212,0.3);">
+      <div class="label">Claude Mythos 5.2</div>
+      <p style="font-size:12px;line-height:1.4;margin-bottom:8px;"><span class="cyan">Restricted</span> to vetted cybersecurity and life-sciences organizations via verification programs.</p>
+      <div class="note">access: vetted</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">What this signals</div>
+    <p style="font-size:13px;line-height:1.45;">Capability and access are now separate decisions. Another lab also reportedly gated a security-focused model to approved customers.</p>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Architect view:</strong> your use case may decide which door you can use, not just your budget.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 05 -->
+<div class="slide">
+  <span class="tag">04 · Routing</span>
+  <h2>Bigger Isn't the Default</h2>
+  <p style="margin-bottom:12px;">Even with a new release, Anthropic still recommends <span class="cyan">Claude Opus 5.5</span> as the starting point for most coding and knowledge tasks.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Route by task, cost and latency</div>
+    <div class="diagram-box" style="margin-top:6px;">Incoming task</div>
+    <div class="diagram-arrow-down">↓ router</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div class="diagram-box diagram-box-accent" style="text-align:left;"><div style="font-size:12px;">Default start: Opus 5.5</div><div class="sub">most coding and knowledge tasks (Anthropic's advice)</div></div>
+      <div class="diagram-box" style="text-align:left;"><div style="font-size:12px;">Step up: Fable 5.2</div><div class="sub">when the task proves it needs more</div></div>
+      <div class="diagram-box" style="text-align:left;"><div style="font-size:12px;">Step down: smaller or open models</div><div class="sub">high-volume, latency-sensitive work</div></div>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Lesson:</strong> pick the model per task. Start with the recommended default, then move up or down based on measured results.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 06 -->
+<div class="slide">
+  <span class="tag">05 · Release Pattern</span>
+  <h2>Faster AND Cheaper Is the Pattern</h2>
+  <p style="margin-bottom:12px;">Each generation now competes on <span class="cyan">speed and price</span>, not just benchmarks.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Fable 5.2 vs Fable 5.1 · Anthropic-reported</div>
+    <div class="barrow"><span class="nm" style="width:84px;">Speed 5.1</span><div class="tr"><div class="fl" style="width:77%;background:rgba(6,182,212,0.4);"></div></div><span class="vl">baseline</span></div>
+    <div class="barrow"><span class="nm" style="width:84px;">Speed 5.2</span><div class="tr"><div class="fl" style="width:100%;background:#06B6D4;"></div></div><span class="vl">up to 30%</span></div>
+    <div class="barrow"><span class="nm" style="width:84px;">Price 5.1</span><div class="tr"><div class="fl" style="width:100%;background:rgba(6,182,212,0.4);"></div></div><span class="vl">baseline</span></div>
+    <div class="barrow"><span class="nm" style="width:84px;">Price 5.2</span><div class="tr"><div class="fl" style="width:80%;background:#06B6D4;"></div></div><span class="vl">~20% lower</span></div>
+    <div class="note" style="margin-top:10px;">Bars are illustrative of the reported change, not measured values.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Old numbers expire:</b> last quarter's latency and cost figures may no longer hold</li>
+    <li><b>Switching cost matters:</b> a cheaper model is only cheaper if you can adopt it</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Takeaway:</strong> re-benchmark and re-price your stack every release.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 07 -->
+<div class="slide">
+  <span class="tag">06 · Open Weights</span>
+  <h2>Open Weights Are Huge Sparse MoEs</h2>
+  <p style="margin-bottom:12px;">Hundreds of billions of parameters in total, but only <span class="cyan">~40B active</span> per token.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Parameters in billions · reported</div>
+    <div class="barrow"><span class="nm" style="width:92px;">Muse Spark total</span><div class="tr"><div class="fl" style="width:83.7%;background:rgba(6,182,212,0.6);"></div></div><span class="vl">~816B</span></div>
+    <div class="barrow"><span class="nm" style="width:92px;">Muse Spark active</span><div class="tr"><div class="fl" style="width:4.3%;background:#06B6D4;"></div></div><span class="vl">~42B</span></div>
+    <div class="barrow" style="margin-top:12px;"><span class="nm" style="width:92px;">Inkling total</span><div class="tr"><div class="fl" style="width:100%;background:rgba(6,182,212,0.6);"></div></div><span class="vl">~975B</span></div>
+    <div class="barrow"><span class="nm" style="width:92px;">Inkling active</span><div class="tr"><div class="fl" style="width:4.2%;background:#06B6D4;"></div></div><span class="vl">~41B</span></div>
+    <div class="note" style="margin-top:10px;">Muse Spark Open (Meta) and Inkling (Thinking Machines Lab). Figures as reported.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Compute:</b> only the active experts run per token</li>
+    <li><b>Memory:</b> all weights must still be held. Muse Spark Open reportedly needs ~700 GB of accelerator memory even in 4-bit (NVFP4)</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Implication:</strong> "open" does not mean "easy to self-host". Plan memory before you plan cost.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 08 -->
+<div class="slide">
+  <span class="tag">07 · Safety</span>
+  <h2>Safety Is Part of the Launch</h2>
+  <p style="margin-bottom:12px;">Safety work now happens <span class="cyan">before and around</span> release, not after.</p>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:10px 11px;"><span class="cyan" style="font-size:12px;">01</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Third-party pre-launch evaluation.</b> The 5.2 launch included evaluation by the AI Security Institute.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:10px 11px;"><span class="cyan" style="font-size:12px;">02</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Gated access for dual-use capabilities.</b> Mythos 5.2 is limited to vetted organizations through verification programs.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:10px 11px;"><span class="cyan" style="font-size:12px;">03</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Runtime controls for agents.</b> CrowdStrike introduced an admin-triggered "AI kill switch" starting at the AI gateway.</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Architect view:</strong> expect access tiers and agent controls to become part of procurement and design reviews.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 09 -->
+<div class="slide">
+  <span class="tag">08 · Action Plan</span>
+  <h2>What to Do This Quarter</h2>
+  <p style="margin-bottom:12px;">Four habits that make every new release <span class="cyan">cheap to evaluate</span>.</p>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">01</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Keep a model-agnostic gateway.</b> Swap models by config, not by rewrite.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">02</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Maintain your own eval set.</b> Real tasks, real data, versioned.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">03</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Test on YOUR tasks before switching.</b> Vendor benchmarks are a hint, not proof.</span></div>
+    <div class="diagram-box diagram-box-accent" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span style="font-size:12px;">04</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.85);line-height:1.4;"><b style="font-weight:500;">Track price per task, not per token.</b> A pricier model that finishes in fewer steps can cost less.</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Habit:</strong> treat a model upgrade like a dependency upgrade. Run the tests first.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 10 -->
+<div class="slide">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <div style="margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+      <span class="mono" style="font-size:11px;color:#06B6D4;letter-spacing:1px;text-transform:uppercase;">AI Models · Nov 2026</span>
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+    </div>
+    <h1 style="font-size:28px;margin-bottom:24px;line-height:1.3;">New models every month.<br><span class="cyan">Your evals decide which one ships.</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);margin-bottom:28px;max-width:360px;line-height:1.6;">
+      How often does your team re-evaluate its model choice? Tell me in the comments.
+    </p>
+    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:10px;padding:20px 28px;max-width:380px;margin-bottom:20px;">
+      <p style="font-size:15px;color:#F8FAFC;font-weight:500;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;">Follow for more deep technical breakdowns</p>
+      <p style="font-size:12px;color:rgba(248,250,252,0.55);font-family:'IBM Plex Mono',monospace;">Architecture, training, and systems, explained from first principles.</p>
+    </div>
+    <p class="note" style="font-size:11px;">As reported, Nov 2026 · vendor claims marked</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

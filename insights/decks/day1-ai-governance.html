@@ -1,0 +1,581 @@
+﻿<title>AI Governance Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #8B5CF6;
+    --accent-dim: rgba(139,92,246,0.15);
+    --accent-border: rgba(139,92,246,0.25);
+    --text: #F8FAFC;
+    --muted: rgba(248,250,252,0.5);
+    --dim: rgba(248,250,252,0.2);
+    --red: #EF4444;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --cyan: #06B6D4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #060609;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 32px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+    letter-spacing: 1.5px;
+  }
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 10;
+  }
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    z-index: 10;
+  }
+  .sc {
+    padding: 48px 40px 52px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+  h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+  }
+
+  /* ── SLIDE 1: COVER — Provocative hook ── */
+  .s-cover .mesh {
+    position: absolute; inset: 0; z-index: 1; overflow: hidden;
+  }
+  .s-cover .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px);
+  }
+  .s-cover .o1 { width: 360px; height: 360px; background: var(--red); top: -100px; right: -60px; opacity: 0.2; }
+  .s-cover .o2 { width: 300px; height: 300px; background: var(--accent); bottom: -80px; left: -40px; opacity: 0.25; }
+  .s-cover .o3 { width: 160px; height: 160px; background: var(--amber); top: 40%; left: 40%; opacity: 0.1; }
+  .s-cover .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.3);
+    display: inline-block;
+    padding: 6px 14px; border-radius: 4px;
+    margin-bottom: 32px;
+  }
+  .s-cover h1 {
+    font-size: 40px; line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .s-cover h1 .kill { color: var(--red); }
+  .s-cover .sub {
+    font-size: 16px; color: var(--muted);
+    line-height: 1.6; max-width: 400px;
+    margin-bottom: auto;
+  }
+  .s-cover .author {
+    display: flex; align-items: center; gap: 14px; margin-top: 24px;
+  }
+  .s-cover .av {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6D28D9);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .s-cover .a-name { font-weight: 500; font-size: 15px; }
+  .s-cover .a-title { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SLIDE 2: THE GRAVEYARD — real failures ── */
+  .s-grave .sc { justify-content: center; }
+  .s-grave h2 {
+    font-size: 26px; margin-bottom: 8px;
+  }
+  .s-grave .sub-h { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .tombstone {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .tombstone .t-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .tombstone .t-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 15px;
+  }
+  .tombstone .t-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 8px; border-radius: 3px;
+    background: rgba(239,68,68,0.15); color: var(--red);
+  }
+  .tombstone .t-desc {
+    font-size: 13px; color: var(--muted); line-height: 1.5;
+  }
+  .tombstone .t-desc strong { color: var(--text); font-weight: 500; }
+
+  /* ── SLIDE 3: THE UNCOMFORTABLE TRUTH ── */
+  .s-truth .sc { justify-content: center; align-items: center; text-align: center; }
+  .s-truth .big-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 140px; line-height: 1;
+    background: linear-gradient(180deg, var(--red) 0%, rgba(239,68,68,0.3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .s-truth .big-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 3px;
+    margin-bottom: 36px;
+  }
+  .s-truth .truth-line {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 22px;
+    line-height: 1.5; max-width: 380px;
+  }
+  .s-truth .truth-line em { font-style: normal; color: var(--accent); }
+
+  /* ── SLIDE 4: MY WORST DAY — personal story ── */
+  .s-story .sc { justify-content: center; }
+  .s-story .story-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--amber);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .s-story .story-text {
+    font-size: 20px; line-height: 1.65;
+    font-style: italic; max-width: 440px;
+    margin-bottom: 28px;
+  }
+  .s-story .story-text strong {
+    font-style: normal; font-weight: 500; color: var(--accent);
+  }
+  .s-story .story-moment {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+  .s-story .story-moment .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .s-story .story-moment p {
+    font-size: 15px; color: var(--muted); line-height: 1.6;
+  }
+  .s-story .story-moment p em { font-style: normal; color: var(--text); font-weight: 500; }
+
+  /* ── SLIDE 5: THE FLIP — what governance actually is ── */
+  .s-flip .sc { justify-content: center; }
+  .s-flip h2 { font-size: 22px; margin-bottom: 6px; }
+  .s-flip .flip-sub {
+    font-size: 14px; color: var(--muted); margin-bottom: 28px;
+  }
+  .flip-row {
+    display: flex; gap: 12px; margin-bottom: 14px;
+  }
+  .flip-card {
+    flex: 1; border-radius: 8px; padding: 18px 16px;
+    text-align: center;
+  }
+  .flip-card.myth {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.15);
+  }
+  .flip-card.real {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.15);
+  }
+  .flip-card .fc-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1.5px; margin-bottom: 10px;
+  }
+  .flip-card.myth .fc-label { color: var(--red); }
+  .flip-card.real .fc-label { color: var(--green); }
+  .flip-card .fc-icon { font-size: 22px; margin-bottom: 8px; }
+  .flip-card .fc-text {
+    font-size: 13px; line-height: 1.5;
+  }
+  .flip-card.myth .fc-text { color: rgba(248,250,252,0.4); text-decoration: line-through; }
+  .flip-card.real .fc-text { color: var(--text); }
+  .flip-vs {
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--dim); margin: -4px 0;
+    letter-spacing: 2px;
+  }
+
+  /* ── SLIDE 6: THE SCOREBOARD ── */
+  .s-score .sc { justify-content: center; }
+  .s-score h2 { font-size: 22px; margin-bottom: 24px; }
+  .score-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .score-icon.gov { background: rgba(16,185,129,0.12); }
+  .score-icon.ungov { background: rgba(239,68,68,0.12); }
+  .score-body { flex: 1; }
+  .score-body .s-label { font-weight: 500; font-size: 14px; margin-bottom: 3px; }
+  .score-body .s-detail { font-size: 12px; color: var(--muted); }
+  .score-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 20px;
+    flex-shrink: 0;
+  }
+  .score-val.good { color: var(--green); }
+  .score-val.bad { color: var(--red); }
+  .score-footer {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: rgba(139,92,246,0.08);
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    font-size: 14px; line-height: 1.5;
+    text-align: center;
+  }
+  .score-footer em { font-style: normal; color: var(--accent); font-weight: 500; }
+
+  /* ── SLIDE 7: THE DARE ── */
+  .s-dare .sc {
+    justify-content: center; align-items: center; text-align: center;
+  }
+  .s-dare .dare-q {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 28px;
+    line-height: 1.35; max-width: 400px;
+    margin-bottom: 28px;
+  }
+  .s-dare .dare-q em { font-style: normal; color: var(--accent); }
+  .dare-line {
+    width: 48px; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px; margin-bottom: 28px;
+  }
+  .s-dare .dare-sub {
+    font-size: 15px; color: var(--muted);
+    line-height: 1.6; max-width: 360px;
+    margin-bottom: 32px;
+  }
+
+  /* ── SLIDE 8: CTA ── */
+  .s-cta .sc {
+    justify-content: center; align-items: center; text-align: center;
+  }
+  .s-cta .cta-av {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6D28D9);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 24px; color: #fff;
+    margin-bottom: 20px;
+  }
+  .s-cta .cta-msg {
+    font-size: 20px; font-weight: 500;
+    line-height: 1.5; max-width: 380px;
+    margin-bottom: 28px;
+  }
+  .s-cta .cta-msg strong { color: var(--accent); }
+  .s-cta .follow-btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: var(--accent); color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 15px;
+    border-radius: 28px; letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .s-cta .topics {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: var(--muted); letter-spacing: 0.5px;
+  }
+  .s-cta .gbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    z-index: 10;
+  }
+</style>
+
+<!-- SLIDE 1: COVER — Hook with tension -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 8 — Cover</div>
+  <div class="slide s-cover">
+    <div class="mesh">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+    </div>
+    <div class="sc">
+      <div class="tag">Unpopular Opinion</div>
+      <h1>Your AI Model Will <span class="kill">Kill</span> Your Company.<br>Here's the One Thing That Stops It.</h1>
+      <p class="sub">And no, it's not more data, better GPUs, or a bigger team.</p>
+      <div class="author">
+        <div class="av">VP</div>
+        <div>
+          <div class="a-name">Vijay Pradeep</div>
+          <div class="a-title">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">01 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE AI GRAVEYARD — real examples -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 8 — The Graveyard</div>
+  <div class="slide s-grave">
+    <div class="sc">
+      <h2>The AI Graveyard Is Full of "Great" Models</h2>
+      <div class="sub-h">Real companies. Real failures. Zero governance.</div>
+      <div class="tombstone">
+        <div class="t-head">
+          <span class="t-name">Healthcare Chatbot</span>
+          <span class="t-badge">Pulled</span>
+        </div>
+        <div class="t-desc">Gave <strong>dangerous medical advice</strong> to patients. No output guardrails. No human oversight loop.</div>
+      </div>
+      <div class="tombstone">
+        <div class="t-head">
+          <span class="t-name">Hiring Algorithm</span>
+          <span class="t-badge">Sued</span>
+        </div>
+        <div class="t-desc">Systematically <strong>downranked female candidates</strong>. No bias audit. No fairness metric. Lawsuit followed.</div>
+      </div>
+      <div class="tombstone">
+        <div class="t-head">
+          <span class="t-name">Credit Scoring Model</span>
+          <span class="t-badge">Fined</span>
+        </div>
+        <div class="t-desc"><strong>$80M regulatory fine</strong> for unexplainable decisions. Couldn't show auditors how the model worked.</div>
+      </div>
+      <div class="tombstone">
+        <div class="t-head">
+          <span class="t-name">Recommendation Engine</span>
+          <span class="t-badge">Dead</span>
+        </div>
+        <div class="t-desc">Silently <strong>drifted for 6 months</strong>. Revenue dropped 23% before anyone noticed. No monitoring.</div>
+      </div>
+    </div>
+    <div class="slide-counter">02 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: THE UNCOMFORTABLE NUMBER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 8 — The Number</div>
+  <div class="slide s-truth">
+    <div class="sc">
+      <div class="big-num">87%</div>
+      <div class="big-label">of AI models never make it to production</div>
+      <p class="truth-line">The bottleneck isn't talent or compute.<br>It's <em>trust</em>.</p>
+    </div>
+    <div class="slide-counter">03 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: MY WORST DAY — personal vulnerability -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 8 — The Story</div>
+  <div class="slide s-story">
+    <div class="sc">
+      <div class="story-tag">True Story — 2019</div>
+      <p class="story-text">"We spent 8 months building a model that <strong>outperformed everything on the market</strong>. The demo was flawless. Leadership was excited. We were ready to ship."</p>
+      <div class="story-moment">
+        <div class="label">What happened next</div>
+        <p>Compliance asked one question: <em>"Can you explain how it makes decisions?"</em></p>
+        <p style="margin-top:10px">We couldn't. The model was <em>killed in one meeting</em>. Eight months of work — gone.</p>
+      </div>
+    </div>
+    <div class="slide-counter">04 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: THE FLIP — myth vs reality -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 8 — The Flip</div>
+  <div class="slide s-flip">
+    <div class="sc">
+      <h2>Governance Isn't What You Think</h2>
+      <div class="flip-sub">Everything you've been told is wrong.</div>
+
+      <div class="flip-row">
+        <div class="flip-card myth">
+          <div class="fc-label">What people think</div>
+          <div class="fc-icon">🐌</div>
+          <div class="fc-text">Slows you down</div>
+        </div>
+        <div class="flip-card real">
+          <div class="fc-label">What actually happens</div>
+          <div class="fc-icon">🚀</div>
+          <div class="fc-text">Clears the path to production faster</div>
+        </div>
+      </div>
+
+      <div class="flip-row">
+        <div class="flip-card myth">
+          <div class="fc-label">What people think</div>
+          <div class="fc-icon">📋</div>
+          <div class="fc-text">Bureaucratic paperwork</div>
+        </div>
+        <div class="flip-card real">
+          <div class="fc-label">What actually happens</div>
+          <div class="fc-icon">🏗️</div>
+          <div class="fc-text">Engineering discipline that prevents rework</div>
+        </div>
+      </div>
+
+      <div class="flip-row">
+        <div class="flip-card myth">
+          <div class="fc-label">What people think</div>
+          <div class="fc-icon">🔒</div>
+          <div class="fc-text">Blocks innovation</div>
+        </div>
+        <div class="flip-card real">
+          <div class="fc-label">What actually happens</div>
+          <div class="fc-icon">🛡️</div>
+          <div class="fc-text">Protects innovation from killing itself</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">05 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: THE SCOREBOARD — governed vs ungoverned -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 8 — The Scoreboard</div>
+  <div class="slide s-score">
+    <div class="sc">
+      <h2>Governed vs. Ungoverned AI Teams</h2>
+      <div class="score-row">
+        <div class="score-icon gov">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="score-body">
+          <div class="s-label">Time to Production</div>
+          <div class="s-detail">Governed teams clear compliance once, not at every gate</div>
+        </div>
+        <div class="score-val good">40%↓</div>
+      </div>
+      <div class="score-row">
+        <div class="score-icon ungov">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="score-body">
+          <div class="s-label">Production Incidents</div>
+          <div class="s-detail">Ungoverned models fail silently for months</div>
+        </div>
+        <div class="score-val bad">3.2x↑</div>
+      </div>
+      <div class="score-row">
+        <div class="score-icon gov">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4 4 8-8" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="score-body">
+          <div class="s-label">Stakeholder Trust</div>
+          <div class="s-detail">Legal, compliance, and business sign off in weeks not months</div>
+        </div>
+        <div class="score-val good">High</div>
+      </div>
+      <div class="score-row">
+        <div class="score-icon ungov">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="score-body">
+          <div class="s-label">Regulatory Risk</div>
+          <div class="s-detail">EU AI Act, FDA, HIPAA — penalties are real</div>
+        </div>
+        <div class="score-val bad">$$$</div>
+      </div>
+      <div class="score-footer">After 16+ years and 50+ models: <em>governance is the moat</em>.</div>
+    </div>
+    <div class="slide-counter">06 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: THE DARE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 8 — The Dare</div>
+  <div class="slide s-dare">
+    <div class="sc">
+      <p class="dare-q">Can you answer these 3 questions about <em>every model</em> in your org?</p>
+      <div class="dare-line"></div>
+      <p class="dare-sub" style="text-align:left; max-width: 380px;">
+        <span style="display:block; margin-bottom:14px; color:var(--text); font-weight:500;">1. What data trained it — and is that data still representative?</span>
+        <span style="display:block; margin-bottom:14px; color:var(--text); font-weight:500;">2. Who can explain its outputs to a regulator today?</span>
+        <span style="display:block; color:var(--text); font-weight:500;">3. How would you know if it started failing silently?</span>
+      </p>
+      <p style="font-size:14px; color:var(--muted); margin-top:16px; font-style:italic;">If you hesitated on any — you need governance.</p>
+    </div>
+    <div class="slide-counter">07 / 08</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 8 — CTA</div>
+  <div class="slide s-cta">
+    <div class="sc">
+      <div class="cta-av">VP</div>
+      <p class="cta-msg">I post daily about building AI that <strong>survives production</strong> — governance, security, and the hard truths nobody talks about.</p>
+      <div class="follow-btn">+ Follow</div>
+      <div class="topics">AI Governance · AI Security · Responsible AI</div>
+    </div>
+    <div class="gbar"></div>
+    <div class="slide-counter">08 / 08</div>
+  </div>
+</div>
+

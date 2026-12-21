@@ -1,0 +1,778 @@
+<title>Day 27 — Multimodal AI in Production: When Text Alone Isn't Enough</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .section-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(16,185,129,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(16,185,129,0.06);
+    border-left: 3px solid rgba(16,185,129,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #10B981;
+  }
+
+  .warning-box {
+    background: rgba(245,158,11,0.06);
+    border-left: 3px solid rgba(245,158,11,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .warning-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .warning-box strong {
+    color: #F59E0B;
+  }
+
+  /* Modality cards */
+  .modality-card {
+    background: rgba(16,185,129,0.05);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .modality-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 6px;
+  }
+
+  .modality-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  .modality-card .detail {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+  }
+
+  /* Architecture flow */
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .flow-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #10B981;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .flow-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 3px;
+  }
+
+  .flow-content p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.45;
+  }
+
+  /* Challenge cards */
+  .challenge-card {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .challenge-card .icon {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: rgba(245,158,11,0.5);
+    flex-shrink: 0;
+  }
+
+  .challenge-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.4;
+  }
+
+  /* Solution items */
+  .solution-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .solution-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #10B981;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .solution-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .solution-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Tech stack grid */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stack-card {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 14px 14px;
+  }
+
+  .stack-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 8px;
+  }
+
+  .stack-card p {
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #10B981;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #10B981;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #10B981;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(16,185,129,0.3);
+    margin: 16px 0;
+  }
+
+  /* Pipeline arrow */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .pipeline-step {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.18);
+    padding: 12px 16px;
+    text-align: center;
+  }
+
+  .pipeline-step:first-child {
+    border-radius: 8px 8px 0 0;
+  }
+
+  .pipeline-step:last-child {
+    border-radius: 0 0 8px 8px;
+  }
+
+  .pipeline-step h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .pipeline-step p {
+    font-size: 11.5px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.4;
+  }
+
+  .pipeline-arrow {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: rgba(16,185,129,0.4);
+    padding: 2px 0;
+  }
+
+  /* Takeaway list */
+  .takeaway {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .takeaway-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: rgba(16,185,129,0.4);
+    flex-shrink: 0;
+    line-height: 1.2;
+    width: 28px;
+  }
+
+  .takeaway p {
+    font-size: 14px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.5;
+  }
+
+  .takeaway strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="tag">AI IN PRACTICE</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <h1 style="font-size:30px; margin-bottom:16px;">Multimodal AI<br>in Production</h1>
+      <div class="divider"></div>
+      <p style="font-size:18px; color:rgba(248,250,252,0.6); margin-top:12px;">When Text Alone<br>Isn't Enough</p>
+      <p style="font-size:14px; color:rgba(248,250,252,0.4); margin-top:20px;">How healthcare systems combine images, text,<br>structured data, and audio for better outcomes.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: WHY MULTIMODAL -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="section-tag">THE PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">Why Multimodal?</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:18px;">A clinician never makes a decision from text alone. Neither should your AI.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px;">
+      <div class="modality-card">
+        <h3>Clinical Notes</h3>
+        <p>Unstructured physician narratives, discharge summaries, progress notes</p>
+        <div class="detail">Format: Free text, variable quality</div>
+      </div>
+      <div class="modality-card">
+        <h3>Medical Imaging</h3>
+        <p>X-rays, CT scans, MRIs, pathology slides, dermatology photos</p>
+        <div class="detail">Format: DICOM, high-resolution pixel data</div>
+      </div>
+      <div class="modality-card">
+        <h3>Structured Lab Data</h3>
+        <p>CBC, metabolic panels, vitals, medication lists, allergy records</p>
+        <div class="detail">Format: HL7/FHIR, tabular, time-series</div>
+      </div>
+      <div class="modality-card">
+        <h3>Audio</h3>
+        <p>Patient calls, telehealth recordings, nurse handoff dictations</p>
+        <div class="detail">Format: WAV/MP3, variable quality &amp; accents</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Single-modality models miss critical context.</strong> A lab value without the clinical note is a number without a story.</p>
+    </div>
+    <div class="slide-counter">02 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: ARCHITECTURE OVERVIEW -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="section-tag">ARCHITECTURE</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">How It Fits Together</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:16px;">Each modality gets its own encoder. Fusion happens at the attention layer.</p>
+    <div class="pipeline" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="pipeline-step">
+        <h3>Modality-Specific Encoders</h3>
+        <p>Vision encoder &middot; Text encoder &middot; Tabular encoder &middot; Audio encoder</p>
+      </div>
+      <div class="pipeline-arrow">&darr;</div>
+      <div class="pipeline-step">
+        <h3>Cross-Attention Fusion Layer</h3>
+        <p>Learned alignment between modality embeddings</p>
+      </div>
+      <div class="pipeline-arrow">&darr;</div>
+      <div class="pipeline-step">
+        <h3>Unified Representation</h3>
+        <p>Single vector space capturing all modality signals</p>
+      </div>
+      <div class="pipeline-arrow">&darr;</div>
+      <div class="pipeline-step">
+        <h3>Task-Specific Head</h3>
+        <p>Diagnosis &middot; Risk score &middot; Report generation &middot; Triage</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Key principle:</strong> Preprocess each modality independently. Fuse late, not early. This keeps encoders swappable.</p>
+    </div>
+    <div class="slide-counter">03 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: MODALITY 1 — IMAGING + TEXT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="section-num">01</div>
+    <div class="section-tag">MODALITY PAIR #1</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Medical Imaging + Text</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:20px;">Radiology report generation: the most mature multimodal use case in healthcare AI.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px;">
+      <div class="flow-step">
+        <div class="flow-marker">1</div>
+        <div class="flow-content">
+          <h3>Chest X-ray input</h3>
+          <p>DICOM image processed through vision encoder (BiomedCLIP)</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">2</div>
+        <div class="flow-content">
+          <h3>Clinical history context</h3>
+          <p>Patient's prior notes, medications, and reason for exam via text encoder</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">3</div>
+        <div class="flow-content">
+          <h3>Cross-attention fusion</h3>
+          <p>Image regions attend to relevant clinical context tokens</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">4</div>
+        <div class="flow-content">
+          <h3>Structured findings output</h3>
+          <p>LLM generates report: findings, impressions, recommendations</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>94% concordance</strong> with radiologist reports in a 12,000-study validation. Not replacing radiologists &mdash; augmenting their throughput.</p>
+    </div>
+    <div class="slide-counter">04 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: MODALITY 2 — LAB DATA + NOTES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="section-num">02</div>
+    <div class="section-tag">MODALITY PAIR #2</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Lab Data + Clinical Notes</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:18px;">Patient risk scoring that catches what single-modality models miss.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="modality-card">
+        <h3>Structured Input</h3>
+        <p>CBC, metabolic panel, vitals, medication list &mdash; normalized into feature vectors with temporal encoding</p>
+      </div>
+      <div class="modality-card">
+        <h3>Unstructured Input</h3>
+        <p>Physician notes mentioning "patient reports dizziness," "non-compliant with metformin," "family history of cardiac events"</p>
+      </div>
+      <div class="modality-card">
+        <h3>Fused Insight</h3>
+        <p>Potassium at 5.8 + note mentioning new ACE inhibitor = <strong style="color:#F59E0B;">hyperkalemia risk flag</strong> that neither modality catches alone</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Drug interaction detection improved 34%</strong> when structured lab values were fused with unstructured physician notes vs. either alone.</p>
+    </div>
+    <div class="slide-counter">05 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: MODALITY 3 — AUDIO + TEXT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="section-num">03</div>
+    <div class="section-tag">MODALITY PAIR #3</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Audio + Text</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:18px;">Patient call analysis for post-discharge follow-up and adherence monitoring.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="flow-step">
+        <div class="flow-marker">1</div>
+        <div class="flow-content">
+          <h3>Speech-to-text transcription</h3>
+          <p>Whisper model handles medical terminology, accents, background noise</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">2</div>
+        <div class="flow-content">
+          <h3>Sentiment analysis on audio</h3>
+          <p>Tone, hesitation, and speech patterns reveal anxiety or confusion</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">3</div>
+        <div class="flow-content">
+          <h3>Clinical NER on transcript</h3>
+          <p>Extract medication names, symptoms, dosage mentions from text</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-marker">4</div>
+        <div class="flow-content">
+          <h3>Adherence risk scoring</h3>
+          <p>Fuse sentiment + entities to flag medication non-adherence</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Key finding:</strong> Patients who say "I think I'm taking it" with rising intonation have 3.2x higher non-adherence rates. Audio catches what text alone cannot.</p>
+    </div>
+    <div class="slide-counter">06 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: PRODUCTION CHALLENGES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="section-tag">REALITY CHECK</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">Production Challenges</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.5); margin-bottom:16px;">Multimodal sounds elegant in papers. In production, it's a minefield.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="challenge-card">
+        <span class="icon">&#x26A0;</span>
+        <p><strong style="color:#F59E0B;">Latency:</strong> 3 encoders = 3x inference time. A 200ms text model becomes 800ms multimodal.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="icon">&#x26A0;</span>
+        <p><strong style="color:#F59E0B;">Missing modalities:</strong> Patient has no imaging on file. Model expects 4 inputs, gets 2. What now?</p>
+      </div>
+      <div class="challenge-card">
+        <span class="icon">&#x26A0;</span>
+        <p><strong style="color:#F59E0B;">Data alignment:</strong> Lab results from Monday, notes from Tuesday, imaging from last month. Timestamps never sync.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="icon">&#x26A0;</span>
+        <p><strong style="color:#F59E0B;">Storage costs:</strong> One CT scan = 500MB. Multiply by millions of patients. Your cloud bill becomes clinical.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="icon">&#x26A0;</span>
+        <p><strong style="color:#F59E0B;">Debugging:</strong> When the model is wrong, which modality caused the error? Attribution becomes exponentially harder.</p>
+      </div>
+    </div>
+    <div class="slide-counter">07 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: SOLUTIONS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="section-tag">SOLUTIONS</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">Making It Work<br>in Production</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="solution-item">
+        <div class="solution-icon">&#x2713;</div>
+        <p><strong>Early-exit routing</strong> &mdash; Skip the image encoder entirely if no imaging is available. Route to a text-only pathway dynamically.</p>
+      </div>
+      <div class="solution-item">
+        <div class="solution-icon">&#x2713;</div>
+        <p><strong>Async preprocessing</strong> &mdash; Run encoders in parallel, not sequentially. Image encoding starts at upload time, not at inference time.</p>
+      </div>
+      <div class="solution-item">
+        <div class="solution-icon">&#x2713;</div>
+        <p><strong>Modality dropout</strong> &mdash; Randomly drop modalities during training. The model learns robustness to missing inputs by design.</p>
+      </div>
+      <div class="solution-item">
+        <div class="solution-icon">&#x2713;</div>
+        <p><strong>Tiered compute</strong> &mdash; Lightweight model for triage, full multimodal only when clinical confidence is below threshold.</p>
+      </div>
+      <div class="solution-item">
+        <div class="solution-icon">&#x2713;</div>
+        <p><strong>Temporal windowing</strong> &mdash; Only fuse data from the same clinical encounter. Old imaging gets a decay weight, not equal attention.</p>
+      </div>
+    </div>
+    <div class="slide-counter">08 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: TECH STACK -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="section-tag">TECH STACK</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">What We're Using</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:16px;">Production-tested components for each layer of the multimodal pipeline.</p>
+    <div class="stack-grid" style="flex:1; align-content:center;">
+      <div class="stack-card">
+        <h3>Vision</h3>
+        <p>CLIP / BiomedCLIP for medical image encoding. Fine-tuned on radiology &amp; pathology datasets.</p>
+      </div>
+      <div class="stack-card">
+        <h3>Text</h3>
+        <p>Claude / Med-PaLM for clinical NLP. Context windows handle full discharge summaries.</p>
+      </div>
+      <div class="stack-card">
+        <h3>Audio</h3>
+        <p>Whisper for medical speech-to-text. Custom vocabulary for drug names &amp; procedures.</p>
+      </div>
+      <div class="stack-card">
+        <h3>Fusion</h3>
+        <p>Cross-attention transformers. Learned alignment between modality embedding spaces.</p>
+      </div>
+      <div class="stack-card">
+        <h3>Serving</h3>
+        <p>Triton Inference Server for multi-model orchestration. Dynamic batching per modality.</p>
+      </div>
+      <div class="stack-card">
+        <h3>Orchestration</h3>
+        <p>Custom routing layer for early-exit logic. Feature store for pre-computed embeddings.</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>No single vendor owns this stack.</strong> The power is in the integration layer you build between them.</p>
+    </div>
+    <div class="slide-counter">09 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="cta-quote">
+        "The future of clinical AI isn't a better text model. It's the system that reads the X-ray, the lab report, and the physician's note &mdash; then connects what no single modality could."
+      </div>
+      <div class="divider"></div>
+      <div style="margin-bottom:20px;">
+        <div class="takeaway">
+          <div class="takeaway-num">1.</div>
+          <p><strong>Start with two modalities</strong> &mdash; don't try to fuse everything at once</p>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-num">2.</div>
+          <p><strong>Train with modality dropout</strong> &mdash; production data is always incomplete</p>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-num">3.</div>
+          <p><strong>Route dynamically</strong> &mdash; not every patient needs every encoder</p>
+        </div>
+      </div>
+      <div><span class="follow-btn">+ Follow</span></div>
+      <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">10 / 10</div>
+  </div>
+</div>

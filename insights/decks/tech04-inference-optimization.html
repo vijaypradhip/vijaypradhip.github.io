@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Inference Optimization — Making Models 10x Faster & Cheaper</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.25);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ===== Bar chart ===== */
+  .barchart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 190px;
+    margin: 18px 0 8px;
+    padding: 0 4px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #F8FAFC;
+    margin-bottom: 6px;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, rgba(245,158,11,0.35), rgba(245,158,11,0.1));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-bottom: none;
+  }
+  .bar-accent {
+    background: linear-gradient(180deg, #F59E0B, #B45309);
+    border: 1px solid #F59E0B;
+  }
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.5);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Progress / meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* Comparison table */
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+  }
+  table.comp th {
+    text-align: left;
+    color: #F59E0B;
+    font-weight: 500;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(245,158,11,0.3);
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+  table.comp td {
+    padding: 8px 6px;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  table.comp tr:last-child td { border-bottom: none; }
+  table.comp td.name { color: #F8FAFC; font-weight: 500; }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="kicker">Inference Engineering // 01</div>
+  <h1 class="title-main">AI Inference<br>Optimization</h1>
+  <p class="title-sub">Making models <span class="amber mono">10x faster</span> and <span class="amber mono">10x cheaper</span> — without touching accuracy. The techniques powering every production LLM stack in 2026.</p>
+
+  <div class="title-stats">
+    <div class="title-stat">
+      <div class="title-stat-num">4x</div>
+      <div class="title-stat-label">Smaller Footprint</div>
+    </div>
+    <div class="title-stat">
+      <div class="title-stat-num">10x</div>
+      <div class="title-stat-label">Throughput Gain</div>
+    </div>
+    <div class="title-stat">
+      <div class="title-stat-num">0%</div>
+      <div class="title-stat-label">Quality Lost</div>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — THE BOTTLENECK ===================== -->
+<div class="slide">
+  <div class="tag">The Core Problem</div>
+  <h2>The Inference Bottleneck</h2>
+  <p style="margin-bottom:16px;">LLM inference isn't compute-bound — it's <span class="amber mono">memory-bandwidth-bound</span>. Every generated token means re-reading the entire model's weights from GPU memory.</p>
+
+  <div class="diagram-box diagram-box-accent" style="align-self:center; margin-bottom:8px;">GPU Compute Units (idle 80%+ of the time)</div>
+  <div class="diagram-arrow-down">↕ waiting on ↕</div>
+  <div class="diagram-box" style="align-self:center; margin-bottom:8px;">HBM Memory — Weights + KV Cache</div>
+
+  <p style="margin-top:18px;">The <span class="amber mono">KV cache</span> — stored attention keys/values for every prior token — grows linearly with sequence length and batch size, often exceeding the model weights themselves.</p>
+
+  <div class="meter-row" style="margin-top:18px;">
+    <div class="meter-top"><span>KV Cache Size @ 32K context</span><span class="amber">~40 GB</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:82%;"></div></div>
+  </div>
+  <div class="meter-row">
+    <div class="meter-top"><span>Model Weights (7B, FP16)</span><span class="amber">~14 GB</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:30%;"></div></div>
+  </div>
+
+  <p style="margin-top:6px; font-size:12.5px; color:rgba(248,250,252,0.5);">Every optimization technique in this series attacks one of these two bottlenecks.</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — QUANTIZATION ===================== -->
+<div class="slide">
+  <div class="tag">Technique 01</div>
+  <h2>Quantization</h2>
+  <p style="margin-bottom:14px;">Store weights in fewer bits. Less memory to move = faster inference, smaller footprint, lower cost — with minimal accuracy loss when done right.</p>
+
+  <div class="barchart">
+    <div class="bar-col">
+      <div class="bar-value">32-bit</div>
+      <div class="bar" style="height:100%;"></div>
+      <div class="bar-label">FP32<br>Baseline</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">16-bit</div>
+      <div class="bar" style="height:50%;"></div>
+      <div class="bar-label">FP16<br>2x smaller</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">8-bit</div>
+      <div class="bar" style="height:25%;"></div>
+      <div class="bar-label">INT8<br>4x smaller</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">4-bit</div>
+      <div class="bar bar-accent" style="height:12.5%;"></div>
+      <div class="bar-label">INT4<br>8x smaller</div>
+    </div>
+  </div>
+
+  <ul class="benefits" style="margin-top:10px;">
+    <li><span class="mono amber">GPTQ</span> — post-training quantization, layer-by-layer error correction</li>
+    <li><span class="mono amber">AWQ</span> — protects salient weights, better accuracy retention</li>
+    <li><span class="mono amber">GGUF</span> — CPU-friendly format for llama.cpp-style runtimes</li>
+  </ul>
+
+  <p style="margin-top:12px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#F8FAFC; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3); border-radius:8px; padding:10px;">"4-bit quantized 7B models now run on laptops."</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — KV CACHE / PAGEDATTENTION ===================== -->
+<div class="slide">
+  <div class="tag">Technique 02</div>
+  <h2>KV Cache Optimization</h2>
+  <p style="margin-bottom:14px;">Naive KV cache allocation reserves the <em>maximum</em> sequence length per request — wasting up to 80% of GPU memory on padding.</p>
+
+  <p style="font-size:13px; color:#F8FAFC; margin-bottom:8px;">PagedAttention (vLLM) — memory as fixed-size blocks:</p>
+  <div class="cols" style="margin-bottom:6px;">
+    <div class="diagram-box" style="flex:1;">Block 0<br><span style="color:rgba(248,250,252,0.4);font-size:10px;">req A</span></div>
+    <div class="diagram-box diagram-box-accent" style="flex:1;">Block 1<br><span style="font-size:10px;">req A</span></div>
+    <div class="diagram-box" style="flex:1;">Block 2<br><span style="color:rgba(248,250,252,0.4);font-size:10px;">req B</span></div>
+    <div class="diagram-box diagram-box-accent" style="flex:1;">Block 3<br><span style="font-size:10px;">req B</span></div>
+  </div>
+  <p style="font-size:12px; color:rgba(248,250,252,0.5); margin-bottom:18px;">Non-contiguous blocks, allocated on demand — just like OS virtual memory paging. Near-zero fragmentation.</p>
+
+  <div class="barchart" style="height:140px;">
+    <div class="bar-col">
+      <div class="bar-value">1x</div>
+      <div class="bar" style="height:35%;"></div>
+      <div class="bar-label">Naive<br>Batching</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">2–4x</div>
+      <div class="bar bar-accent" style="height:100%;"></div>
+      <div class="bar-label">PagedAttention<br>(vLLM)</div>
+    </div>
+  </div>
+  <p style="text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#F59E0B; margin-top:8px;">2–4x throughput improvement, same hardware</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — SPECULATIVE DECODING ===================== -->
+<div class="slide">
+  <div class="tag">Technique 03</div>
+  <h2>Speculative Decoding</h2>
+  <p style="margin-bottom:16px;">A small, fast <span class="amber mono">draft model</span> guesses several tokens ahead. The large model verifies them all in a single forward pass instead of generating one-by-one.</p>
+
+  <div class="diagram-box" style="align-self:center; margin-bottom:6px;">Draft Model (small, fast) → guesses 4 tokens</div>
+  <div class="diagram-arrow-down">↓</div>
+  <div class="diagram-box diagram-box-accent" style="align-self:center; margin-bottom:6px;">Verifier Model (large) → accepts / rejects in 1 pass</div>
+  <div class="diagram-arrow-down">↓</div>
+  <div class="diagram-box" style="align-self:center;">Accepted tokens emitted instantly</div>
+
+  <p style="margin-top:18px; font-size:13px;">Because the large model only verifies (not generates) most tokens, the same output distribution is guaranteed — no approximation, no quality trade-off.</p>
+
+  <div class="meter-row" style="margin-top:16px;">
+    <div class="meter-top"><span>Standard Autoregressive Decoding</span><span>1.0x</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:35%;"></div></div>
+  </div>
+  <div class="meter-row">
+    <div class="meter-top"><span>Speculative Decoding</span><span class="amber">2–3x</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:95%;"></div></div>
+  </div>
+
+  <p style="margin-top:10px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#F8FAFC; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3); border-radius:8px; padding:10px;">"2–3x speedup. Zero quality loss."</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — CONTINUOUS BATCHING ===================== -->
+<div class="slide">
+  <div class="tag">Technique 04</div>
+  <h2>Continuous Batching</h2>
+  <p style="margin-bottom:14px;">Static batching waits for the <em>whole batch</em> to finish before starting new requests — short requests sit idle behind long ones. Continuous batching fixes that.</p>
+
+  <p style="font-size:12px; color:rgba(248,250,252,0.5); margin-bottom:6px;">Static batch — GPU idles as requests finish early:</p>
+  <div class="cols" style="margin-bottom:14px; gap:4px;">
+    <div class="diagram-box" style="flex:1; padding:8px; font-size:10px;">Req A ████████</div>
+    <div class="diagram-box" style="flex:1; padding:8px; font-size:10px;">Req B ███ <span style="opacity:0.25;">░░░░░</span></div>
+    <div class="diagram-box" style="flex:1; padding:8px; font-size:10px;">Req C █████ <span style="opacity:0.25;">░░░</span></div>
+  </div>
+
+  <p style="font-size:12px; color:rgba(248,250,252,0.5); margin-bottom:6px;">Continuous batching — new requests join mid-batch, the moment a slot frees up:</p>
+  <div class="cols" style="margin-bottom:16px; gap:4px;">
+    <div class="diagram-box diagram-box-accent" style="flex:1; padding:8px; font-size:10px;">Req A ████████</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1; padding:8px; font-size:10px;">Req B ███ Req D ██</div>
+    <div class="diagram-box diagram-box-accent" style="flex:1; padding:8px; font-size:10px;">Req C █████ Req E █</div>
+  </div>
+
+  <div class="barchart" style="height:120px;">
+    <div class="bar-col">
+      <div class="bar-value">1x</div>
+      <div class="bar" style="height:20%;"></div>
+      <div class="bar-label">Naive Batching</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">10x</div>
+      <div class="bar bar-accent" style="height:100%;"></div>
+      <div class="bar-label">Continuous Batching</div>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — DISTILLATION ===================== -->
+<div class="slide">
+  <div class="tag">Technique 05</div>
+  <h2>Model Distillation</h2>
+  <p style="margin-bottom:18px;">Train a small <span class="amber mono">student</span> model to mimic a large <span class="amber mono">teacher's</span> output distribution — not just the labels. The student inherits most of the teacher's reasoning at a fraction of the size.</p>
+
+  <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:20px;">
+    <div class="diagram-box diagram-box-accent" style="padding:18px 22px; font-size:13px;">Teacher<br><span style="font-size:10px; opacity:0.7;">175B params</span></div>
+    <div class="diagram-arrow">soft labels →</div>
+    <div class="diagram-box" style="padding:12px 16px; font-size:13px;">Student<br><span style="font-size:10px; opacity:0.7;">7B params</span></div>
+  </div>
+
+  <div class="barchart" style="height:150px;">
+    <div class="bar-col">
+      <div class="bar-value">175B</div>
+      <div class="bar" style="height:100%;"></div>
+      <div class="bar-label">Teacher<br>Model Size</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">7B</div>
+      <div class="bar bar-accent" style="height:15%;"></div>
+      <div class="bar-label">Distilled<br>Student</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar-value">~95%</div>
+      <div class="bar" style="height:82%;"></div>
+      <div class="bar-label">Quality<br>Retained</div>
+    </div>
+  </div>
+
+  <p style="margin-top:14px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#F8FAFC; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3); border-radius:8px; padding:10px;">"GPT-4-class quality in a 7B model."</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — FLASH ATTENTION ===================== -->
+<div class="slide">
+  <div class="tag">Technique 06</div>
+  <h2>Flash Attention</h2>
+  <p style="margin-bottom:16px;">Standard attention materializes the full N×N score matrix in slow HBM memory. Flash Attention <span class="amber mono">tiles</span> the computation to stay in fast on-chip SRAM.</p>
+
+  <div class="step-row">
+    <div class="num-badge">1</div>
+    <div class="step-text"><div class="step-title">Tile Q, K, V into SRAM-sized blocks</div><p>Avoids ever writing the full attention matrix to HBM.</p></div>
+  </div>
+  <div class="step-row">
+    <div class="num-badge">2</div>
+    <div class="step-text"><div class="step-title">Compute attention block-by-block</div><p>Running softmax keeps results numerically exact.</p></div>
+  </div>
+  <div class="step-row">
+    <div class="num-badge">3</div>
+    <div class="step-text"><div class="step-title">Fuse into a single GPU kernel</div><p>IO-aware — designed around memory movement, not just FLOPs.</p></div>
+  </div>
+
+  <div class="cols" style="margin-top:14px;">
+    <div class="col">
+      <div class="meter-top"><span>Standard Attention</span><span>O(N²)</span></div>
+      <div class="meter-track"><div class="meter-fill" style="width:100%;"></div></div>
+      <p style="font-size:10.5px; color:rgba(248,250,252,0.45); margin-top:4px;">Memory scales quadratically</p>
+    </div>
+    <div class="col">
+      <div class="meter-top"><span>Flash Attention</span><span class="amber">O(N)</span></div>
+      <div class="meter-track"><div class="meter-fill" style="width:22%;"></div></div>
+      <p style="font-size:10.5px; color:rgba(248,250,252,0.45); margin-top:4px;">Memory scales linearly</p>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — SERVING STACK ===================== -->
+<div class="slide">
+  <div class="tag">Putting It Together</div>
+  <h2>Choosing a Serving Stack</h2>
+  <p style="margin-bottom:14px;">Each engine bundles a different subset of these optimizations. Pick based on hardware, scale, and deployment target.</p>
+
+  <table class="comp">
+    <tr>
+      <th>Engine</th><th>Best For</th><th>Key Feature</th>
+    </tr>
+    <tr>
+      <td class="name">vLLM</td><td>High-throughput GPU serving</td><td>PagedAttention</td>
+    </tr>
+    <tr>
+      <td class="name">TGI</td><td>HF ecosystem, quick deploy</td><td>Continuous batching</td>
+    </tr>
+    <tr>
+      <td class="name">TensorRT-LLM</td><td>Max NVIDIA GPU perf</td><td>Kernel fusion, quant</td>
+    </tr>
+    <tr>
+      <td class="name">Ollama</td><td>Local / edge / laptops</td><td>GGUF, simplicity</td>
+    </tr>
+  </table>
+
+  <p style="margin-top:16px; font-size:13px;">There's no universal winner — <span class="amber mono">vLLM</span> for cloud throughput, <span class="amber mono">TensorRT-LLM</span> for latency-critical NVIDIA fleets, <span class="amber mono">Ollama</span> for local prototyping.</p>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">"The fastest model is the one you <span class="amber">optimized</span>, not the one you <span class="amber">upgraded</span>."</div>
+  <div class="cta-divider"></div>
+
+  <ul class="benefits cta-list">
+    <li>Quantization cuts memory 2–8x before you touch a GPU budget</li>
+    <li>PagedAttention + continuous batching multiply throughput 10x</li>
+    <li>Speculative decoding buys 2–3x latency with zero quality loss</li>
+    <li>Flash Attention makes long context computationally viable</li>
+  </ul>
+
+  <div class="follow-box">
+    <p>Building or scaling an inference stack?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

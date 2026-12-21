@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gated AI — Why Frontier Labs Now Restrict Their Most Capable Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #EF4444;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #EF4444 0%, rgba(239,68,68,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #F87171;
+    border: 1px solid rgba(239,68,68,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(239,68,68,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #F87171; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #F87171; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(248,113,113,0.75); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5;
+  }
+  .chip.dim { background: rgba(248,250,252,0.05); border-color: rgba(248,250,252,0.12); color: rgba(248,250,252,0.55); }
+
+  .note { margin-top: 10px; font-size: 12px; color: rgba(248,250,252,0.5); }
+  .note .mono { font-size: 11px; color: #F87171; }
+
+  svg text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: rgba(248,250,252,0.6); }
+  svg text.b { fill: #F8FAFC; font-weight: 500; }
+  svg text.r { fill: #FCA5A5; }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FCA5A5; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI ACCESS · FRONTIER MODELS</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">Gated AI —<br>Why Frontier Labs Now<br>Restrict Their Most<br>Capable Models</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        The same model can now come in two versions: one for everyone, and one for verified organizations. Here is why, and what it means for your architecture.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Pattern</span> · <span class="kw">Dual-use</span> · <span class="kw">Gating</span> · <span class="kw">Enterprise</span> · <span class="kw">Debate</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — THE NEW PATTERN ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE NEW PATTERN</div>
+      <h2>Same Model, Different Access</h2>
+      <p style="margin-bottom: 12px;">On 9 Nov 2026, Anthropic released one underlying model in two forms, with different access rules.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 170" width="100%" height="170" aria-hidden="true">
+          <rect x="150" y="8" width="160" height="40" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="230" y="32" text-anchor="middle" class="b">one underlying model</text>
+          <path d="M200 50 L110 92" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M260 50 L350 92" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="8" y="94" width="205" height="62" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="110" y="116" text-anchor="middle" class="b">Claude Mythos 5.2</text>
+          <text x="110" y="134" text-anchor="middle">vetted cybersecurity</text>
+          <text x="110" y="148" text-anchor="middle">and life-sciences orgs</text>
+          <rect x="247" y="94" width="205" height="62" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="350" y="116" text-anchor="middle" class="b">Claude Fable 5.2</text>
+          <text x="350" y="134" text-anchor="middle">broadly available</text>
+          <text x="350" y="148" text-anchor="middle">to everyone</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 10px;">
+        <div class="card accent"><h4>Restricted via verification programs</h4><p>Anthropic says Mythos 5.2 access runs through verification programs for qualifying organizations.</p></div>
+        <div class="card"><h4>Not just one lab</h4><p>Reportedly, another lab also offered a limited security-focused model to approved customers in early Nov.</p></div>
+      </div>
+      <p class="note"><span class="mono">AS REPORTED, NOV 2026</span> &nbsp;Vendor statements and press reports, not independently verified.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — DUAL-USE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">WHY GATE</div>
+      <h2>Dual-Use Capability Cuts Both Ways</h2>
+      <p style="margin-bottom: 12px;">The skills that find and fix vulnerabilities, or speed up biology research, can also help attackers.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 210" width="100%" height="210" aria-hidden="true">
+          <rect x="150" y="8" width="160" height="40" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="230" y="32" text-anchor="middle" class="b">same capability</text>
+          <path d="M200 50 L110 86" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M260 50 L350 86" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="8" y="88" width="205" height="112" rx="6" fill="rgba(248,250,252,0.04)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="110" y="110" text-anchor="middle" class="b">Defensive use</text>
+          <text x="22" y="136">find and fix flaws</text>
+          <text x="22" y="156">speed up research</text>
+          <text x="22" y="176">patch before attack</text>
+          <rect x="247" y="88" width="205" height="112" rx="6" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-dasharray="4 3"/>
+          <text x="350" y="110" text-anchor="middle" class="r">Offensive misuse</text>
+          <text x="261" y="136" class="r">exploit those flaws</text>
+          <text x="261" y="156" class="r">lower the bar for harm</text>
+          <text x="261" y="176" class="r">scale up attacks</text>
+        </svg>
+      </div>
+      <div class="card accent" style="margin-top: 10px;">
+        <h4>The capability is the risk</h4>
+        <p>You cannot ship the defender-friendly half of a skill without shipping the attacker-friendly half. Access control becomes the lever.</p>
+      </div>
+      <p class="note">Cybersecurity and life sciences are the two domains named for Mythos 5.2.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — HOW GATING WORKS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">HOW GATING WORKS</div>
+      <h2>Layers of Control, Not One Switch</h2>
+      <p style="margin-bottom: 12px;">Typical building blocks of a gated-access program (general pattern; details vary by lab).</p>
+      <div class="grid2">
+        <div class="card accent"><div class="lbl acc" style="margin-bottom: 4px;">01</div><h4>Identity check</h4><p>Verify the organization and the people behind the account.</p></div>
+        <div class="card accent"><div class="lbl acc" style="margin-bottom: 4px;">02</div><h4>Use-case review</h4><p>Confirm the work is legitimate and fits the program.</p></div>
+        <div class="card"><div class="lbl acc" style="margin-bottom: 4px;">03</div><h4>Usage policies</h4><p>Written rules on what the model may be used for.</p></div>
+        <div class="card"><div class="lbl acc" style="margin-bottom: 4px;">04</div><h4>Monitoring</h4><p>Watching usage for patterns that break the rules.</p></div>
+        <div class="card"><div class="lbl acc" style="margin-bottom: 4px;">05</div><h4>Rate limits</h4><p>Caps that slow down bulk or automated misuse.</p></div>
+        <div class="card"><div class="lbl acc" style="margin-bottom: 4px;">06</div><h4>Data retention terms</h4><p>Agreed rules on what is stored, and for how long.</p></div>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// access = f(who, why, how much)</span><br>
+        <span class="kw">verify</span> → <span class="kw">approve</span> → <span class="kw">monitor</span> → <span class="kw">review</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — DEFENDERS HEAD START ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">THE IDEA</div>
+      <h2>Give Defenders a Head Start</h2>
+      <p style="margin-bottom: 12px;">The reasoning behind gating: verified defenders get stronger tools first, so fixes can land before misuse scales.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 120" width="100%" height="120" aria-hidden="true">
+          <line x1="20" y1="64" x2="440" y2="64" stroke="rgba(248,250,252,0.2)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="40" cy="64" r="7" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
+          <circle cx="250" cy="64" r="7" fill="rgba(248,250,252,0.2)" stroke="rgba(248,250,252,0.5)" stroke-width="1.5"/>
+          <circle cx="420" cy="64" r="7" fill="rgba(248,250,252,0.1)" stroke="rgba(248,250,252,0.3)" stroke-width="1.5"/>
+          <line x1="40" y1="64" x2="250" y2="64" stroke="#EF4444" stroke-width="3"/>
+          <text x="40" y="36" text-anchor="start" class="b">vetted defenders</text>
+          <text x="40" y="96" class="r">early access</text>
+          <text x="250" y="36" text-anchor="middle" class="b">patch window</text>
+          <text x="250" y="96" text-anchor="middle">fixes shipped</text>
+          <text x="440" y="36" text-anchor="end" class="b">wider release</text>
+          <text x="440" y="96" text-anchor="end">general access</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 10px;">
+        <div class="card accent"><h4>Time is the asset</h4><p>A head start gives defenders time to find and patch issues before the same capability is widely available.</p></div>
+        <div class="card"><h4>A principle, not a guarantee</h4><p>It depends on good vetting and on the broader release following. Nothing here is proven to stop misuse.</p></div>
+      </div>
+      <p class="note"><span class="mono">CONCEPTUAL</span> &nbsp;The timeline is illustrative, not a measured schedule.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — THIRD-PARTY EVAL ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">BEFORE LAUNCH</div>
+      <h2>Third-Party Evaluation Comes First</h2>
+      <p style="margin-bottom: 12px;">Gating decisions lean on testing before release, not just on the lab's own judgment.</p>
+      <div class="card accent">
+        <div class="lbl acc" style="margin-bottom: 4px;">Reported example</div>
+        <h4>AI Security Institute</h4>
+        <p>Pre-launch third-party evaluation of the 9 Nov 2026 models included the AI Security Institute.</p>
+      </div>
+      <div class="card" style="padding: 10px 8px 6px; margin-top: 8px;">
+        <svg viewBox="0 0 460 104" width="100%" height="104" aria-hidden="true">
+          <rect x="4" y="20" width="96" height="46" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="52" y="40" text-anchor="middle" class="b">new model</text>
+          <text x="52" y="56" text-anchor="middle">candidate</text>
+          <path d="M102 43 L120 43" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M114 37 L122 43 L114 49" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="124" y="20" width="96" height="46" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="172" y="40" text-anchor="middle" class="b">red-team</text>
+          <text x="172" y="56" text-anchor="middle">probe abuse</text>
+          <path d="M222 43 L240 43" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M234 37 L242 43 L234 49" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="244" y="20" width="96" height="46" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="292" y="40" text-anchor="middle" class="b">thresholds</text>
+          <text x="292" y="56" text-anchor="middle">capability bar</text>
+          <path d="M342 43 L360 43" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M354 37 L362 43 L354 49" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="364" y="20" width="92" height="46" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="410" y="40" text-anchor="middle" class="b">access</text>
+          <text x="410" y="56" text-anchor="middle">tier decision</text>
+          <text x="232" y="94" text-anchor="middle" class="r">general flow, simplified</text>
+        </svg>
+      </div>
+      <div class="grid2" style="margin-top: 8px;">
+        <div class="card"><h4>Red-teaming</h4><p>Testers try to misuse the model before attackers do.</p></div>
+        <div class="card"><h4>Capability thresholds</h4><p>Pre-set levels that trigger stricter controls when crossed.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — ENTERPRISE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">ENTERPRISE IMPACT</div>
+      <h2>What It Means for Enterprises</h2>
+      <p style="margin-bottom: 12px;">The best model may not be one you can simply sign up for. Expect new friction.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Eligibility</div>
+          <h4>Checks before access</h4>
+          <p>Your organization may need to be verified, and your use case reviewed, before a restricted model is available.</p>
+        </div>
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Procurement</div>
+          <h4>Longer lead times</h4>
+          <p>Approval steps add calendar time. Start the process early and do not plan around day-one availability.</p>
+        </div>
+        <div class="card accent">
+          <div class="lbl acc" style="margin-bottom: 4px;">Contracts</div>
+          <h4>Contractual and retention terms</h4>
+          <p>Expect extra terms on permitted use, monitoring and data retention. Have legal and security review them.</p>
+        </div>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// plan for tiers</span><br>
+        <span class="kw">tier A</span>: broad model · <span class="kw">tier B</span>: gated model
+      </div>
+      <p class="note">Design now for different access tiers, so approval later is a config change, not a rewrite.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — ARCHITECTURE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">ARCHITECTURE IMPACT</div>
+      <h2>Design for Model Tiers</h2>
+      <p style="margin-bottom: 12px;">Put a gateway between your apps and models, and let policy decide who gets which tier.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 190" width="100%" height="190" aria-hidden="true">
+          <rect x="8" y="70" width="90" height="50" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="53" y="92" text-anchor="middle" class="b">apps and</text>
+          <text x="53" y="108" text-anchor="middle" class="b">agents</text>
+          <path d="M100 95 L144 95" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M138 89 L146 95 L138 101" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="148" y="30" width="136" height="130" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="216" y="52" text-anchor="middle" class="b">AI gateway</text>
+          <text x="216" y="78" text-anchor="middle">classify task</text>
+          <text x="216" y="98" text-anchor="middle">enforce policy</text>
+          <text x="216" y="118" text-anchor="middle">per-tier limits</text>
+          <text x="216" y="144" text-anchor="middle" class="r">log everything</text>
+          <path d="M286 62 L340 44" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <path d="M286 128 L340 146" stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none"/>
+          <rect x="342" y="18" width="110" height="52" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="397" y="40" text-anchor="middle" class="b">general tier</text>
+          <text x="397" y="56" text-anchor="middle">broad model</text>
+          <rect x="342" y="120" width="110" height="52" rx="6" fill="rgba(239,68,68,0.1)" stroke="#EF4444" stroke-dasharray="4 3"/>
+          <text x="397" y="142" text-anchor="middle" class="r">approved tier</text>
+          <text x="397" y="158" text-anchor="middle" class="r">gated model</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 10px;">
+        <div class="card accent"><h4>Route sensitive tasks to approved models</h4><p>Only tasks that qualify, from users who qualify, reach the gated tier.</p></div>
+        <div class="card"><h4>Log and enforce per tier</h4><p>Keep an audit trail of requests, and apply separate policies, limits and retention to each tier.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — THE DEBATE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">THE DEBATE</div>
+      <h2>Is Gating the Right Call?</h2>
+      <p style="margin-bottom: 12px;">Reasonable people disagree. Both sides raise real points.</p>
+      <div class="grid2" style="align-items: start;">
+        <div class="col" style="gap: 8px;">
+          <div class="lbl acc">Critics say</div>
+          <div class="card"><h4>Concentrates power</h4><p>A few labs and large buyers get the strongest tools first.</p></div>
+          <div class="card"><h4>Slows open research</h4><p>Independent researchers may be unable to study or test restricted models.</p></div>
+          <div class="card"><h4>Who decides "vetted"?</h4><p>Criteria, appeals and accountability are often unclear.</p></div>
+        </div>
+        <div class="col" style="gap: 8px;">
+          <div class="lbl acc">Supporters say</div>
+          <div class="card accent"><h4>Proportional safety</h4><p>Dual-use risk justifies tighter controls than ordinary products.</p></div>
+          <div class="card accent"><h4>Defenders first</h4><p>Verified users get a head start without a full public release.</p></div>
+          <div class="card accent"><h4>Accountability</h4><p>Verified access means misuse can be traced and acted on.</p></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 10px;">
+        <p style="font-size: 12.5px; color: rgba(248,250,252,0.8); line-height: 1.45;"><b style="color:#F8FAFC; font-weight:500;">Open question:</b> how to keep vetting fair, transparent and contestable as more labs adopt it.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(239,68,68,0.3);">"</div>
+      <h1 style="font-size: 28px; max-width: 420px; margin-top: -10px;">Access is becoming</h1>
+      <h1 style="font-size: 28px; max-width: 420px; color: #F87171; margin-top: 8px;">part of the model.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Pattern · Dual-use · Gating · Enterprise · Debate</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,68,68,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F87171;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+      <p style="margin-top: 22px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: rgba(248,250,252,0.4);">As reported, Nov 2026</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

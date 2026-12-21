@@ -1,0 +1,793 @@
+<title>Day 28 — AI Technical Debt: The Hidden Cost Nobody Budgets For</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #06B6D4;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .debt-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(6,182,212,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .debt-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(6,182,212,0.06);
+    border-left: 3px solid rgba(6,182,212,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #06B6D4;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Iceberg */
+  .iceberg {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 8px;
+  }
+
+  .iceberg-above {
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.3);
+    border-radius: 8px 8px 0 0;
+    padding: 16px 18px;
+    text-align: center;
+  }
+
+  .iceberg-above .pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #06B6D4;
+  }
+
+  .iceberg-above p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    margin-top: 2px;
+  }
+
+  .iceberg-waterline {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(6,182,212,0.4), rgba(6,182,212,0.4) 8px, transparent 8px, transparent 16px);
+  }
+
+  .iceberg-below {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 0 0 8px 8px;
+    padding: 14px 18px;
+  }
+
+  .iceberg-below .pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #EF4444;
+    text-align: center;
+  }
+
+  .iceberg-below ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .iceberg-below ul li {
+    font-size: 12px;
+    color: rgba(248,250,252,0.6);
+    line-height: 1.5;
+    padding: 2px 0;
+  }
+
+  .iceberg-below ul li::before {
+    content: "\25B8";
+    color: rgba(239,68,68,0.5);
+    margin-right: 5px;
+  }
+
+  /* Scenario card */
+  .scenario {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .scenario h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #EF4444;
+    margin-bottom: 6px;
+  }
+
+  .scenario p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  /* Info card */
+  .info-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .info-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 6px;
+  }
+
+  .info-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  .info-card .metric {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+  }
+
+  /* Code block style */
+  .code-block {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.08);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .code-block p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.6;
+  }
+
+  .code-block .comment {
+    color: rgba(6,182,212,0.5);
+  }
+
+  .code-block .error {
+    color: rgba(239,68,68,0.7);
+  }
+
+  /* Metrics dashboard */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .metric-card {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .metric-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #06B6D4;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.45);
+    line-height: 1.4;
+  }
+
+  .metric-card .target {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(6,182,212,0.5);
+    margin-top: 4px;
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #06B6D4;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .check-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Ratio visual */
+  .ratio-bar {
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 36px;
+    margin: 12px 0;
+  }
+
+  .ratio-bar .small {
+    background: rgba(6,182,212,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #F8FAFC;
+  }
+
+  .ratio-bar .large {
+    background: rgba(239,68,68,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.8);
+  }
+
+  /* Feedback loop */
+  .loop-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .loop-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: rgba(239,68,68,0.5);
+    text-align: center;
+    margin: 2px 0 2px 14px;
+  }
+
+  .loop-marker {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .loop-marker.danger {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.35);
+    color: #EF4444;
+  }
+
+  .loop-step p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.4;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #06B6D4;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #06B6D4;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #06B6D4;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(6,182,212,0.3);
+    margin: 16px 0;
+  }
+
+  .source-ref {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.3);
+    margin-top: 8px;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="tag">INNOVATION / MLOPS</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <h1 style="font-size:30px; margin-bottom:16px;">AI Technical Debt:<br>The Hidden Cost<br>Nobody Budgets For</h1>
+      <div class="divider"></div>
+      <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-top:12px;">Google's famous 2015 paper warned us:<br>"Machine learning systems have a special capacity for incurring technical debt."</p>
+      <p class="source-ref" style="margin-top:12px;">&mdash; "Hidden Technical Debt in Machine Learning Systems"<br>Sculley et al., NeurIPS 2015</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE ICEBERG -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="debt-tag">THE ICEBERG PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">ML Code Is Only 5% of a<br>Production ML System</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:12px;">The other 95% is where technical debt hides &mdash; and compounds.</p>
+    <div class="iceberg" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="iceberg-above">
+        <div class="pct">~5%</div>
+        <p>ML Code</p>
+        <p style="font-size:11px; color:rgba(248,250,252,0.4); margin-top:2px;">The part everyone focuses on</p>
+      </div>
+      <div class="iceberg-waterline"></div>
+      <div class="iceberg-below">
+        <div class="pct">~95%</div>
+        <ul>
+          <li>Data pipelines</li>
+          <li>Serving infrastructure</li>
+          <li>Monitoring &amp; alerting</li>
+          <li>Feature engineering</li>
+          <li>Configuration mgmt</li>
+          <li>Testing &amp; validation</li>
+          <li>Data verification</li>
+          <li>Process orchestration</li>
+          <li>Resource management</li>
+          <li>Feature stores</li>
+        </ul>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Every healthcare AI team</strong> I've worked with underestimates this ratio. They budget for model development and forget the 95% that keeps it alive.</p>
+    </div>
+    <div class="slide-counter">02 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: DEBT TYPE 1 — DATA DEPENDENCIES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="debt-num">01</div>
+    <div class="debt-tag">DEBT TYPE #1</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Data Dependencies:<br>Unstable Inputs</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:16px;">Your model is only as stable as your least-maintained upstream data source.</p>
+    <div class="scenario" style="margin-bottom:14px;">
+      <h3>2 AM INCIDENT</h3>
+      <p>A clinical lab system upgrade silently renames <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(239,68,68,0.7);">hemoglobin_a1c</span> to <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(239,68,68,0.7);">hba1c_pct</span>. Your diabetes risk feature pipeline ingests nulls for 6 hours. No schema enforcement. No alert until morning rounds.</p>
+    </div>
+    <div class="code-block">
+      <p><span class="comment"># What should exist but doesn't:</span></p>
+      <p>schema_contract.validate(</p>
+      <p>&nbsp;&nbsp;source="lab_results",</p>
+      <p>&nbsp;&nbsp;expected_cols=["hemoglobin_a1c"],</p>
+      <p>&nbsp;&nbsp;on_fail="block_pipeline"</p>
+      <p>)</p>
+    </div>
+    <div class="danger-box" style="margin-top:auto;">
+      <p><strong>Unstable data dependencies</strong> are the #1 source of silent ML failures. You need schema contracts, not assumptions.</p>
+    </div>
+    <div class="slide-counter">03 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: DEBT TYPE 2 — PIPELINE JUNGLES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="debt-num">02</div>
+    <div class="debt-tag">DEBT TYPE #2</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Pipeline Jungles:<br>Spaghetti DAGs</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:16px;">Every new data source or feature adds complexity. Nobody ever simplifies.</p>
+    <div class="scenario" style="margin-bottom:14px;">
+      <h3>CASCADE FAILURE</h3>
+      <p>A patient readmission risk model depends on <strong style="color:#EF4444;">14 upstream pipelines</strong> maintained by <strong style="color:#EF4444;">6 different teams</strong>. The pharmacy team refactors their medication reconciliation feed. Three downstream pipelines break. The risk model silently degrades for 2 weeks before anyone notices.</p>
+    </div>
+    <div class="info-card">
+      <h3>THE REAL COST</h3>
+      <p>Pipeline jungles grow organically. Each addition seems small. But the dependency graph becomes untestable, and no single person understands the full chain.</p>
+      <div class="metric">Symptom: "Nobody knows why this pipeline exists"</div>
+    </div>
+    <div class="accent-box" style="margin-top:auto;">
+      <p><strong>If you can't draw your pipeline DAG on a whiteboard,</strong> you've already accumulated dangerous debt.</p>
+    </div>
+    <div class="slide-counter">04 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: DEBT TYPE 3 — GLUE CODE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="debt-num">03</div>
+    <div class="debt-tag">DEBT TYPE #3</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Glue Code:<br>The 95% Nobody Sees</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:12px;">Most "ML code" is actually data transformation, format conversion, and API wrapping.</p>
+    <div class="scenario" style="margin-bottom:14px;">
+      <h3>RADIOLOGY AI SYSTEM — REAL NUMBERS</h3>
+      <p>Model inference code: <strong style="color:#06B6D4;">400 lines</strong><br>
+      DICOM parsing, HL7 integration, PACS routing, format conversion, error handling, retry logic, audit logging: <strong style="color:#EF4444;">12,000 lines</strong></p>
+    </div>
+    <div class="ratio-bar">
+      <div class="small" style="width:3.2%;">3%</div>
+      <div class="large" style="flex:1;">97% glue code</div>
+    </div>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:12px;">The glue code is brittle, poorly tested, and tightly coupled to specific vendor APIs. When any upstream system changes, the glue breaks first.</p>
+    <div class="danger-box" style="margin-top:auto;">
+      <p><strong>Glue code is a maintenance nightmare</strong> because it's written "just to make it work" &mdash; with no tests, no documentation, and no owner.</p>
+    </div>
+    <div class="slide-counter">05 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: DEBT TYPE 4 — CONFIGURATION DEBT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="debt-num">04</div>
+    <div class="debt-tag">DEBT TYPE #4</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Configuration Debt:<br>No Source of Truth</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:16px;">The most dangerous bugs hide in configuration, not code.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="scenario">
+        <h3>HYPERPARAMETERS</h3>
+        <p>Learning rate in an env var on the training server. Threshold tuned in a Jupyter notebook 8 months ago. Nobody remembers the value &mdash; or why.</p>
+      </div>
+      <div class="scenario">
+        <h3>FEATURE FLAGS</h3>
+        <p>A sepsis prediction model has feature toggles scattered across 3 repos, 2 config files, and a shared spreadsheet. Deploying to a new hospital means hunting through all of them.</p>
+      </div>
+      <div class="scenario">
+        <h3>MODEL VERSIONS</h3>
+        <p>Production is running v2.3. Or is it v2.3.1? The model registry says one thing, the deployment manifest says another. Last audited: never.</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Configuration errors are hard to detect</strong> because the system still "works" &mdash; just incorrectly. And in healthcare, incorrect is dangerous.</p>
+    </div>
+    <div class="slide-counter">06 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: DEBT TYPE 5 — FEEDBACK LOOPS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="debt-num">05</div>
+    <div class="debt-tag">DEBT TYPE #5</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Feedback Loops:<br>The Silent Spiral</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:16px;">When model predictions influence future training data, bias compounds invisibly.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="loop-step">
+        <div class="loop-marker danger">1</div>
+        <p>Patient triage model routes <strong style="color:#EF4444;">fewer elderly patients</strong> to specialist consultations</p>
+      </div>
+      <div class="loop-arrow">&darr;</div>
+      <div class="loop-step">
+        <div class="loop-marker danger">2</div>
+        <p>Specialists see fewer elderly patients, generating <strong style="color:#EF4444;">less specialist data</strong> for this demographic</p>
+      </div>
+      <div class="loop-arrow">&darr;</div>
+      <div class="loop-step">
+        <div class="loop-marker danger">3</div>
+        <p>Model retrains on biased data &mdash; gets <strong style="color:#EF4444;">worse at predicting</strong> elderly patient needs</p>
+      </div>
+      <div class="loop-arrow">&darr;</div>
+      <div class="loop-step">
+        <div class="loop-marker danger">4</div>
+        <p>Even fewer elderly referrals &mdash; the <strong style="color:#EF4444;">loop accelerates</strong></p>
+      </div>
+      <div class="loop-arrow" style="font-size:16px; color:rgba(239,68,68,0.6);">&#x21BB; cycle repeats</div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>Hidden feedback loops</strong> are nearly impossible to detect with standard monitoring. You need explicit fairness metrics and holdout populations.</p>
+    </div>
+    <div class="slide-counter">07 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: MEASURING DEBT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="debt-tag">MEASURING THE DEBT</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">4 Metrics That Reveal<br>Your True Debt Load</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:16px;">If you can't measure it, you can't manage it. Track these quarterly.</p>
+    <div class="metrics-grid" style="flex:1; align-content:center;">
+      <div class="metric-card">
+        <div class="value">&lt;1<span style="font-size:16px;">day</span></div>
+        <div class="label">Time to<br>Retrain</div>
+        <div class="target">Target: automated, &lt;24h</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">&lt;5<span style="font-size:16px;">min</span></div>
+        <div class="label">Time to<br>Rollback</div>
+        <div class="target">Target: one-click revert</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">&gt;80<span style="font-size:16px;">%</span></div>
+        <div class="label">Pipeline Test<br>Coverage</div>
+        <div class="target">Target: data + model tests</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">0</div>
+        <div class="label">Manual Deploy<br>Steps</div>
+        <div class="target">Target: fully automated</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:16px;">
+      <p><strong>Most healthcare ML teams I audit</strong> score poorly on all four. Retrain takes weeks. Rollback is a prayer. Pipeline tests don't exist. Deployment involves a wiki page and 23 manual steps.</p>
+    </div>
+    <div class="slide-counter">08 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: PAYING IT DOWN -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="debt-tag">PAYING IT DOWN</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">5 Practices to Reduce<br>ML Technical Debt</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Automated data schema tests</strong> &mdash; validate every upstream source on every pipeline run. Break the build on schema drift.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>ML pipeline CI/CD</strong> &mdash; treat model training and deployment like software. Version everything. Automate everything.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Feature store</strong> &mdash; single source of truth for feature definitions. No more copy-paste feature engineering across notebooks.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Model registry with lineage</strong> &mdash; know exactly which data, code, and config produced every model in production.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Infrastructure as code</strong> &mdash; reproducible environments. No more "it works on the training server" surprises.</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:8px;">
+      <p><strong>You don't pay down all the debt at once.</strong> Pick the metric that hurts most, fix it, then move to the next. Compound interest works both ways.</p>
+    </div>
+    <div class="slide-counter">09 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="cta-quote">
+        "The cost of building an ML model is the down payment.<br><br>The cost of maintaining it in production is the mortgage &mdash; and most teams never read the terms."
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.7); margin-top:16px; margin-bottom:6px;"><strong style="color:#F8FAFC;">Key takeaways:</strong></p>
+      <p style="font-size:13px; color:rgba(248,250,252,0.55); margin-bottom:20px;">ML code is 5% of the system. Budget for the other 95%.<br>Measure your debt: retrain time, rollback time, test coverage.<br>Pay it down systematically &mdash; or it compounds silently.</p>
+      <div><span class="follow-btn">+ Follow</span></div>
+      <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">10 / 10</div>
+  </div>
+</div>

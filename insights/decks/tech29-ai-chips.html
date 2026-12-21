@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Chips Explained — GPUs, TPUs and the Memory Wall — LinkedIn Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#10151D;
+    --accent:#06B6D4;
+    --accent-dim:rgba(6,182,212,0.14);
+    --accent-line:rgba(6,182,212,0.35);
+    --text:#F1F5F9;
+    --text-dim:#93A1B0;
+    --text-faint:#5B6B7C;
+    --card:#111820;
+    --card-border:#1E2A36;
+    --danger:#F97066;
+    --amber:#F5B546;
+    --green:#34D399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;gap:0;}
+  .slide{
+    width:540px;height:675px;position:relative;overflow:hidden;
+    background:var(--bg);
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;
+  }
+  .slide::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:27px 27px;
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;
+    background:radial-gradient(circle, rgba(6,182,212,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent);
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--accent);}
+  .content{position:relative;z-index:2;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;}
+  h1.big{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:38px;line-height:1.12;letter-spacing:-0.5px;color:var(--text);
+  }
+  h2.head{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:27px;line-height:1.2;color:var(--text);letter-spacing:-0.3px;
+  }
+  p.sub{font-size:14.5px;color:var(--text-dim);line-height:1.55;font-weight:400;}
+
+  .footer{position:relative;z-index:2;padding:14px 40px 26px 40px;}
+  .footer-line{height:1px;width:100%;background:linear-gradient(90deg, var(--accent) 0%, rgba(6,182,212,0.06) 60%);margin-bottom:12px;}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:0.3px;}
+  .footer-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.5px;
+    padding:5px 10px;border-radius:20px;
+    background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);
+    width:fit-content;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;}
+  .card .title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--accent);}
+  .card .desc{font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5;}
+  code, .mono{font-family:'IBM Plex Mono',monospace;}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--card-border);padding:4px 9px;border-radius:6px;background:#0D131A;
+  }
+  .quote{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;line-height:1.32;color:var(--text);}
+  .quote .hl{color:var(--accent);}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;}
+
+  /* diagram primitives */
+  .gpu{
+    border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .box{border:1px solid var(--card-border);background:var(--card);border-radius:8px;}
+  .arrow-down{width:1px;height:16px;background:var(--text-faint);margin:0 auto;position:relative;}
+  .arrow-down::after{content:"";position:absolute;bottom:-1px;left:-3px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:5px solid var(--text-faint);}
+  .sm{font-size:11px;font-family:'IBM Plex Mono',monospace;}
+
+  /* timeline (generations) */
+  .gen{display:grid;grid-template-columns:34px 1fr;gap:14px;}
+  .gen .rail{display:flex;flex-direction:column;align-items:center;}
+  .gen .dot{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid var(--accent-line);background:var(--accent-dim);color:var(--accent);}
+  .gen .dot.on{background:var(--accent);color:#05070A;font-weight:500;}
+  .gen .vline{flex:1;width:1px;background:var(--accent-line);margin:4px 0;}
+
+  /* loop chips */
+  .loop{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr;align-items:center;gap:0;}
+  .step{border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;padding:9px 4px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);line-height:1.3;}
+  .step.alt{border-color:var(--card-border);background:var(--card);color:var(--text-dim);}
+  .step.bad{border-color:rgba(249,112,102,0.5);background:rgba(249,112,102,0.08);color:var(--danger);}
+  .arr{text-align:center;color:var(--text-faint);font-size:13px;}
+
+  /* terminal */
+  .term{background:#07090D;border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
+  .term .bar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--card-border);background:#0C1118;align-items:center;}
+  .term .bar i{width:8px;height:8px;border-radius:50%;background:var(--card-border);display:block;}
+  .term .body{padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.65;color:var(--text-dim);}
+  .term .p{color:var(--accent);}
+  .term .f{color:var(--danger);}
+  .term .g{color:var(--green);}
+  .term .a{color:var(--amber);}
+
+  /* chart */
+  .bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 4px;border-bottom:1px solid var(--card-border);border-left:1px solid var(--card-border);}
+  .bars div{flex:1;border-radius:4px 4px 0 0;background:var(--accent-dim);border:1px solid var(--accent-line);border-bottom:none;}
+  .bars div.hi{background:rgba(6,182,212,0.55);}
+
+  .row{display:flex;gap:12px;align-items:flex-start;}
+  .num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);flex:none;width:22px;padding-top:2px;}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 — TITLE -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;right:-140px;"></div>
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;left:-100px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI SYSTEMS SERIES · 01/10</div>
+    <div style="height:26px;"></div>
+    <h1 class="big">AI Chips Explained —<br>GPUs, TPUs and the<br>Memory Wall</h1>
+    <div style="height:16px;"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:2px;background:var(--accent);"></div>
+      <p class="sub" style="font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:0.5px;">What actually limits AI speed</p>
+    </div>
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">AI hardware is not just faster math. It is a story about parallel compute, memory, precision, and the wires that connect them.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="pill">GPU</div>
+      <div class="pill">TPU</div>
+      <div class="pill">HBM</div>
+      <div class="pill">INTERCONNECT</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 — WHY CPUs AREN'T ENOUGH -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-100px;left:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">WHY NOT CPUs</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Why CPUs aren't enough</h2>
+    <p class="sub" style="margin-top:8px;">Different jobs need different silicon.</p>
+
+    <div style="height:20px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px;">CPU</div>
+        <svg viewBox="0 0 192 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="92" height="61" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)"/>
+          <rect x="100" y="0" width="92" height="61" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)"/>
+          <rect x="0" y="69" width="92" height="61" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)"/>
+          <rect x="100" y="69" width="92" height="61" rx="6" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)"/>
+          <text x="46" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">core</text>
+          <text x="146" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">core</text>
+          <text x="46" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">core</text>
+          <text x="146" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">core</text>
+        </svg>
+        <div class="title" style="margin-top:10px;color:var(--text);">A few powerful cores</div>
+        <div class="desc">Built for branching, sequential logic and low latency.</div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px;">GPU / accelerator</div>
+        <svg viewBox="0 0 192 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="smallcores" width="14" height="14" patternUnits="userSpaceOnUse">
+              <rect x="2" y="2" width="10" height="10" rx="2" fill="rgba(6,182,212,0.45)" stroke="rgba(6,182,212,0.7)" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="182" height="126" fill="url(#smallcores)"/>
+        </svg>
+        <div class="title" style="margin-top:10px;color:var(--text);">Thousands of simple cores</div>
+        <div class="desc">Built to do the same math on lots of data at once.</div>
+      </div>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="title" style="font-size:14px;">AI is parallel math</div>
+      <div class="desc">Training and running neural networks means applying the same simple operation across huge arrays of numbers. That fits many small cores far better than a few big ones.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 — MATRIX MULTIPLICATION -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE CORE OPERATION</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">It's all matrix multiplication</h2>
+    <p class="sub" style="margin-top:8px;">Neural nets are mostly multiply-accumulate on big matrices.</p>
+
+    <div style="height:20px;"></div>
+    <div class="card" style="padding:14px 8px 10px 8px;">
+      <svg viewBox="0 0 444 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="mcell" width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect x="2" y="2" width="20" height="20" rx="3" fill="#0D131A" stroke="#1E2A36"/>
+          </pattern>
+        </defs>
+        <rect x="10" y="0" width="96" height="96" fill="url(#mcell)"/>
+        <rect x="166" y="0" width="96" height="96" fill="url(#mcell)"/>
+        <rect x="316" y="0" width="96" height="96" fill="url(#mcell)"/>
+        <rect x="12" y="26" width="92" height="20" rx="3" fill="rgba(6,182,212,0.4)" stroke="#06B6D4"/>
+        <rect x="216" y="2" width="20" height="92" rx="3" fill="rgba(6,182,212,0.4)" stroke="#06B6D4"/>
+        <rect x="366" y="26" width="20" height="20" rx="3" fill="#06B6D4"/>
+        <text x="136" y="54" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22" fill="#93A1B0">×</text>
+        <text x="289" y="54" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22" fill="#93A1B0">=</text>
+        <text x="58" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">A · weights</text>
+        <text x="214" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">B · activations</text>
+        <text x="364" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">C · output</text>
+      </svg>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span class="sm" style="color:var(--text-faint);margin-left:6px;">one output cell</span></div>
+      <div class="body">
+        <div><span class="p">acc</span> = 0</div>
+        <div><span class="p">for</span> k <span class="p">in</span> range(K):</div>
+        <div>&nbsp;&nbsp;acc += A[i][k] * B[k][j] <span class="a"># 1 MAC</span></div>
+      </div>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="title" style="font-size:14px;">Multiply, then accumulate. Billions of times.</div>
+      <div class="desc">Every output cell is independent, so they can all run in parallel. AI chips are built to do this one operation extremely well.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 — GPUs -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">GPUs</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">GPUs: parallel by design</h2>
+    <p class="sub" style="margin-top:8px;">Hardware plus software, and the software matters.</p>
+
+    <div style="height:20px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="sm" style="color:var(--text-faint);">:::</div>
+        <div class="title" style="margin-top:4px;">Thousands of cores</div>
+        <div class="desc">Run many threads at once and hide memory delays by switching between them.</div>
+      </div>
+      <div class="card" style="border-color:var(--accent-line);">
+        <div class="sm" style="color:var(--text-faint);">[ ]</div>
+        <div class="title" style="margin-top:4px;">Tensor cores</div>
+        <div class="desc">Units that multiply small matrix tiles in low precision, built for AI math.</div>
+      </div>
+    </div>
+
+    <div style="height:18px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">The software stack</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div class="box sm" style="padding:8px 12px;color:var(--text-dim);">Frameworks · PyTorch, JAX, TensorFlow</div>
+      <div class="box sm" style="padding:8px 12px;color:var(--text-dim);">Libraries · cuDNN, cuBLAS, compilers</div>
+      <div class="gpu" style="padding:8px 12px;justify-content:flex-start;border-left:3px solid var(--accent);">CUDA · programming model and tools</div>
+      <div class="box sm" style="padding:8px 12px;color:var(--text-faint);">GPU hardware</div>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="desc" style="margin-top:0;">A big part of NVIDIA's lead is this ecosystem: years of libraries, tooling, and developer habits built on CUDA.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 — TPUs & CUSTOM -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-110px;left:-110px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">CUSTOM ACCELERATORS</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">TPUs &amp; custom accelerators</h2>
+    <p class="sub" style="margin-top:8px;">Chips designed around matrix math from day one.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 212" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#5B6B7C" stroke-width="1" fill="#5B6B7C">
+          <!-- left inputs -->
+          <line x1="86" y1="42" x2="124" y2="42"/><polygon points="124,38 130,42 124,46" stroke="none"/>
+          <line x1="86" y1="84" x2="124" y2="84"/><polygon points="124,80 130,84 124,88" stroke="none"/>
+          <line x1="86" y1="126" x2="124" y2="126"/><polygon points="124,122 130,126 124,130" stroke="none"/>
+          <line x1="86" y1="168" x2="124" y2="168"/><polygon points="124,164 130,168 124,172" stroke="none"/>
+          <!-- top weights -->
+          <line x1="158" y1="8" x2="158" y2="20"/><polygon points="154,20 158,26 162,20" stroke="none"/>
+          <line x1="200" y1="8" x2="200" y2="20"/><polygon points="196,20 200,26 204,20" stroke="none"/>
+          <line x1="242" y1="8" x2="242" y2="20"/><polygon points="238,20 242,26 246,20" stroke="none"/>
+          <line x1="284" y1="8" x2="284" y2="20"/><polygon points="280,20 284,26 288,20" stroke="none"/>
+          <!-- bottom results -->
+          <line x1="158" y1="188" x2="158" y2="196"/><polygon points="154,196 158,202 162,196" stroke="none"/>
+          <line x1="200" y1="188" x2="200" y2="196"/><polygon points="196,196 200,202 204,196" stroke="none"/>
+          <line x1="242" y1="188" x2="242" y2="196"/><polygon points="238,196 242,202 246,196" stroke="none"/>
+          <line x1="284" y1="188" x2="284" y2="196"/><polygon points="280,196 284,202 288,196" stroke="none"/>
+        </g>
+        <!-- PE grid 4x4: 34px cells, 8px gap, origin (132,28) -->
+        <g fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)">
+          <rect x="132" y="28" width="34" height="34" rx="5"/><rect x="174" y="28" width="34" height="34" rx="5"/><rect x="216" y="28" width="34" height="34" rx="5"/><rect x="258" y="28" width="34" height="34" rx="5"/>
+          <rect x="132" y="70" width="34" height="34" rx="5"/><rect x="174" y="70" width="34" height="34" rx="5"/><rect x="216" y="70" width="34" height="34" rx="5"/><rect x="258" y="70" width="34" height="34" rx="5"/>
+          <rect x="132" y="112" width="34" height="34" rx="5"/><rect x="174" y="112" width="34" height="34" rx="5"/><rect x="216" y="112" width="34" height="34" rx="5"/><rect x="258" y="112" width="34" height="34" rx="5"/>
+          <rect x="132" y="154" width="34" height="34" rx="5"/><rect x="174" y="154" width="34" height="34" rx="5"/><rect x="216" y="154" width="34" height="34" rx="5"/><rect x="258" y="154" width="34" height="34" rx="5"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4" text-anchor="middle">
+          <text x="149" y="49">MAC</text><text x="191" y="49">MAC</text><text x="233" y="49">MAC</text><text x="275" y="49">MAC</text>
+          <text x="149" y="91">MAC</text><text x="191" y="91">MAC</text><text x="233" y="91">MAC</text><text x="275" y="91">MAC</text>
+          <text x="149" y="133">MAC</text><text x="191" y="133">MAC</text><text x="233" y="133">MAC</text><text x="275" y="133">MAC</text>
+          <text x="149" y="175">MAC</text><text x="191" y="175">MAC</text><text x="233" y="175">MAC</text><text x="275" y="175">MAC</text>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">
+          <text x="2" y="86">data in</text>
+          <text x="316" y="72">Each cell:</text>
+          <text x="316" y="88">multiply, add,</text>
+          <text x="316" y="104">pass it on.</text>
+        </g>
+        <text x="320" y="202" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">results out</text>
+      </svg>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title">Google TPU</div>
+        <div class="desc">Built around systolic arrays: data pulses through a grid of multiply-accumulate cells, so fewer trips to memory.</div>
+      </div>
+      <div class="card">
+        <div class="title">Others</div>
+        <div class="desc">AWS Trainium and Inferentia, AMD Instinct accelerators, and more custom chips from other vendors.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 — MEMORY WALL -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE MEMORY WALL</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Compute outran memory</h2>
+    <p class="sub" style="margin-top:8px;">Math got faster than feeding the math.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <line x1="20" y1="8" x2="20" y2="112" stroke="#1E2A36"/>
+        <line x1="20" y1="112" x2="436" y2="112" stroke="#1E2A36"/>
+        <path d="M20 112 Q 270 104 424 12" fill="none" stroke="#06B6D4" stroke-width="2.5"/>
+        <path d="M20 112 Q 230 104 424 82" fill="none" stroke="#F5B546" stroke-width="2.5"/>
+        <line x1="424" y1="16" x2="424" y2="78" stroke="#F97066" stroke-dasharray="3 3"/>
+        <text x="414" y="52" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F97066">the gap</text>
+        <line x1="36" y1="20" x2="52" y2="20" stroke="#06B6D4" stroke-width="2.5"/>
+        <text x="58" y="24" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">compute throughput</text>
+        <line x1="36" y1="38" x2="52" y2="38" stroke="#F5B546" stroke-width="2.5"/>
+        <text x="58" y="42" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">memory bandwidth</text>
+        <text x="20" y="127" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">time · illustrative shape</text>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 104" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="4" width="404" height="80" rx="10" fill="none" stroke="#1E2A36" stroke-dasharray="4 4"/>
+        <rect x="162" y="14" width="120" height="60" rx="8" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.35)"/>
+        <text x="222" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">accelerator die</text>
+        <g fill="rgba(245,181,70,0.14)" stroke="rgba(245,181,70,0.6)">
+          <rect x="52" y="14" width="64" height="11" rx="2"/><rect x="52" y="28" width="64" height="11" rx="2"/><rect x="52" y="42" width="64" height="11" rx="2"/><rect x="52" y="56" width="64" height="11" rx="2"/>
+          <rect x="328" y="14" width="64" height="11" rx="2"/><rect x="328" y="28" width="64" height="11" rx="2"/><rect x="328" y="42" width="64" height="11" rx="2"/><rect x="328" y="56" width="64" height="11" rx="2"/>
+        </g>
+        <line x1="116" y1="44" x2="162" y2="44" stroke="#F5B546" stroke-width="3"/>
+        <line x1="282" y1="44" x2="328" y2="44" stroke="#F5B546" stroke-width="3"/>
+        <text x="84" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5B546">HBM</text>
+        <text x="360" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5B546">HBM</text>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="card" style="border-left:3px solid var(--amber);">
+      <div class="title" style="font-size:14px;color:var(--amber);">LLM inference is often bandwidth-bound</div>
+      <div class="desc">Each generated token needs the model's weights streamed from memory. HBM (high-bandwidth memory) stacks DRAM beside the chip to widen that pipe.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 — PRECISION -->
+<div class="slide">
+  <div class="glow" style="width:320px;height:320px;bottom:-120px;left:-80px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">NUMERIC PRECISION</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Lower precision = more speed</h2>
+    <p class="sub" style="margin-top:8px;">Fewer bits per number, more numbers per second.</p>
+
+    <div style="height:20px;"></div>
+    <div class="lbl" style="margin-bottom:10px;">Bits per value</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sm" style="width:74px;color:var(--text-dim);">FP32</div>
+        <div style="width:290px;height:26px;border-radius:5px;background:var(--accent-dim);border:1px solid var(--accent-line);"></div>
+        <div class="sm" style="color:var(--text-faint);">32 bit</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sm" style="width:74px;color:var(--text-dim);">BF16/FP16</div>
+        <div style="width:145px;height:26px;border-radius:5px;background:var(--accent-dim);border:1px solid var(--accent-line);"></div>
+        <div class="sm" style="color:var(--text-faint);">16 bit</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sm" style="width:74px;color:var(--text-dim);">FP8</div>
+        <div style="width:72px;height:26px;border-radius:5px;background:rgba(6,182,212,0.3);border:1px solid var(--accent-line);"></div>
+        <div class="sm" style="color:var(--text-faint);">8 bit</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sm" style="width:74px;color:var(--accent);">FP4</div>
+        <div style="width:36px;height:26px;border-radius:5px;background:rgba(6,182,212,0.6);border:1px solid var(--accent);"></div>
+        <div class="sm" style="color:var(--accent);">4 bit</div>
+      </div>
+    </div>
+
+    <div style="height:20px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title" style="font-size:14px;">Each step down</div>
+        <div class="desc">Roughly halves memory per value, moves fewer bytes, and lets the chip do more operations per second.</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--amber);">
+        <div class="title" style="font-size:14px;color:var(--amber);">Hardware must support it</div>
+        <div class="desc">Gains need native units for the format, plus care to keep accuracy.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 — INTERCONNECT -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">INTERCONNECT</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">The network is the computer</h2>
+    <p class="sub" style="margin-top:8px;">One chip is never enough for big models.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 176" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="164" y="6" width="116" height="30" rx="6" fill="#0D131A" stroke="#5B6B7C"/>
+        <text x="222" y="25" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">network switch</text>
+        <line x1="100" y1="76" x2="190" y2="36" stroke="#F5B546" stroke-width="2"/>
+        <line x1="344" y1="76" x2="254" y2="36" stroke="#F5B546" stroke-width="2"/>
+        <text x="222" y="62" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5B546">InfiniBand / Ethernet</text>
+        <rect x="10" y="76" width="180" height="92" rx="8" fill="#111820" stroke="#1E2A36"/>
+        <rect x="254" y="76" width="180" height="92" rx="8" fill="#111820" stroke="#1E2A36"/>
+        <text x="22" y="94" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">server</text>
+        <text x="266" y="94" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">server</text>
+        <line x1="40" y1="120" x2="160" y2="120" stroke="#06B6D4" stroke-width="3"/>
+        <line x1="284" y1="120" x2="404" y2="120" stroke="#06B6D4" stroke-width="3"/>
+        <g fill="rgba(6,182,212,0.25)" stroke="#06B6D4">
+          <rect x="24" y="106" width="28" height="28" rx="5"/><rect x="62" y="106" width="28" height="28" rx="5"/><rect x="100" y="106" width="28" height="28" rx="5"/><rect x="138" y="106" width="28" height="28" rx="5"/>
+          <rect x="268" y="106" width="28" height="28" rx="5"/><rect x="306" y="106" width="28" height="28" rx="5"/><rect x="344" y="106" width="28" height="28" rx="5"/><rect x="382" y="106" width="28" height="28" rx="5"/>
+        </g>
+        <text x="100" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">NVLink</text>
+        <text x="344" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">NVLink</text>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title" style="font-size:14px;">Inside a server</div>
+        <div class="desc">NVLink gives GPUs a very fast direct path to each other.</div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:14px;color:var(--amber);">Between servers</div>
+        <div class="desc">InfiniBand or Ethernet links the nodes into a cluster.</div>
+      </div>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="desc" style="margin-top:0;">At cluster scale, GPUs constantly exchange results. A slow network leaves expensive chips waiting.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 — CHOOSING HARDWARE -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">CHOOSING HARDWARE</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Not just peak TFLOPS</h2>
+    <p class="sub" style="margin-top:8px;">Match the chip to the workload.</p>
+
+    <div style="height:18px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title">Training</div>
+        <div class="desc">Compute-heavy, long runs, many chips working together. Interconnect and reliability matter.</div>
+      </div>
+      <div class="card">
+        <div class="title">Inference</div>
+        <div class="desc">Memory capacity and bandwidth, latency, and cost per request often matter most.</div>
+      </div>
+    </div>
+
+    <div style="height:18px;"></div>
+    <div class="lbl" style="margin-bottom:10px;">What to weigh</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="card row" style="padding:10px 16px;"><div class="num">01</div><div class="title" style="font-size:14px;color:var(--text);">Memory capacity</div></div>
+      <div class="card row" style="padding:10px 16px;"><div class="num">02</div><div class="title" style="font-size:14px;color:var(--text);">Memory bandwidth</div></div>
+      <div class="card row" style="padding:10px 16px;"><div class="num">03</div><div class="title" style="font-size:14px;color:var(--text);">Software support</div></div>
+      <div class="card row" style="padding:10px 16px;"><div class="num">04</div><div class="title" style="font-size:14px;color:var(--text);">Availability</div></div>
+      <div class="card row" style="padding:10px 16px;border-left:3px solid var(--amber);"><div class="num" style="color:var(--amber);">05</div><div class="title" style="font-size:14px;color:var(--amber);">Total cost, including power and cooling</div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 — CTA -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;left:-140px;"></div>
+  <div class="glow" style="width:280px;height:280px;bottom:-90px;right:-90px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI SYSTEMS SERIES · 10/10</div>
+    <div style="height:30px;"></div>
+    <div class="quote" style="font-size:31px;">In AI hardware, <span class="hl">moving data</span> is the expensive part — not <span class="hl">doing math.</span></div>
+
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">Memory, precision, and interconnect decide real-world speed as much as raw compute does.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;">
+      <div style="width:100%;height:1px;background:var(--card-border);margin-bottom:18px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;">↻</div>
+        <div class="mono" style="font-size:12.5px;color:var(--text-dim);">Follow for more on production AI systems</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

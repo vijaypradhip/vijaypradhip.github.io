@@ -1,0 +1,940 @@
+<title>Day 19 - AI Incident Response</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #8B5CF6;
+    --accent-light: #A78BFA;
+    --text: #E2E8F0;
+    --text-dim: #94A3B8;
+    --text-muted: #64748B;
+    --surface: #141922;
+    --surface-light: #1E2530;
+    --border: #1E293B;
+    --green: #10B981;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --blue: #3B82F6;
+    --cyan: #06B6D4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body { background: #1a1a2e; }
+
+  .carousel-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding: 32px;
+    justify-content: center;
+  }
+
+  .slide-wrapper {
+    position: relative;
+  }
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    border-top: 3px solid var(--accent);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+    font-weight: 400;
+  }
+
+  .slide-content {
+    padding: 40px 36px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* === SLIDE 1: COVER === */
+  .slide-1 .slide-content {
+    justify-content: center;
+    gap: 24px;
+  }
+  .slide-1 h1 {
+    font-size: 30px;
+    margin-top: 16px;
+  }
+  .slide-1 .subtitle {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .slide-1 .author-block {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slide-1 .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6D28D9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+  }
+  .slide-1 .author-info .name {
+    font-weight: 500;
+    font-size: 14px;
+    color: #fff;
+  }
+  .slide-1 .author-info .role {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* === SLIDE 2: WHY AI INCIDENTS ARE DIFFERENT === */
+  .slide-2 .slide-content { gap: 18px; }
+  .slide-2 h2 { font-size: 24px; }
+  .compare-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .compare-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .compare-header span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 6px;
+  }
+  .compare-header .trad { background: rgba(59,130,246,0.1); color: var(--blue); }
+  .compare-header .ai { background: rgba(139,92,246,0.1); color: var(--accent); }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .compare-cell {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+  .compare-cell strong {
+    color: #fff;
+    font-weight: 500;
+  }
+  .slide-2 .callout {
+    background: rgba(239,68,68,0.08);
+    border-left: 3px solid var(--red);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* === SLIDE 3: SEVERITY CLASSIFICATION === */
+  .slide-3 .slide-content { gap: 14px; }
+  .slide-3 h2 { font-size: 24px; }
+  .severity-card {
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    border-left: 4px solid;
+    align-items: flex-start;
+  }
+  .severity-card.p1 { border-left-color: var(--red); }
+  .severity-card.p2 { border-left-color: var(--amber); }
+  .severity-card.p3 { border-left-color: var(--blue); }
+  .severity-card.p4 { border-left-color: var(--text-muted); }
+  .severity-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .severity-card.p1 .severity-badge { background: rgba(239,68,68,0.15); color: var(--red); }
+  .severity-card.p2 .severity-badge { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .severity-card.p3 .severity-badge { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .severity-card.p4 .severity-badge { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+  .severity-text {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .severity-text strong {
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* === SLIDE 4: DETECT === */
+  .slide-4 .slide-content { gap: 16px; }
+  .slide-4 h2 { font-size: 24px; }
+  .phase-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .detect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+  }
+  .detect-card {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detect-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .detect-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+  }
+  .detect-card p {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .detect-card .metric {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-light);
+    background: rgba(139,92,246,0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: auto;
+  }
+
+  /* === SLIDE 5: CONTAIN === */
+  .slide-5 .slide-content { gap: 14px; }
+  .slide-5 h2 { font-size: 24px; }
+  .contain-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    align-items: flex-start;
+  }
+  .contain-severity {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .contain-item.p1 .contain-severity { background: rgba(239,68,68,0.15); color: var(--red); }
+  .contain-item.p2 .contain-severity { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .contain-item.p3 .contain-severity { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .contain-body h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .contain-body p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .contain-body .time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* === SLIDE 6: DIAGNOSE === */
+  .slide-6 .slide-content { gap: 14px; }
+  .slide-6 h2 { font-size: 24px; }
+  .tree-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tree-root {
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent-light);
+  }
+  .tree-connector {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .tree-branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tree-branch {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tree-branch .branch-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .tree-branch .branch-text {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+  .tree-branch .branch-text strong {
+    display: block;
+    color: #fff;
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .tree-branch .check-cmd {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-light);
+    background: rgba(139,92,246,0.08);
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-top: 3px;
+  }
+
+  /* === SLIDE 7: REMEDIATE === */
+  .slide-7 .slide-content { gap: 14px; }
+  .slide-7 h2 { font-size: 24px; }
+  .remedy-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .remedy-cause {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .remedy-cause .cause-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .remedy-cause .cause-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+  }
+  .remedy-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .remedy-fix {
+    flex: 1.2;
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+  }
+
+  /* === SLIDE 8: POST-MORTEM === */
+  .slide-8 .slide-content { gap: 14px; }
+  .slide-8 h2 { font-size: 24px; }
+  .postmortem-template {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--border);
+  }
+  .pm-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 1px;
+  }
+  .pm-field {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .pm-field-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    min-width: 100px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .pm-field-value {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .pm-rule {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    padding: 10px 14px;
+    background: rgba(139,92,246,0.06);
+    border-radius: 6px;
+  }
+  .pm-rule strong {
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* === SLIDE 9: CTA === */
+  .slide-9 .slide-content {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+  }
+  .slide-9 h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    max-width: 420px;
+  }
+  .slide-9 .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .slide-9 .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+  .slide-9 .author-name {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .slide-9 .series-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-light);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: auto;
+  }
+</style>
+
+<div class="carousel-container">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 1 / COVER</div>
+    <div class="slide slide-1">
+      <div class="slide-content">
+        <span class="tag">AI GOVERNANCE</span>
+        <h1>Our AI Model Failed in Production.<br>Here's the Playbook We Followed.</h1>
+        <p class="subtitle">Every team has an incident response plan for servers.<br>Almost none have one for AI.</p>
+        <div class="author-block">
+          <div class="author-avatar">VP</div>
+          <div class="author-info">
+            <div class="name">Vijay Pradeep</div>
+            <div class="role">Senior AI Architect</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-counter">01 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: WHY AI INCIDENTS ARE DIFFERENT -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 2 / CONTEXT</div>
+    <div class="slide slide-2">
+      <div class="slide-content">
+        <h2>Why AI Incidents Are Different</h2>
+        <div class="compare-table">
+          <div class="compare-header">
+            <span class="trad">SERVER INCIDENT</span>
+            <span class="ai">AI INCIDENT</span>
+          </div>
+          <div class="compare-row">
+            <div class="compare-cell">
+              <strong>Binary failure</strong><br>System is up or down
+            </div>
+            <div class="compare-cell">
+              <strong>Gradient failure</strong><br>Slowly degrading, subtly wrong
+            </div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-cell">
+              <strong>Obvious symptoms</strong><br>500 errors, timeouts, alerts fire
+            </div>
+            <div class="compare-cell">
+              <strong>Silent symptoms</strong><br>Outputs look plausible but are biased
+            </div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-cell">
+              <strong>Clear rollback</strong><br>Revert the deploy, restore backup
+            </div>
+            <div class="compare-cell">
+              <strong>No clean rollback</strong><br>Old model may not fit current data
+            </div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-cell">
+              <strong>Deterministic</strong><br>Same input = same error
+            </div>
+            <div class="compare-cell">
+              <strong>Stochastic</strong><br>Same input = different failures
+            </div>
+          </div>
+        </div>
+        <div class="callout">Traditional incident response doesn't work for AI. You need a dedicated playbook.</div>
+      </div>
+      <div class="slide-counter">02 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: SEVERITY CLASSIFICATION -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 3 / SEVERITY</div>
+    <div class="slide slide-3">
+      <div class="slide-content">
+        <h2>Severity Classification</h2>
+        <span class="tag" style="margin-bottom: 4px;">AI-SPECIFIC SEVERITY LEVELS</span>
+
+        <div class="severity-card p1">
+          <span class="severity-badge">P1 CRITICAL</span>
+          <div class="severity-text">
+            <strong>Model making harmful decisions.</strong> Patient safety risk, regulatory violation, protected-class discrimination. Response: immediate.
+          </div>
+        </div>
+
+        <div class="severity-card p2">
+          <span class="severity-badge">P2 HIGH</span>
+          <div class="severity-text">
+            <strong>Accuracy dropped &gt;10%.</strong> Bias detected in protected class. Significant output quality degradation across segments.
+          </div>
+        </div>
+
+        <div class="severity-card p3">
+          <span class="severity-badge">P3 MEDIUM</span>
+          <div class="severity-text">
+            <strong>Drift detected.</strong> Performance degrading over time. Feature importance shifting. Monitoring thresholds breached.
+          </div>
+        </div>
+
+        <div class="severity-card p4">
+          <span class="severity-badge">P4 LOW</span>
+          <div class="severity-text">
+            <strong>Minor output quality issues.</strong> Edge-case failures. Cosmetic output problems. Non-critical metric fluctuation.
+          </div>
+        </div>
+      </div>
+      <div class="slide-counter">03 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: PHASE 1 - DETECT -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 4 / DETECT</div>
+    <div class="slide slide-4">
+      <div class="slide-content">
+        <span class="phase-label">PHASE 1</span>
+        <h2>Detect</h2>
+        <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 4px;">How we catch AI incidents before users do.</p>
+
+        <div class="detect-grid">
+          <div class="detect-card">
+            <div class="detect-icon" style="background: rgba(139,92,246,0.12);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <h3>Drift Alerts</h3>
+            <p>Automated PSI and KS tests on incoming data distributions vs. training baseline.</p>
+            <span class="metric">PSI > 0.2 = alert</span>
+          </div>
+          <div class="detect-card">
+            <div class="detect-icon" style="background: rgba(6,182,212,0.12);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <h3>Output Monitoring</h3>
+            <p>Track prediction distribution shifts, confidence score changes, output anomalies.</p>
+            <span class="metric">Confidence < 0.6</span>
+          </div>
+          <div class="detect-card">
+            <div class="detect-icon" style="background: rgba(245,158,11,0.12);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <h3>User Feedback</h3>
+            <p>Spike detection on thumbs-down rates, support tickets, override frequency.</p>
+            <span class="metric">Override > 15%</span>
+          </div>
+          <div class="detect-card">
+            <div class="detect-icon" style="background: rgba(16,185,129,0.12);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M12 3l4 4-4 4"/><path d="M20 3v8"/></svg>
+            </div>
+            <h3>A/B Test Anomalies</h3>
+            <p>Statistical divergence between control and treatment beyond expected bounds.</p>
+            <span class="metric">p-value < 0.01</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-counter">04 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: PHASE 2 - CONTAIN -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 5 / CONTAIN</div>
+    <div class="slide slide-5">
+      <div class="slide-content">
+        <span class="phase-label">PHASE 2</span>
+        <h2>Contain</h2>
+        <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 4px;">Immediate actions by severity level.</p>
+
+        <div class="contain-item p1">
+          <span class="contain-severity">P1</span>
+          <div class="contain-body">
+            <h3>Kill Switch</h3>
+            <p>Rollback to last known good model immediately. Halt all predictions. Notify stakeholders and compliance.</p>
+            <span class="time">Target: &lt; 15 minutes</span>
+          </div>
+        </div>
+
+        <div class="contain-item p2">
+          <span class="contain-severity">P2</span>
+          <div class="contain-body">
+            <h3>Shadow Mode</h3>
+            <p>Route live traffic to backup model. Run failing model in shadow mode for diagnosis. Compare outputs side-by-side.</p>
+            <span class="time">Target: &lt; 1 hour</span>
+          </div>
+        </div>
+
+        <div class="contain-item p3">
+          <span class="contain-severity">P3</span>
+          <div class="contain-body">
+            <h3>Alert & Monitor</h3>
+            <p>Page on-call ML engineer. Increase monitoring frequency. Continue serving but track degradation rate closely.</p>
+            <span class="time">Target: &lt; 4 hours</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-counter">05 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: PHASE 3 - DIAGNOSE -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 6 / DIAGNOSE</div>
+    <div class="slide slide-6">
+      <div class="slide-content">
+        <span class="phase-label">PHASE 3</span>
+        <h2>Diagnose</h2>
+        <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 6px;">Root cause analysis decision tree.</p>
+
+        <div class="tree-container">
+          <div class="tree-root">Model Performance Degraded</div>
+          <div class="tree-connector">|</div>
+
+          <div class="tree-branches">
+            <div class="tree-branch">
+              <div class="branch-icon" style="background: rgba(139,92,246,0.12);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </div>
+              <div class="branch-text">
+                <strong>Data Drift</strong>
+                Input distribution shifted from training
+                <span class="check-cmd">check: PSI scores</span>
+              </div>
+            </div>
+            <div class="tree-branch">
+              <div class="branch-icon" style="background: rgba(245,158,11,0.12);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div class="branch-text">
+                <strong>Model Decay</strong>
+                Concept drift over time
+                <span class="check-cmd">check: accuracy trend</span>
+              </div>
+            </div>
+            <div class="tree-branch">
+              <div class="branch-icon" style="background: rgba(239,68,68,0.12);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              </div>
+              <div class="branch-text">
+                <strong>Feature Pipeline</strong>
+                Upstream feature computation broke
+                <span class="check-cmd">check: feature stats</span>
+              </div>
+            </div>
+            <div class="tree-branch">
+              <div class="branch-icon" style="background: rgba(6,182,212,0.12);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 12h10"/></svg>
+              </div>
+              <div class="branch-text">
+                <strong>Data Quality</strong>
+                Upstream data source corrupted
+                <span class="check-cmd">check: null rates</span>
+              </div>
+            </div>
+            <div class="tree-branch" style="grid-column: 1 / -1;">
+              <div class="branch-icon" style="background: rgba(239,68,68,0.12);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="branch-text">
+                <strong>Adversarial Input</strong>
+                Deliberate manipulation or prompt injection attacks targeting the model
+                <span class="check-cmd">check: input anomaly detector</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-counter">06 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: PHASE 4 - REMEDIATE -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 7 / REMEDIATE</div>
+    <div class="slide slide-7">
+      <div class="slide-content">
+        <span class="phase-label">PHASE 4</span>
+        <h2>Remediate</h2>
+        <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 6px;">Fix by root cause.</p>
+
+        <div class="remedy-row">
+          <div class="remedy-cause">
+            <span class="cause-label">ROOT CAUSE</span>
+            <span class="cause-name">Data Drift</span>
+          </div>
+          <div class="remedy-arrow">&rarr;</div>
+          <div class="remedy-fix">Retrain on fresh data. Update training pipeline to include recent distribution. Validate on held-out recent set.</div>
+        </div>
+
+        <div class="remedy-row">
+          <div class="remedy-cause">
+            <span class="cause-label">ROOT CAUSE</span>
+            <span class="cause-name">Model Decay</span>
+          </div>
+          <div class="remedy-arrow">&rarr;</div>
+          <div class="remedy-fix">Schedule automated retraining pipeline. Set drift-triggered retraining thresholds. Add temporal validation.</div>
+        </div>
+
+        <div class="remedy-row">
+          <div class="remedy-cause">
+            <span class="cause-label">ROOT CAUSE</span>
+            <span class="cause-name">Feature Failure</span>
+          </div>
+          <div class="remedy-arrow">&rarr;</div>
+          <div class="remedy-fix">Fix broken pipeline. Add feature validation gates. Redeploy with verified feature set. Add integration tests.</div>
+        </div>
+
+        <div class="remedy-row">
+          <div class="remedy-cause">
+            <span class="cause-label">ROOT CAUSE</span>
+            <span class="cause-name">Adversarial</span>
+          </div>
+          <div class="remedy-arrow">&rarr;</div>
+          <div class="remedy-fix">Add input validation filters. Update guardrails and content policies. Implement anomaly detection on inputs.</div>
+        </div>
+      </div>
+      <div class="slide-counter">07 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: PHASE 5 - POST-MORTEM -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 8 / POST-MORTEM</div>
+    <div class="slide slide-8">
+      <div class="slide-content">
+        <span class="phase-label">PHASE 5</span>
+        <h2>Post-Mortem</h2>
+
+        <div class="postmortem-template">
+          <div class="pm-header">BLAMELESS POST-MORTEM TEMPLATE</div>
+          <div class="pm-field">
+            <span class="pm-field-label">Incident:</span>
+            <span class="pm-field-value">What happened, when, who was impacted</span>
+          </div>
+          <div class="pm-field">
+            <span class="pm-field-label">Detection:</span>
+            <span class="pm-field-value">How was it caught? Automated alert or user report?</span>
+          </div>
+          <div class="pm-field">
+            <span class="pm-field-label">Root Cause:</span>
+            <span class="pm-field-value">The actual technical reason it failed</span>
+          </div>
+          <div class="pm-field">
+            <span class="pm-field-label">Impact:</span>
+            <span class="pm-field-value">Users affected, decisions made on bad output</span>
+          </div>
+          <div class="pm-field">
+            <span class="pm-field-label">Timeline:</span>
+            <span class="pm-field-value">Minute-by-minute from detection to resolution</span>
+          </div>
+          <div class="pm-field">
+            <span class="pm-field-label">Action Items:</span>
+            <span class="pm-field-value">What changes to prevent recurrence</span>
+          </div>
+        </div>
+
+        <div class="pm-rule">
+          <strong>Within 48 hours.</strong> Blameless. What failed, why, what we change. Update the playbook. Share learnings across every team running models.
+        </div>
+      </div>
+      <div class="slide-counter">08 / 09</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: CTA -->
+  <div class="slide-wrapper">
+    <div class="slide-label">SLIDE 9 / CTA</div>
+    <div class="slide slide-9">
+      <div class="slide-content">
+        <span class="tag">AI GOVERNANCE SERIES</span>
+        <h2>The question isn't whether your AI model will fail in production.<br><br>It's whether your team knows what to do in the first 15 minutes.</h2>
+        <div class="cta-divider"></div>
+        <div class="follow-btn">+ Follow for more</div>
+        <div class="author-name">Vijay Pradeep &middot; Senior AI Architect</div>
+        <span class="series-tag">DAY 19 OF 30</span>
+      </div>
+      <div class="slide-counter">09 / 09</div>
+    </div>
+  </div>
+
+</div>

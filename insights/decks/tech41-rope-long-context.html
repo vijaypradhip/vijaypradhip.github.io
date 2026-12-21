@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How LLMs Read 1M Tokens — RoPE, Context Extension and Long-Context Limits</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 56px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 14px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.78);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.1);
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .cyan { color: #06B6D4; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+  }
+  .diagram-box-accent {
+    background: rgba(6,182,212,0.14);
+    border: 1px solid rgba(6,182,212,0.45);
+    color: #06B6D4;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(6,182,212,0.6);
+    text-align: center;
+    padding: 1px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.2;
+  }
+  .sub { font-size: 11px; opacity: 0.65; }
+
+  .benefits { list-style: none; margin-top: 10px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .benefits b { color: #06B6D4; font-weight: 500; }
+
+  .when-to-use {
+    margin-top: auto;
+    padding: 10px 14px;
+    background: rgba(6,182,212,0.05);
+    border-left: 2px solid rgba(6,182,212,0.4);
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(248,250,252,0.7);
+  }
+  .when-to-use strong {
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .panel {
+    background: rgba(248,250,252,0.03);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  /* Grid cells */
+  .cell {
+    border-radius: 5px;
+    height: 36px;
+    background: rgba(248,250,252,0.05);
+    border: 1px solid rgba(248,250,252,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.3);
+  }
+  .cell.on {
+    background: rgba(6,182,212,0.55);
+    border-color: #06B6D4;
+    color: #0B0F15;
+    font-weight: 500;
+  }
+
+  /* Table */
+  .matrix-table { width: 100%; border-collapse: collapse; font-family: 'DM Sans', sans-serif; }
+  .matrix-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #06B6D4;
+    padding: 6px 6px;
+    text-align: left;
+    border-bottom: 1px solid rgba(6,182,212,0.3);
+  }
+  .matrix-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.07);
+    vertical-align: top;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F8FAFC;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Token chips (content-specific additions) */
+  .chip {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #F8FAFC;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid;
+    white-space: pre;
+    line-height: 1.2;
+  }
+  .c1 { background: rgba(6,182,212,0.22); border-color: #06B6D4; }
+  .c2 { background: rgba(167,139,250,0.2); border-color: #A78BFA; }
+  .c3 { background: rgba(251,191,36,0.18); border-color: #FBBF24; }
+  .c4 { background: rgba(244,114,182,0.18); border-color: #F472B6; }
+  .c5 { background: rgba(52,211,153,0.18); border-color: #34D399; }
+  .c6 { background: rgba(96,165,250,0.2); border-color: #60A5FA; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); }
+  .barrow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .barrow .nm { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 64px; color: #F8FAFC; }
+  .barrow .tr { flex: 1; height: 14px; background: rgba(248,250,252,0.04); border-radius: 3px; }
+  .barrow .fl { height: 100%; border-radius: 3px; }
+  .barrow .vl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 52px; color: rgba(248,250,252,0.7); text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- 01 -->
+<div class="slide">
+  <svg width="540" height="675" style="position:absolute;top:0;left:0;opacity:0.16;" viewBox="0 0 540 675">
+    <g stroke="#06B6D4" stroke-width="1" fill="none">
+      <line x1="60" y1="120" x2="190" y2="120"/><line x1="190" y1="120" x2="320" y2="120"/><line x1="320" y1="120" x2="450" y2="120"/>
+    </g>
+    <g fill="#06B6D4">
+      <circle cx="60" cy="120" r="5"/><circle cx="190" cy="120" r="5" opacity="0.6"/><circle cx="320" cy="120" r="5"/><circle cx="450" cy="120" r="5" opacity="0.6"/>
+    </g>
+  </svg>
+  <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <span class="tag" style="margin-bottom:20px;">TRANSFORMER DEEP DIVE</span>
+    <h1 style="font-size:32px;margin-bottom:20px;">How LLMs Read 1M Tokens — <span class="cyan">RoPE, Context Extension and Long-Context Limits</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);max-width:390px;margin-bottom:24px;">
+      A huge context window is a position-encoding trick, an engineering bill and a reliability question. Here is how each part works.
+    </p>
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="label">Three questions</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">01</span> &nbsp;How does a model know word order?</div>
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">02</span> &nbsp;How is the window stretched past training?</div>
+        <div class="diagram-box" style="text-align:left;"><span class="cyan">03</span> &nbsp;Is a long window actually well used?</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">RoPE</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">ALiBi</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">YaRN</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">KV cache</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">RAG</span></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 02 -->
+<div class="slide">
+  <span class="tag">01 · The Problem</span>
+  <h2>Attention Has No Sense of Order</h2>
+  <p style="margin-bottom:12px;">Self-attention compares every token with every other token, but it treats them as a <span class="cyan">set, not a sequence</span>.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Same tokens, no position info</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+      <div class="chips"><span class="chip c1">dog</span><span class="chip c2">bites</span><span class="chip c3">man</span></div>
+    </div>
+    <div class="diagram-arrow-down" style="text-align:left;padding:6px 0 6px 4px;">= identical to attention</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="chips"><span class="chip c3">man</span><span class="chip c2">bites</span><span class="chip c1">dog</span></div>
+    </div>
+    <div class="note" style="margin-top:10px;">Illustrative. Without positions, "dog bites man" and "man bites dog" look the same.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>The meaning flips:</b> who bites whom depends entirely on order</li>
+    <li><b>The fix:</b> inject position information into the model</li>
+    <li><b>The design choice:</b> how you inject it decides how well long context works</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Key idea:</strong> order is not free. Every Transformer must add it back on purpose.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 03 -->
+<div class="slide">
+  <span class="tag">02 · Absolute Positions</span>
+  <h2>First Idea: Give Each Slot an ID</h2>
+  <p style="margin-bottom:12px;">Add a vector for <span class="cyan">position 0, 1, 2, ...</span> to each token embedding before attention.</p>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;padding:10px;border:1px solid rgba(6,182,212,0.3);">
+      <div class="label">Sinusoidal</div>
+      <p style="font-size:12px;line-height:1.4;">Fixed sine and cosine waves, used in the original Transformer. No learned parameters.</p>
+    </div>
+    <div class="panel" style="flex:1;padding:10px;border:1px solid rgba(6,182,212,0.3);">
+      <div class="label">Learned</div>
+      <p style="font-size:12px;line-height:1.4;">A trainable vector per position, learned like any other embedding.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Positions the model has seen</div>
+    <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px;">
+      <div class="cell on">0</div><div class="cell on">1</div><div class="cell on">2</div><div class="cell on">3</div><div class="cell on">4</div><div class="cell on">5</div>
+      <div class="cell" style="border-style:dashed;">?</div><div class="cell" style="border-style:dashed;">?</div><div class="cell" style="border-style:dashed;">?</div><div class="cell" style="border-style:dashed;">?</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;"><span class="note">trained length</span><span class="note">never seen</span></div>
+    <div class="note" style="margin-top:8px;">Illustrative. Real context lengths are far longer.</div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Limit:</strong> simple and works, but it does not generalize beyond the trained length. Learned tables simply end there.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 04 -->
+<div class="slide">
+  <span class="tag">03 · RoPE</span>
+  <h2>RoPE: Encode Position as Rotation</h2>
+  <p style="margin-bottom:12px;">Rotary position embedding rotates <span class="cyan">query and key vector pairs</span> by an angle proportional to position.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Two vectors, two positions · conceptual</div>
+    <svg viewBox="0 0 436 170" width="100%" style="display:block;max-width:436px;">
+      <defs>
+        <marker id="aq" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#06B6D4"/></marker>
+        <marker id="ak" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#FBBF24"/></marker>
+      </defs>
+      <circle cx="90" cy="88" r="68" fill="none" stroke="rgba(248,250,252,0.15)" stroke-width="1"/>
+      <line x1="16" y1="88" x2="164" y2="88" stroke="rgba(248,250,252,0.1)" stroke-width="1"/>
+      <line x1="90" y1="14" x2="90" y2="162" stroke="rgba(248,250,252,0.1)" stroke-width="1"/>
+      <line x1="90" y1="88" x2="143" y2="68" stroke="#FBBF24" stroke-width="2.5" marker-end="url(#ak)"/>
+      <line x1="90" y1="88" x2="117" y2="34" stroke="#06B6D4" stroke-width="2.5" marker-end="url(#aq)"/>
+      <path d="M118,78 A30,30 0 0 0 108,63" fill="none" stroke="rgba(248,250,252,0.7)" stroke-width="1.5"/>
+      <text x="150" y="44" font-family="IBM Plex Mono, monospace" font-size="12" fill="rgba(248,250,252,0.8)">gap</text>
+      <circle cx="90" cy="88" r="3" fill="#F8FAFC"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="12">
+        <circle cx="200" cy="44" r="5" fill="#06B6D4"/>
+        <text x="212" y="48" fill="rgba(248,250,252,0.85)">query at position m</text>
+        <circle cx="200" cy="76" r="5" fill="#FBBF24"/>
+        <text x="212" y="80" fill="rgba(248,250,252,0.85)">key at position n</text>
+        <text x="200" y="112" fill="#06B6D4">gap = (m - n) x angle</text>
+        <text x="200" y="134" fill="rgba(248,250,252,0.6)">q . k depends on m - n</text>
+      </g>
+    </svg>
+    <div class="note" style="margin-top:6px;">Conceptual picture of one 2-D pair, not real values.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Relative by design:</b> rotating both vectors keeps only the distance between them</li>
+    <li><b>No added vector:</b> position lives in the rotation, applied to queries and keys</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Why it matters:</strong> RoPE is widely used in modern open LLMs, and most context-extension methods start from it.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 05 -->
+<div class="slide">
+  <span class="tag">04 · Many Frequencies</span>
+  <h2>Many Clocks, Many Speeds</h2>
+  <p style="margin-bottom:12px;">Each dimension pair rotates at its <span class="cyan">own speed</span>, like hands on different clocks.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">One step forward · conceptual</div>
+    <svg viewBox="0 0 436 100" width="100%" style="display:block;max-width:436px;">
+      <g fill="none" stroke="rgba(248,250,252,0.18)" stroke-width="1">
+        <circle cx="73" cy="50" r="38"/><circle cx="218" cy="50" r="38"/><circle cx="363" cy="50" r="38"/>
+      </g>
+      <g stroke-width="2.5" stroke-linecap="round">
+        <line x1="73" y1="50" x2="87" y2="25.8" stroke="#06B6D4"/>
+        <line x1="218" y1="50" x2="232" y2="25.8" stroke="#06B6D4"/>
+        <line x1="363" y1="50" x2="377" y2="25.8" stroke="#06B6D4"/>
+      </g>
+      <g stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke="#FBBF24">
+        <line x1="73" y1="50" x2="94.4" y2="68"/>
+        <line x1="218" y1="50" x2="242.2" y2="36"/>
+        <line x1="363" y1="50" x2="380.2" y2="27.9"/>
+      </g>
+      <circle cx="73" cy="50" r="3" fill="#F8FAFC"/><circle cx="218" cy="50" r="3" fill="#F8FAFC"/><circle cx="363" cy="50" r="3" fill="#F8FAFC"/>
+    </svg>
+    <div style="display:flex;margin-top:4px;">
+      <div style="flex:1;text-align:center;"><div class="mono cyan" style="font-size:12px;">fast pair</div><div class="note">big turn per token</div></div>
+      <div style="flex:1;text-align:center;"><div class="mono cyan" style="font-size:12px;">middle pair</div><div class="note">medium turn</div></div>
+      <div style="flex:1;text-align:center;"><div class="mono cyan" style="font-size:12px;">slow pair</div><div class="note">tiny turn</div></div>
+    </div>
+    <div class="note" style="margin-top:8px;">Solid hand = now, dashed = one step later. Angles are illustrative.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Fast pairs</b> separate neighbouring words: nearby context</li>
+    <li><b>Slow pairs</b> barely move across many tokens: far context</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Why it matters:</strong> the slowest clocks set how far RoPE can tell positions apart. Context extension tunes exactly these speeds.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 06 -->
+<div class="slide">
+  <span class="tag">05 · ALiBi</span>
+  <h2>ALiBi: Penalize Distance Instead</h2>
+  <p style="margin-bottom:12px;">Skip rotation. Just <span class="cyan">subtract a penalty</span> from each attention score that grows with distance.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Score penalty vs distance · illustrative</div>
+    <svg viewBox="0 0 436 100" width="100%" style="display:block;max-width:436px;">
+      <line x1="20" y1="82" x2="420" y2="82" stroke="rgba(248,250,252,0.25)" stroke-width="1"/>
+      <g fill="#06B6D4">
+        <rect x="34" y="72" width="30" height="10" opacity="0.35"/>
+        <rect x="84" y="62" width="30" height="20" opacity="0.45"/>
+        <rect x="134" y="52" width="30" height="30" opacity="0.55"/>
+        <rect x="184" y="42" width="30" height="40" opacity="0.65"/>
+        <rect x="234" y="32" width="30" height="50" opacity="0.75"/>
+        <rect x="284" y="22" width="30" height="60" opacity="0.85"/>
+        <rect x="334" y="12" width="30" height="70" opacity="0.95"/>
+      </g>
+      <text x="20" y="98" font-family="IBM Plex Mono, monospace" font-size="11" fill="rgba(248,250,252,0.55)">near</text>
+      <text x="394" y="98" font-family="IBM Plex Mono, monospace" font-size="11" fill="rgba(248,250,252,0.55)" text-anchor="end">far</text>
+    </svg>
+    <div class="note" style="margin-top:6px;">Bigger bar = bigger penalty on the attention score.</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;padding:6px 10px;">
+    <table class="matrix-table">
+      <thead><tr><th></th><th>RoPE</th><th>ALiBi</th></tr></thead>
+      <tbody>
+        <tr><td>How</td><td>Rotates query and key pairs</td><td>Adds a distance penalty to scores</td></tr>
+        <tr><td>Adds vectors?</td><td>No</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="when-to-use">
+    <strong>One line:</strong> RoPE rotates the vectors, ALiBi biases the scores. Both are relative, and both avoid a table of absolute positions.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 07 -->
+<div class="slide">
+  <span class="tag">06 · Extending Context</span>
+  <h2>Stretching Past the Trained Range</h2>
+  <p style="margin-bottom:12px;">Rotations beyond the trained length are unseen. The fix is to <span class="cyan">rescale, then briefly fine-tune</span>.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Trained range vs extended range · illustrative</div>
+    <svg viewBox="0 0 436 130" width="100%" style="display:block;max-width:436px;">
+      <g font-family="IBM Plex Mono, monospace" font-size="11">
+        <text x="0" y="22" fill="rgba(248,250,252,0.7)">Trained</text>
+        <rect x="110" y="8" width="130" height="20" rx="3" fill="rgba(6,182,212,0.55)"/>
+        <text x="118" y="22" fill="#0B0F15">positions 0..L</text>
+
+        <text x="0" y="54" fill="rgba(248,250,252,0.7)">Target</text>
+        <rect x="110" y="40" width="130" height="20" rx="3" fill="rgba(6,182,212,0.55)"/>
+        <rect x="240" y="40" width="190" height="20" rx="3" fill="none" stroke="#FBBF24" stroke-dasharray="4 3"/>
+        <text x="250" y="54" fill="#FBBF24">beyond trained range</text>
+
+        <text x="0" y="86" fill="rgba(248,250,252,0.7)">Squeeze</text>
+        <rect x="110" y="72" width="320" height="20" rx="3" fill="none" stroke="rgba(248,250,252,0.25)" stroke-dasharray="4 3"/>
+        <rect x="110" y="72" width="130" height="20" rx="3" fill="rgba(6,182,212,0.55)"/>
+        <text x="250" y="86" fill="rgba(248,250,252,0.8)">positions squeezed in</text>
+
+        <text x="0" y="118" fill="rgba(248,250,252,0.7)">Rescale</text>
+        <rect x="110" y="104" width="320" height="20" rx="3" fill="rgba(6,182,212,0.55)"/>
+        <text x="118" y="118" fill="#0B0F15">all positions kept, frequencies rescaled</text>
+      </g>
+    </svg>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.35;"><span class="cyan mono">Position interpolation</span> squeezes positions into the trained range.</div>
+    <div class="diagram-box" style="text-align:left;padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.35;"><span class="cyan mono">NTK-aware scaling and YaRN</span> rescale the rotation frequencies instead.</div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Then:</strong> a short long-context fine-tune lets the model adapt to the new scaling.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 08 -->
+<div class="slide">
+  <span class="tag">07 · Cost</span>
+  <h2>Making Long Context Affordable</h2>
+  <p style="margin-bottom:12px;">Position encoding makes 1M tokens possible. <span class="cyan">Memory and compute</span> decide whether it is practical.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Cost vs context length · illustrative shapes</div>
+    <svg viewBox="0 0 436 130" width="100%" style="display:block;max-width:436px;">
+      <line x1="30" y1="104" x2="420" y2="104" stroke="rgba(248,250,252,0.25)" stroke-width="1"/>
+      <line x1="30" y1="10" x2="30" y2="104" stroke="rgba(248,250,252,0.25)" stroke-width="1"/>
+      <path d="M30,100 L410,52" fill="none" stroke="#06B6D4" stroke-width="2.5"/>
+      <path d="M30,100 Q250,100 410,14" fill="none" stroke="#FBBF24" stroke-width="2.5"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="11">
+        <text x="40" y="22" fill="#FBBF24">attention compute: quadratic</text>
+        <text x="40" y="40" fill="#06B6D4">KV cache memory: linear</text>
+        <text x="420" y="122" text-anchor="end" fill="rgba(248,250,252,0.55)">context length</text>
+        <text x="30" y="122" fill="rgba(248,250,252,0.55)">cost</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="label">What helps</div>
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Sliding-window attention:</b> each token looks at a local window only</li>
+    <li><b>Sparse attention:</b> attend to a chosen subset of positions</li>
+    <li><b>KV compression:</b> fewer KV heads (GQA) or quantized cache</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Trade-off:</strong> each trick saves cost by seeing less, or remembering less precisely.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 09 -->
+<div class="slide">
+  <span class="tag">08 · Limits</span>
+  <h2>Long Does Not Mean Well Used</h2>
+  <p style="margin-bottom:12px;">Fitting text in the window is not the same as <span class="cyan">using it well</span>.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">"Lost in the middle" · illustrative shape</div>
+    <svg viewBox="0 0 436 120" width="100%" style="display:block;max-width:436px;">
+      <line x1="30" y1="92" x2="420" y2="92" stroke="rgba(248,250,252,0.25)" stroke-width="1"/>
+      <line x1="30" y1="8" x2="30" y2="92" stroke="rgba(248,250,252,0.25)" stroke-width="1"/>
+      <path d="M30,18 Q225,130 420,18" fill="none" stroke="#06B6D4" stroke-width="2.5"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="11" fill="rgba(248,250,252,0.55)">
+        <text x="30" y="110">start</text>
+        <text x="225" y="110" text-anchor="middle">middle</text>
+        <text x="420" y="110" text-anchor="end">end</text>
+        <text x="40" y="38" fill="#06B6D4">use of info</text>
+      </g>
+    </svg>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Easy:</b> needle-in-a-haystack finds one planted fact</li>
+    <li><b>Hard:</b> reasoning over many facts spread across the context</li>
+    <li><b>Test it:</b> compare retrieval against full long-context on your own tasks</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Architect view:</strong> long context complements RAG, it does not replace it.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 10 -->
+<div class="slide">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <div style="margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+      <span class="mono" style="font-size:11px;color:#06B6D4;letter-spacing:1px;text-transform:uppercase;">Long Context</span>
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+    </div>
+    <h1 style="font-size:28px;margin-bottom:24px;line-height:1.3;">A bigger window isn't a better memory.<br><span class="cyan">It's a bigger room to get lost in.</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);margin-bottom:28px;max-width:360px;line-height:1.6;">
+      Where has long context helped or hurt your work? Tell me in the comments.
+    </p>
+    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:10px;padding:20px 28px;max-width:380px;margin-bottom:20px;">
+      <p style="font-size:15px;color:#F8FAFC;font-weight:500;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;">Follow for more deep technical breakdowns</p>
+      <p style="font-size:12px;color:rgba(248,250,252,0.55);font-family:'IBM Plex Mono',monospace;">Architecture, training, and systems, explained from first principles.</p>
+    </div>
+    <p class="note" style="font-size:11px;">Visuals are conceptual illustrations, not measurements</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

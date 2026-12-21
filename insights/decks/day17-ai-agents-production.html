@@ -1,0 +1,762 @@
+<title>Day 17 — How We Built an AI Agent That Actually Works in Production</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #06B6D4;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .lesson-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(6,182,212,0.12);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(6,182,212,0.06);
+    border-left: 3px solid rgba(6,182,212,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #06B6D4;
+  }
+
+  .vs-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .vs-card {
+    flex: 1;
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .vs-card h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .vs-card p, .vs-card li {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .vs-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .vs-card ul li {
+    padding: 4px 0;
+    font-size: 13px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .stat-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #F8FAFC;
+    line-height: 1.1;
+  }
+
+  .stat-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .stat-card .change {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #22C55E;
+    margin-top: 4px;
+  }
+
+  .arch-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 12px;
+    flex: 1;
+  }
+
+  .arch-node {
+    background: rgba(6,182,212,0.08);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .arch-node .node-icon {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: #06B6D4;
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+  }
+
+  .arch-node .node-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+    flex-shrink: 0;
+  }
+
+  .arch-node .node-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    margin-left: auto;
+  }
+
+  .arch-arrow {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: rgba(6,182,212,0.35);
+    padding: 2px 0;
+    line-height: 1;
+  }
+
+  .trace-log {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .trace-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    color: rgba(248,250,252,0.5);
+  }
+
+  .trace-line .ts {
+    color: rgba(248,250,252,0.25);
+  }
+
+  .trace-line .level-info {
+    color: #06B6D4;
+  }
+
+  .trace-line .level-ok {
+    color: #22C55E;
+  }
+
+  .trace-line .level-warn {
+    color: #F59E0B;
+  }
+
+  .hitl-gate {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  .hitl-gate .gate-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .hitl-gate p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .cta-follow {
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #0B0F15;
+    background: #06B6D4;
+    padding: 12px 36px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.5);
+    margin-top: auto;
+  }
+
+  .gap-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 12px;
+  }
+
+  .gap-list li {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(248,250,252,0.7);
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(248,250,252,0.04);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gap-list li .icon {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .metric-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(248,250,252,0.04);
+  }
+
+  .metric-row .metric-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(248,250,252,0.6);
+    flex: 1;
+  }
+
+  .metric-row .metric-before {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(248,250,252,0.3);
+    text-decoration: line-through;
+    width: 60px;
+    text-align: right;
+  }
+
+  .metric-row .metric-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  .metric-row .metric-after {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: #22C55E;
+    width: 60px;
+    text-align: left;
+  }
+
+  .budget-bar {
+    margin-top: 12px;
+  }
+
+  .budget-bar .bar-track {
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    height: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .budget-bar .bar-fill {
+    background: #06B6D4;
+    border-radius: 4px;
+    height: 100%;
+  }
+
+  .budget-bar .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.35);
+    margin-top: 4px;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="tag">AI AGENTS</div>
+    <h1 style="font-size: 30px; margin-bottom: 20px;">We Built an AI Agent.<br>It Took 6 Months to Make It Reliable.</h1>
+    <p style="font-size: 16px; color: rgba(248,250,252,0.55); line-height: 1.65; margin-bottom: 8px;">The demo took 2 days.</p>
+    <p style="font-size: 16px; color: rgba(248,250,252,0.55); line-height: 1.65; margin-bottom: 8px;">Production took 6 months.</p>
+    <p style="font-size: 16px; color: #06B6D4; line-height: 1.65;">Here's what filled the gap.</p>
+    <div style="flex: 1;"></div>
+    <div style="border-top: 1px solid rgba(248,250,252,0.06); padding-top: 16px; display: flex; align-items: center; gap: 12px;">
+      <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(6,182,212,0.15); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #06B6D4;">VP</div>
+      <div>
+        <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+        <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+      </div>
+    </div>
+    <div class="slide-counter">1 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE GAP -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="lesson-tag">THE REALITY CHECK</div>
+    <h2>Demo vs. Production:<br>The Gap Nobody Shows You</h2>
+    <div class="vs-row" style="flex: 1;">
+      <div class="vs-card" style="border-color: rgba(34,197,94,0.15);">
+        <h4 style="color: #22C55E;">Demo Agent</h4>
+        <ul>
+          <li style="color: rgba(248,250,252,0.6);">Chain 3 tools</li>
+          <li style="color: rgba(248,250,252,0.6);">Get a clean result</li>
+          <li style="color: rgba(248,250,252,0.6);">Happy path only</li>
+          <li style="color: rgba(248,250,252,0.6);">Controlled inputs</li>
+          <li style="color: rgba(248,250,252,0.6);">Looks magical</li>
+        </ul>
+      </div>
+      <div class="vs-card" style="border-color: rgba(239,68,68,0.15);">
+        <h4 style="color: #EF4444;">Production Agent</h4>
+        <ul>
+          <li style="color: rgba(248,250,252,0.6);">Ambiguous inputs</li>
+          <li style="color: rgba(248,250,252,0.6);">Tool failures at 3am</li>
+          <li style="color: rgba(248,250,252,0.6);">Infinite reasoning loops</li>
+          <li style="color: rgba(248,250,252,0.6);">Cost runaway ($$$)</li>
+          <li style="color: rgba(248,250,252,0.6);">Hallucinated tool calls</li>
+        </ul>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top: 16px;">
+      <p><strong>The 2-day demo</strong> convinced leadership. The next 6 months convinced us we knew nothing about agents.</p>
+    </div>
+    <div class="slide-counter">2 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: ARCHITECTURE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="lesson-tag">THE ARCHITECTURE</div>
+    <h2>Our Production Agent Loop</h2>
+    <div class="arch-flow">
+      <div class="arch-node">
+        <div class="node-icon">P</div>
+        <div class="node-label">Planner</div>
+        <div class="node-desc">Decides what to do</div>
+      </div>
+      <div class="arch-arrow">|</div>
+      <div class="arch-node">
+        <div class="node-icon">R</div>
+        <div class="node-label">Tool Router</div>
+        <div class="node-desc">Picks the right tool</div>
+      </div>
+      <div class="arch-arrow">|</div>
+      <div class="arch-node">
+        <div class="node-icon">E</div>
+        <div class="node-label">Executor</div>
+        <div class="node-desc">Runs it safely</div>
+      </div>
+      <div class="arch-arrow">|</div>
+      <div class="arch-node">
+        <div class="node-icon">V</div>
+        <div class="node-label">Validator</div>
+        <div class="node-desc">Checks the result</div>
+      </div>
+      <div class="arch-arrow">|</div>
+      <div class="arch-node">
+        <div class="node-icon">M</div>
+        <div class="node-label">Memory</div>
+        <div class="node-desc">Stores context</div>
+      </div>
+      <div class="arch-arrow" style="color: rgba(6,182,212,0.5); font-size: 11px; padding: 4px 0;">LOOP with exit conditions</div>
+    </div>
+    <div class="accent-box" style="margin-top: 12px;">
+      <p><strong>Key insight:</strong> The loop has 3 exit conditions &mdash; task complete, budget exhausted, or max iterations (5) reached. Without exits, agents run forever.</p>
+    </div>
+    <div class="slide-counter">3 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: LESSON 1 -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="lesson-num">01</div>
+    <div class="lesson-tag">LESSON 1</div>
+    <h2>Guardrails Over Freedom</h2>
+    <p style="margin-bottom: 16px;">Don't give agents open-ended tool access.</p>
+    <p style="margin-bottom: 20px;">We constrained our agent to <strong style="color: #06B6D4;">5 pre-approved tools</strong> with strict input schemas. Every tool call is validated against a JSON schema before execution.</p>
+    <div class="vs-row" style="margin-top: 0;">
+      <div class="vs-card" style="text-align: center;">
+        <h4 style="color: rgba(248,250,252,0.4);">Before</h4>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; color: #EF4444; margin: 8px 0;">23%</div>
+        <p style="color: rgba(248,250,252,0.4); font-size: 12px;">hallucinated tool calls</p>
+      </div>
+      <div class="vs-card" style="text-align: center;">
+        <h4 style="color: rgba(248,250,252,0.4);">After</h4>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; color: #22C55E; margin: 8px 0;">2%</div>
+        <p style="color: rgba(248,250,252,0.4); font-size: 12px;">hallucinated tool calls</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top: auto;">
+      <p><strong>Fewer tools = fewer failure modes.</strong> An agent with 50 tools will hallucinate tool names. An agent with 5 won't.</p>
+    </div>
+    <div class="slide-counter">4 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: LESSON 2 -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="lesson-num">02</div>
+    <div class="lesson-tag">LESSON 2</div>
+    <h2>Deterministic Fallbacks</h2>
+    <p style="margin-bottom: 16px;">When the LLM-based planner fails (and it will), fall back to rule-based logic.</p>
+    <div style="margin: 16px 0;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.35); width: 80px;">DETERMINISTIC</div>
+        <div style="flex: 1; height: 24px; background: rgba(6,182,212,0.2); border-radius: 4px; position: relative; overflow: hidden;">
+          <div style="width: 60%; height: 100%; background: #06B6D4; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: #0B0F15;">60%</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.35); width: 80px;">LLM-BASED</div>
+        <div style="flex: 1; height: 24px; background: rgba(168,85,247,0.15); border-radius: 4px; position: relative; overflow: hidden;">
+          <div style="width: 40%; height: 100%; background: #A855F7; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: #0B0F15;">40%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size: 14px; color: rgba(248,250,252,0.6); margin-bottom: 12px;">Most agent actions are predictable. Only the ambiguous 40% actually needs an LLM to reason through.</p>
+    <div class="accent-box" style="margin-top: auto;">
+      <p><strong>Rule of thumb:</strong> If you can write an if-statement for it, don't send it to an LLM. Deterministic code is faster, cheaper, and never hallucinates.</p>
+    </div>
+    <div class="slide-counter">5 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: LESSON 3 -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="lesson-num">03</div>
+    <div class="lesson-tag">LESSON 3</div>
+    <h2>Cost Budgets Per Task</h2>
+    <p style="margin-bottom: 12px;">Our agent was spending <strong style="color: #EF4444;">$4.50 on simple lookups</strong> because it kept reasoning in circles.</p>
+    <p style="margin-bottom: 16px;">Solution: set a token budget per agent task.</p>
+    <div class="budget-bar">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5);">Token budget: 8K per task</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 29%;"></div>
+      </div>
+      <div class="bar-label">
+        <span>0</span>
+        <span>Budget limit: 8K</span>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-top: 20px;">
+      <div class="stat-card">
+        <div class="value" style="color: #EF4444;">$4.50</div>
+        <div class="label">Before (avg/task)</div>
+      </div>
+      <div class="stat-card">
+        <div class="value" style="color: #22C55E;">$1.30</div>
+        <div class="label">After (avg/task)</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top: auto;">
+      <p><strong>71% cost reduction.</strong> The agent still completes 94% of tasks. It just doesn't overthink the easy ones.</p>
+    </div>
+    <div class="slide-counter">6 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: LESSON 4 -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="lesson-num">04</div>
+    <div class="lesson-tag">LESSON 4</div>
+    <h2>Observability Is Not Optional</h2>
+    <p style="margin-bottom: 12px;">Log every step. Without this, debugging a failed agent task is impossible.</p>
+    <div class="trace-log">
+      <div class="trace-line"><span class="ts">14:32:01</span> <span class="level-info">PLAN</span> task=lookup_policy user=eng-42</div>
+      <div class="trace-line"><span class="ts">14:32:01</span> <span class="level-info">ROUTE</span> tool=policy_search confidence=0.94</div>
+      <div class="trace-line"><span class="ts">14:32:02</span> <span class="level-info">EXEC</span> input={q:"remote work policy"}</div>
+      <div class="trace-line"><span class="ts">14:32:03</span> <span class="level-ok">RESULT</span> docs=3 top_score=0.91</div>
+      <div class="trace-line"><span class="ts">14:32:03</span> <span class="level-ok">VALID</span> schema_check=pass relevance=0.88</div>
+      <div class="trace-line"><span class="ts">14:32:04</span> <span class="level-info">PLAN</span> action=synthesize_answer</div>
+      <div class="trace-line"><span class="ts">14:32:05</span> <span class="level-ok">DONE</span> tokens=2,140 cost=$0.08 latency=4.1s</div>
+      <div class="trace-line" style="margin-top: 8px; border-top: 1px solid rgba(248,250,252,0.06); padding-top: 8px;"><span class="ts">15:01:44</span> <span class="level-warn">WARN</span> budget_remaining=12% suggest=exit</div>
+    </div>
+    <div class="accent-box" style="margin-top: 12px;">
+      <p><strong>Every production agent needs:</strong> plan trace, tool I/O logs, validation results, cost tracking, and latency metrics. All queryable.</p>
+    </div>
+    <div class="slide-counter">7 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: LESSON 5 -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="lesson-num">05</div>
+    <div class="lesson-tag">LESSON 5</div>
+    <h2>Human-in-the-Loop<br>Escape Hatch</h2>
+    <p style="margin-bottom: 16px;">For high-stakes decisions, the agent pauses and asks a human.</p>
+    <div style="margin-bottom: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.4); margin-bottom: 8px;">ESCALATION TRIGGERS</div>
+      <ul class="gap-list" style="margin-top: 0;">
+        <li><span class="icon" style="color: #EF4444;">!</span> Impact exceeds $10K threshold</li>
+        <li><span class="icon" style="color: #EF4444;">!</span> Patient-related decisions</li>
+        <li><span class="icon" style="color: #EF4444;">!</span> Irreversible actions</li>
+        <li><span class="icon" style="color: #F59E0B;">?</span> Confidence score below 0.70</li>
+      </ul>
+    </div>
+    <div class="stat-grid" style="margin-top: auto;">
+      <div class="stat-card">
+        <div class="value" style="font-size: 24px;">8%</div>
+        <div class="label">Tasks hit the gate</div>
+      </div>
+      <div class="stat-card">
+        <div class="value" style="font-size: 24px; color: #EF4444;">30%</div>
+        <div class="label">Would have been wrong</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top: 12px;">
+      <p><strong>That 30% stat</strong> is why autonomous agents scare me. 8% escalation rate is a small price for catching errors that matter.</p>
+    </div>
+    <div class="slide-counter">8 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: RESULTS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="lesson-tag">THE RESULTS</div>
+    <h2>6 Months Later</h2>
+    <p style="margin-bottom: 16px; font-size: 14px; color: rgba(248,250,252,0.55);">Before vs. after applying all 5 lessons.</p>
+    <div style="flex: 1;">
+      <div class="metric-row">
+        <div class="metric-label">Task completion rate</div>
+        <div class="metric-before">67%</div>
+        <div class="metric-arrow">&rarr;</div>
+        <div class="metric-after">94%</div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-label">Average cost per task</div>
+        <div class="metric-before">$4.50</div>
+        <div class="metric-arrow">&rarr;</div>
+        <div class="metric-after">$1.30</div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-label">Hallucinated actions</div>
+        <div class="metric-before">23%</div>
+        <div class="metric-arrow">&rarr;</div>
+        <div class="metric-after">2%</div>
+      </div>
+      <div class="metric-row">
+        <div class="metric-label">Human escalations caught errors</div>
+        <div class="metric-before">&mdash;</div>
+        <div class="metric-arrow">&rarr;</div>
+        <div class="metric-after">30%</div>
+      </div>
+      <div class="metric-row" style="border-bottom: none;">
+        <div class="metric-label">P95 latency</div>
+        <div class="metric-before">18s</div>
+        <div class="metric-arrow">&rarr;</div>
+        <div class="metric-after">6.2s</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top: 16px;">
+      <p><strong>The biggest win</strong> wasn't accuracy or cost. It was the team trusting the agent enough to actually use it.</p>
+    </div>
+    <div class="slide-counter">9 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide" style="align-items: center; justify-content: center; text-align: center;">
+    <div class="tag" style="margin-bottom: 32px;">AI AGENTS</div>
+    <h1 style="font-size: 26px; margin-bottom: 24px; max-width: 420px;">"The future isn't autonomous agents.<br><br>It's agents that know when to ask for help."</h1>
+    <p style="font-size: 15px; color: rgba(248,250,252,0.5); max-width: 380px; margin-bottom: 32px;">5 lessons from 6 months of making an AI agent production-ready. None of them were about the model.</p>
+    <div class="cta-follow">Follow for more</div>
+    <div style="flex: 1;"></div>
+    <div style="border-top: 1px solid rgba(248,250,252,0.06); padding-top: 16px; width: 100%;">
+      <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+      <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect | Day 17 of 30</div>
+    </div>
+    <div class="slide-counter">10 / 10</div>
+  </div>
+</div>

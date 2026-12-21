@@ -1,0 +1,950 @@
+<title>Day 23 — Federated Learning: Training AI Without Sharing Patient Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #F59E0B;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(245,158,11,0.06);
+    border-left: 3px solid rgba(245,158,11,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #F59E0B;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Flow diagram nodes */
+  .flow-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .flow-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #F59E0B;
+    flex-shrink: 0;
+  }
+
+  .flow-content {
+    flex: 1;
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+
+  .flow-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .flow-content p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.4;
+  }
+
+  .flow-arrow {
+    width: 30px;
+    display: flex;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: rgba(245,158,11,0.35);
+  }
+
+  /* Hub-and-spoke architecture */
+  .hub-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .hub-center {
+    background: rgba(245,158,11,0.12);
+    border: 2px solid rgba(245,158,11,0.4);
+    border-radius: 10px;
+    padding: 14px 24px;
+    text-align: center;
+  }
+
+  .hub-center h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #F59E0B;
+  }
+
+  .hub-center p {
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+  }
+
+  .spoke-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .spoke-node {
+    background: rgba(248,250,252,0.04);
+    border: 1px solid rgba(248,250,252,0.1);
+    border-radius: 6px;
+    padding: 8px 10px;
+    text-align: center;
+    width: 82px;
+  }
+
+  .spoke-node .icon {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .spoke-node p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.3;
+  }
+
+  .spoke-arrows {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,158,11,0.3);
+    letter-spacing: 6px;
+    text-align: center;
+  }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+
+  .compare-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(248,250,252,0.1);
+  }
+
+  .compare-table th:first-child {
+    color: rgba(248,250,252,0.4);
+  }
+
+  .compare-table th.fed {
+    color: #F59E0B;
+  }
+
+  .compare-table th.cent {
+    color: rgba(248,250,252,0.5);
+  }
+
+  .compare-table td {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(248,250,252,0.05);
+    line-height: 1.4;
+  }
+
+  .compare-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    font-weight: 500;
+  }
+
+  .compare-table td.win {
+    color: #F59E0B;
+    font-weight: 500;
+  }
+
+  .compare-table td.lose {
+    color: rgba(239,68,68,0.6);
+  }
+
+  /* Challenge cards */
+  .challenge-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.08);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .challenge-card h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 3px;
+  }
+
+  .challenge-card p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.45;
+  }
+
+  .challenge-card .severity {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(239,68,68,0.6);
+    margin-top: 3px;
+  }
+
+  /* Privacy shields */
+  .shield-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .shield-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .shield-item h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .shield-item p {
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.45;
+  }
+
+  /* Tool cards */
+  .tool-card {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .tool-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #F59E0B;
+    margin-bottom: 3px;
+  }
+
+  .tool-card p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.4;
+  }
+
+  .tool-card .use-when {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.35);
+    margin-top: 3px;
+  }
+
+  /* Case study stat */
+  .case-stat {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .case-stat-item {
+    flex: 1;
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .case-stat-item .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #F59E0B;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .case-stat-item .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.4);
+    line-height: 1.3;
+  }
+
+  /* Check item */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F59E0B;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .check-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #F59E0B;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #F59E0B;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #F59E0B;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(245,158,11,0.3);
+    margin: 16px 0;
+  }
+
+  /* Problem bullets */
+  .problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .problem-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .problem-item h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .problem-item p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.45;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="tag">EMBEDDED AI</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <p style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(245,158,11,0.6); letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;">Day 23 &middot; Privacy-Preserving ML</p>
+      <h1 style="font-size:30px; margin-bottom:16px;">Federated Learning:<br>Train AI Without<br>Sharing Patient Data</h1>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.55); margin-top:12px;">How hospitals collaborate on AI models<br>while keeping every record on-premise.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="section-tag">THE PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">Healthcare AI Has a<br>Data Paradox</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px;">
+      <div class="problem-item">
+        <div class="problem-icon">&#x1F3E5;</div>
+        <div>
+          <h3>Siloed Hospital Data</h3>
+          <p>Each hospital sits on valuable clinical data, but none has enough alone for robust AI models.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">&#x1F512;</div>
+        <div>
+          <h3>Regulatory Walls</h3>
+          <p>HIPAA, GDPR, and local privacy laws make it illegal to pool patient records into a central database.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">&#x1F4C9;</div>
+        <div>
+          <h3>Small Datasets = Poor Models</h3>
+          <p>A single hospital may see 50 cases of a rare cancer per year. That's not enough to train anything useful.</p>
+        </div>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>The result:</strong> Hospitals either build weak models on limited data, or give up on AI entirely. Neither option serves patients.</p>
+    </div>
+    <div class="slide-counter">02 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: HOW IT WORKS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="section-tag">HOW IT WORKS</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">The Model Goes to the Data</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.45); margin-bottom:16px;">Not the other way around. No patient record ever leaves its hospital.</p>
+    <div class="flow-container">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content">
+          <h3>Distribute Global Model</h3>
+          <p>Central server sends the current model weights to each hospital node.</p>
+        </div>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content">
+          <h3>Local Training</h3>
+          <p>Each hospital trains the model on its own patient data. Data never leaves the premises.</p>
+        </div>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content">
+          <h3>Send Encrypted Gradients</h3>
+          <p>Only model updates (gradients) are sent back &mdash; not data, not records, not images.</p>
+        </div>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content">
+          <h3>Aggregate &amp; Update</h3>
+          <p>Server averages all gradients into a new global model. Repeat until convergence.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">03 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: ARCHITECTURE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="section-tag">ARCHITECTURE</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">Hub-and-Spoke Topology</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.45); margin-bottom:12px;">A central aggregator orchestrates training across distributed hospital nodes.</p>
+    <div class="hub-diagram">
+      <div class="spoke-row">
+        <div class="spoke-node">
+          <div class="icon">&#x1F3E5;</div>
+          <p>Hospital A<br>Cardiology</p>
+        </div>
+        <div class="spoke-node">
+          <div class="icon">&#x1F3E5;</div>
+          <p>Hospital B<br>Oncology</p>
+        </div>
+        <div class="spoke-node">
+          <div class="icon">&#x1F3E5;</div>
+          <p>Hospital C<br>Radiology</p>
+        </div>
+      </div>
+      <div class="spoke-arrows">&#x2191; &#x2193; &nbsp; &#x2191; &#x2193; &nbsp; &#x2191; &#x2193;</div>
+      <div style="text-align:center; font-family:'IBM Plex Mono',monospace; font-size:9px; color:rgba(245,158,11,0.4); letter-spacing:1px; text-transform:uppercase;">Encrypted Gradient Exchange</div>
+      <div class="hub-center">
+        <h3>Central Aggregator</h3>
+        <p>Federated averaging server</p>
+      </div>
+      <div style="text-align:center; font-family:'IBM Plex Mono',monospace; font-size:9px; color:rgba(245,158,11,0.4); letter-spacing:1px; text-transform:uppercase;">Encrypted Gradient Exchange</div>
+      <div class="spoke-arrows">&#x2191; &#x2193; &nbsp; &#x2191; &#x2193;</div>
+      <div class="spoke-row">
+        <div class="spoke-node">
+          <div class="icon">&#x1F3E5;</div>
+          <p>Hospital D<br>Pathology</p>
+        </div>
+        <div class="spoke-node">
+          <div class="icon">&#x1F3E5;</div>
+          <p>Hospital E<br>Pediatrics</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Key principle:</strong> The aggregator never sees a single patient record. It only receives and averages encrypted model gradients.</p>
+    </div>
+    <div class="slide-counter">04 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: REAL USE CASE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="section-tag">REAL USE CASE</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">Rare Disease Detection<br>Across 12 Hospitals</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.45); margin-bottom:20px;">No single hospital had enough data. Together, they built something none could alone.</p>
+    <div class="case-stat">
+      <div class="case-stat-item">
+        <div class="value">12</div>
+        <div class="label">Hospital<br>Nodes</div>
+      </div>
+      <div class="case-stat-item">
+        <div class="value">~200</div>
+        <div class="label">Cases Per<br>Hospital</div>
+      </div>
+      <div class="case-stat-item">
+        <div class="value">2,400</div>
+        <div class="label">Effective<br>Training Set</div>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px;">
+      <div style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.15); border-radius:6px; padding:12px 14px;">
+        <p style="font-size:13px; color:rgba(248,250,252,0.65); line-height:1.5;">
+          <strong style="color:#F59E0B;">Before FL:</strong> Each hospital's local model achieved 71% sensitivity on rare tumor classification.
+        </p>
+      </div>
+      <div style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.15); border-radius:6px; padding:12px 14px;">
+        <p style="font-size:13px; color:rgba(248,250,252,0.65); line-height:1.5;">
+          <strong style="color:#F59E0B;">After FL:</strong> Federated model reached 94% sensitivity &mdash; matching centralized performance.
+        </p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:16px;">
+      <p><strong>Zero patient records left any hospital.</strong> The model learned from 2,400 cases without a single data transfer.</p>
+    </div>
+    <div class="slide-counter">05 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: PRIVACY GUARANTEES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="section-tag">PRIVACY GUARANTEES</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">Three Layers of Protection</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px;">
+      <div class="shield-item">
+        <div class="shield-icon">&#x1F6E1;</div>
+        <div>
+          <h3>Differential Privacy</h3>
+          <p>Calibrated noise added to gradients before sharing. Epsilon budgets control the privacy-accuracy tradeoff. Typical healthcare setting: epsilon = 1-3.</p>
+        </div>
+      </div>
+      <div class="shield-item">
+        <div class="shield-icon">&#x1F510;</div>
+        <div>
+          <h3>Secure Aggregation</h3>
+          <p>Cryptographic protocol ensures the aggregator can only see the sum of all gradients &mdash; never any individual hospital's contribution.</p>
+        </div>
+      </div>
+      <div class="shield-item">
+        <div class="shield-icon">&#x2702;</div>
+        <div>
+          <h3>Gradient Clipping</h3>
+          <p>Caps the influence of any single data point. Prevents model inversion attacks that could reconstruct patient features from gradient patterns.</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Mathematical guarantee:</strong> Even a malicious aggregator cannot reverse-engineer individual patient records from the aggregated, noised, clipped gradients.</p>
+    </div>
+    <div class="slide-counter">06 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: CHALLENGES -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="section-tag">CHALLENGES</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">It's Not All Smooth Sailing</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="challenge-card">
+        <h3>Non-IID Data Distribution</h3>
+        <p>Hospital A sees mostly elderly cardiac patients; Hospital B sees pediatric cases. The data isn't identically distributed, which hurts convergence.</p>
+        <div class="severity">Impact: High &mdash; can degrade global model by 5-15%</div>
+      </div>
+      <div class="challenge-card">
+        <h3>Communication Overhead</h3>
+        <p>Sending full model gradients over hospital networks every round. A 100M-parameter model means hundreds of MBs per round.</p>
+        <div class="severity">Impact: Medium &mdash; solved with gradient compression</div>
+      </div>
+      <div class="challenge-card">
+        <h3>Straggler Nodes</h3>
+        <p>One hospital's GPU cluster is 10x slower. The entire training round waits for the slowest node to finish.</p>
+        <div class="severity">Impact: Medium &mdash; async aggregation helps</div>
+      </div>
+      <div class="challenge-card">
+        <h3>Model Convergence</h3>
+        <p>Federated averaging doesn't guarantee convergence with heterogeneous data. Requires careful tuning of local epochs and learning rates.</p>
+        <div class="severity">Impact: High &mdash; active research area</div>
+      </div>
+    </div>
+    <div class="slide-counter">07 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: FEDERATED vs CENTRALIZED -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="section-tag">HEAD TO HEAD</div>
+    <h2 style="font-size:22px; margin-bottom:12px;">Federated vs Centralized</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.45); margin-bottom:16px;">Where federated learning wins &mdash; and where it trades off.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th class="fed">Federated</th>
+            <th class="cent">Centralized</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Accuracy</td>
+            <td class="win">~97%</td>
+            <td>~98%</td>
+          </tr>
+          <tr>
+            <td>Patient Privacy</td>
+            <td class="win">Full preservation</td>
+            <td class="lose">Requires data sharing</td>
+          </tr>
+          <tr>
+            <td>HIPAA Compliance</td>
+            <td class="win">Built-in</td>
+            <td class="lose">Audit risk</td>
+          </tr>
+          <tr>
+            <td>Setup Cost</td>
+            <td>High (infra at each node)</td>
+            <td class="win">Low (single cluster)</td>
+          </tr>
+          <tr>
+            <td>Data Governance</td>
+            <td class="win">Each hospital retains control</td>
+            <td class="lose">Central authority required</td>
+          </tr>
+          <tr>
+            <td>Scalability</td>
+            <td class="win">Add nodes freely</td>
+            <td>Bottlenecked by storage</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="accent-box" style="margin-top:16px;">
+      <p><strong>The 1% accuracy gap</strong> is a small price for full regulatory compliance and patient trust.</p>
+    </div>
+    <div class="slide-counter">08 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: TOOLS & FRAMEWORKS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="section-tag">TOOLS &amp; FRAMEWORKS</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">What to Build With</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="tool-card">
+        <h3>NVIDIA FLARE</h3>
+        <p>Enterprise-grade, built for healthcare. Supports secure aggregation, privacy-preserving workflows, and clinical-grade audit trails.</p>
+        <div class="use-when">Best for: Production healthcare deployments</div>
+      </div>
+      <div class="tool-card">
+        <h3>Flower (flwr)</h3>
+        <p>Framework-agnostic, Pythonic, and easy to start with. Supports PyTorch, TensorFlow, JAX. Strong community and research adoption.</p>
+        <div class="use-when">Best for: Research, prototyping, multi-framework teams</div>
+      </div>
+      <div class="tool-card">
+        <h3>PySyft</h3>
+        <p>Privacy-first design from OpenMined. Deep integration with differential privacy and secure multi-party computation.</p>
+        <div class="use-when">Best for: Maximum privacy guarantees, research</div>
+      </div>
+      <div class="tool-card">
+        <h3>TensorFlow Federated</h3>
+        <p>Tight integration with TensorFlow ecosystem. Simulation-first approach makes experimentation fast before real deployment.</p>
+        <div class="use-when">Best for: TensorFlow shops, simulation &amp; research</div>
+      </div>
+    </div>
+    <div class="slide-counter">09 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: KEY TAKEAWAYS + CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="section-tag" style="margin-bottom:16px;">KEY TAKEAWAYS</div>
+      <div style="margin-bottom:24px;">
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>The model travels, not the data.</strong> Patient records never leave hospital walls.</p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>97% of centralized accuracy</strong> with zero privacy compromise. The tradeoff is worth it.</p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Start with NVIDIA FLARE or Flower</strong> depending on whether you need enterprise support or flexibility.</p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Non-IID data is the hard problem.</strong> Plan for it from day one with stratified sampling and FedProx.</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.55); margin-top:16px; margin-bottom:24px;">Building privacy-preserving AI in healthcare? Follow for daily deep dives into production ML architecture.</p>
+      <div><span class="follow-btn">+ Follow</span></div>
+      <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">10 / 10</div>
+  </div>
+</div>

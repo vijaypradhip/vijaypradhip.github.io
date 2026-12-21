@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Diffusion Models — How AI Turns Noise Into Images</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ===== Bar chart ===== */
+  .barchart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 190px;
+    margin: 18px 0 8px;
+    padding: 0 4px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #F8FAFC;
+    margin-bottom: 6px;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, rgba(245,158,11,0.35), rgba(245,158,11,0.1));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-bottom: none;
+  }
+  .bar-accent {
+    background: linear-gradient(180deg, #F59E0B, #B45309);
+    border: 1px solid #F59E0B;
+  }
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Progress / meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* Comparison table */
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  table.comp th {
+    text-align: left;
+    color: #F59E0B;
+    font-weight: 500;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(245,158,11,0.3);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+  table.comp td {
+    padding: 8px 6px;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  table.comp tr:last-child td { border-bottom: none; }
+  table.comp td.name { color: #F8FAFC; font-weight: 500; }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Diffusion additions ===== */
+  .ng { display: grid; gap: 1px; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .ng i { display: block; }
+  .fcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .flabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); white-space: nowrap; }
+  .frow { display: flex; justify-content: space-between; align-items: flex-start; }
+  .arrow-row { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
+  .arrow-fwd { background: rgba(248,250,252,0.04); color: rgba(248,250,252,0.7); border: 1px solid rgba(248,250,252,0.1); }
+  .arrow-rev { background: rgba(245,158,11,0.1); color: #F59E0B; border: 1px solid rgba(245,158,11,0.35); }
+  .op { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: rgba(245,158,11,0.7); align-self: center; padding-bottom: 18px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .unet { position: relative; width: 202px; height: 84px; margin: 0 auto; }
+  .ubar { position: absolute; width: 22px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); border-radius: 3px; }
+  .ubar-acc { background: rgba(245,158,11,0.4); border-color: #F59E0B; }
+  .uskip { position: absolute; height: 0; border-top: 1px dashed rgba(245,158,11,0.7); }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .stack .diagram-box { white-space: normal; padding: 7px 8px; font-size: 11px; }
+  .stack .diagram-arrow-down { font-size: 12px; padding: 1px 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .sq { background: rgba(245,158,11,0.18); border: 1px solid #F59E0B; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .title-stat-label { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="kicker">Generative AI // 13</div>
+  <h1 class="title-main">Diffusion Models —<br>How AI Turns Noise<br>Into Images</h1>
+  <p class="title-sub">Every image from Stable Diffusion, FLUX or Sora-style video begins as <span class="amber mono">random static</span>. Here is how a network learns to carve structure out of it.</p>
+  <div style="margin-bottom:30px;"><div class="ng" style="grid-template-columns:repeat(46,9px);grid-auto-rows:9px"><i style="background:#9f9da5"></i><i style="background:#9b9ac3"></i><i style="background:#7b719c"></i><i style="background:#4a457b"></i><i style="background:#97c0c9"></i><i style="background:#9788c4"></i><i style="background:#08071b"></i><i style="background:#2a5a4f"></i><i style="background:#63866d"></i><i style="background:#91a77b"></i><i style="background:#7da397"></i><i style="background:#764d63"></i><i style="background:#456153"></i><i style="background:#040b2b"></i><i style="background:#242f1c"></i><i style="background:#051319"></i><i style="background:#28252d"></i><i style="background:#3f4c59"></i><i style="background:#334650"></i><i style="background:#1b0d17"></i><i style="background:#252430"></i><i style="background:#544752"></i><i style="background:#50434a"></i><i style="background:#423953"></i><i style="background:#37324b"></i><i style="background:#5b5469"></i><i style="background:#251e28"></i><i style="background:#19282e"></i><i style="background:#121829"></i><i style="background:#0e1527"></i><i style="background:#32314b"></i><i style="background:#28263f"></i><i style="background:#27343f"></i><i style="background:#26313f"></i><i style="background:#232a3a"></i><i style="background:#262a3e"></i><i style="background:#162230"></i><i style="background:#0e172c"></i><i style="background:#0f1a2c"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#4d3e56"></i><i style="background:#938785"></i><i style="background:#908a6a"></i><i style="background:#013103"></i><i style="background:#bfc0ae"></i><i style="background:#0d3744"></i><i style="background:#4a546d"></i><i style="background:#49734c"></i><i style="background:#4f8051"></i><i style="background:#989a79"></i><i style="background:#74767b"></i><i style="background:#7a899c"></i><i style="background:#9ba1ab"></i><i style="background:#707855"></i><i style="background:#7d5773"></i><i style="background:#658566"></i><i style="background:#2b4a4f"></i><i style="background:#274344"></i><i style="background:#233b2a"></i><i style="background:#7c858f"></i><i style="background:#363d3b"></i><i style="background:#372a33"></i><i style="background:#3e4547"></i><i style="background:#1d3232"></i><i style="background:#111d1f"></i><i style="background:#2a2c2c"></i><i style="background:#30303f"></i><i style="background:#42484c"></i><i style="background:#162020"></i><i style="background:#454a52"></i><i style="background:#dfa037"></i><i style="background:#dc9224"></i><i style="background:#1f202d"></i><i style="background:#25313a"></i><i style="background:#171c2c"></i><i style="background:#1b1d31"></i><i style="background:#1e2432"></i><i style="background:#19202e"></i><i style="background:#181e2d"></i><i style="background:#151b2a"></i><i style="background:#151b2b"></i><i style="background:#151b2b"></i><i style="background:#151b2b"></i><i style="background:#151b2a"></i><i style="background:#151b2a"></i><i style="background:#161b2a"></i><i style="background:#8a544e"></i><i style="background:#89a393"></i><i style="background:#cee8b0"></i><i style="background:#2e592b"></i><i style="background:#5a432d"></i><i style="background:#70999a"></i><i style="background:#bac095"></i><i style="background:#b0c6d1"></i><i style="background:#8a7da2"></i><i style="background:#7a7f87"></i><i style="background:#868d80"></i><i style="background:#947b91"></i><i style="background:#49532e"></i><i style="background:#59775a"></i><i style="background:#61857d"></i><i style="background:#668062"></i><i style="background:#7d7397"></i><i style="background:#6a665d"></i><i style="background:#4e4c34"></i><i style="background:#56555a"></i><i style="background:#3d3e4e"></i><i style="background:#5b655e"></i><i style="background:#615e68"></i><i style="background:#31202f"></i><i style="background:#483d4a"></i><i style="background:#3a2234"></i><i style="background:#5d5360"></i><i style="background:#424848"></i><i style="background:#4d5244"></i><i style="background:#5d4a53"></i><i style="background:#d58618"></i><i style="background:#efa635"></i><i style="background:#e89e27"></i><i style="background:#443d41"></i><i style="background:#2a252d"></i><i style="background:#2c2d32"></i><i style="background:#2c2a33"></i><i style="background:#292730"></i><i style="background:#26242b"></i><i style="background:#222029"></i><i style="background:#222029"></i><i style="background:#222029"></i><i style="background:#222129"></i><i style="background:#232129"></i><i style="background:#242129"></i><i style="background:#242128"></i><i style="background:#102d36"></i><i style="background:#9ba592"></i><i style="background:#75885d"></i><i style="background:#90a19f"></i><i style="background:#897d7e"></i><i style="background:#68645c"></i><i style="background:#6b8b70"></i><i style="background:#cfb7d7"></i><i style="background:#988d8e"></i><i style="background:#273c20"></i><i style="background:#766165"></i><i style="background:#a4b39e"></i><i style="background:#9a8a9e"></i><i style="background:#694136"></i><i style="background:#4e5453"></i><i style="background:#938d7e"></i><i style="background:#967c91"></i><i style="background:#3d3c35"></i><i style="background:#806f7c"></i><i style="background:#68625c"></i><i style="background:#897d82"></i><i style="background:#6d4546"></i><i style="background:#815e5a"></i><i style="background:#50423b"></i><i style="background:#7d6959"></i><i style="background:#656143"></i><i style="background:#665f47"></i><i style="background:#6b4744"></i><i style="background:#665b4c"></i><i style="background:#63533d"></i><i style="background:#e5a438"></i><i style="background:#da901c"></i><i style="background:#eb9d25"></i><i style="background:#5d453e"></i><i style="background:#4b3431"></i><i style="background:#4e3a37"></i><i style="background:#372c28"></i><i style="background:#382a2a"></i><i style="background:#362826"></i><i style="background:#352926"></i><i style="background:#352926"></i><i style="background:#362926"></i><i style="background:#372926"></i><i style="background:#382a26"></i><i style="background:#392a26"></i><i style="background:#3a2b26"></i><i style="background:#4e354e"></i><i style="background:#baafae"></i><i style="background:#a0a9a4"></i><i style="background:#405d38"></i><i style="background:#9a9a93"></i><i style="background:#556436"></i><i style="background:#898c96"></i><i style="background:#907574"></i><i style="background:#9ec09c"></i><i style="background:#a9aca6"></i><i style="background:#636660"></i><i style="background:#786763"></i><i style="background:#777f73"></i><i style="background:#b0ab8c"></i><i style="background:#676455"></i><i style="background:#868875"></i><i style="background:#838c73"></i><i style="background:#5a252e"></i><i style="background:#9a8368"></i><i style="background:#948281"></i><i style="background:#514741"></i><i style="background:#9e8367"></i><i style="background:#674a36"></i><i style="background:#324045"></i><i style="background:#5b596f"></i><i style="background:#3f5065"></i><i style="background:#324757"></i><i style="background:#2b3646"></i><i style="background:#5d6d7f"></i><i style="background:#465263"></i><i style="background:#323842"></i><i style="background:#3a3959"></i><i style="background:#6a3c26"></i><i style="background:#663c25"></i><i style="background:#5d3721"></i><i style="background:#654a30"></i><i style="background:#503222"></i><i style="background:#523826"></i><i style="background:#513525"></i><i style="background:#4f3423"></i><i style="background:#4f3423"></i><i style="background:#503423"></i><i style="background:#513523"></i><i style="background:#533622"></i><i style="background:#553722"></i><i style="background:#573822"></i><i style="background:#5d7479"></i><i style="background:#9b987c"></i><i style="background:#8e7489"></i><i style="background:#a3a393"></i><i style="background:#dda7d8"></i><i style="background:#b5cfb4"></i><i style="background:#414d39"></i><i style="background:#9baca9"></i><i style="background:#664143"></i><i style="background:#5f6f8c"></i><i style="background:#9684a0"></i><i style="background:#6b825e"></i><i style="background:#6c8068"></i><i style="background:#354f63"></i><i style="background:#b3a49b"></i><i style="background:#8275a3"></i><i style="background:#635a70"></i><i style="background:#6e877e"></i><i style="background:#8d879a"></i><i style="background:#5a6a86"></i><i style="background:#556370"></i><i style="background:#1d222d"></i><i style="background:#30334f"></i><i style="background:#373f39"></i><i style="background:#7a8186"></i><i style="background:#22353a"></i><i style="background:#577075"></i><i style="background:#1d1d2a"></i><i style="background:#2f3a43"></i><i style="background:#282333"></i><i style="background:#3d515a"></i><i style="background:#49536e"></i><i style="background:#4d506b"></i><i style="background:#2c3a49"></i><i style="background:#314350"></i><i style="background:#3f4b62"></i><i style="background:#39485b"></i><i style="background:#754421"></i><i style="background:#6f431e"></i><i style="background:#6e421f"></i><i style="background:#6f421f"></i><i style="background:#70421e"></i><i style="background:#73431e"></i><i style="background:#76451e"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#7e8959"></i><i style="background:#aca5c4"></i><i style="background:#909a6b"></i><i style="background:#d0c7c0"></i><i style="background:#cb92b0"></i><i style="background:#566968"></i><i style="background:#b694b5"></i><i style="background:#5b4b4b"></i><i style="background:#222e50"></i><i style="background:#6f5364"></i><i style="background:#9c9e7f"></i><i style="background:#749379"></i><i style="background:#60726b"></i><i style="background:#263c3b"></i><i style="background:#888b7b"></i><i style="background:#495c45"></i><i style="background:#4a5571"></i><i style="background:#506260"></i><i style="background:#7b7276"></i><i style="background:#111a18"></i><i style="background:#756d74"></i><i style="background:#674f6c"></i><i style="background:#1b1317"></i><i style="background:#352736"></i><i style="background:#2a3224"></i><i style="background:#282722"></i><i style="background:#464150"></i><i style="background:#333d45"></i><i style="background:#3a363e"></i><i style="background:#3a4955"></i><i style="background:#2d3f44"></i><i style="background:#282b3a"></i><i style="background:#272e31"></i><i style="background:#223137"></i><i style="background:#242934"></i><i style="background:#2c354e"></i><i style="background:#3c485e"></i><i style="background:#37425a"></i><i style="background:#2e3b53"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#be84a9"></i><i style="background:#533156"></i><i style="background:#235153"></i><i style="background:#9e819a"></i><i style="background:#ac98b7"></i><i style="background:#2d1e1f"></i><i style="background:#714c71"></i><i style="background:#35402a"></i><i style="background:#3e4452"></i><i style="background:#0b0f33"></i><i style="background:#868479"></i><i style="background:#798e92"></i><i style="background:#4f384d"></i><i style="background:#96977e"></i><i style="background:#283227"></i><i style="background:#7b8381"></i><i style="background:#7b9287"></i><i style="background:#838d9e"></i><i style="background:#31212b"></i><i style="background:#252c28"></i><i style="background:#54705e"></i><i style="background:#533c5e"></i><i style="background:#071a2f"></i><i style="background:#322530"></i><i style="background:#272f33"></i><i style="background:#362332"></i><i style="background:#4e4e69"></i><i style="background:#4f4661"></i><i style="background:#101225"></i><i style="background:#2b223b"></i><i style="background:#272e37"></i><i style="background:#151a2c"></i><i style="background:#1d2629"></i><i style="background:#2d3443"></i><i style="background:#202b32"></i><i style="background:#0e1323"></i><i style="background:#121821"></i><i style="background:#181f2b"></i><i style="background:#111824"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i></div></div>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">T → 0</div><div class="title-stat-label">Reverse process</div></div>
+    <div class="title-stat"><div class="title-stat-num">ε</div><div class="title-stat-label">Predicted noise</div></div>
+    <div class="title-stat"><div class="title-stat-num">z</div><div class="title-stat-label">Latent space</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — CORE IDEA ===================== -->
+<div class="slide">
+  <div class="tag">The Core Idea</div>
+  <h2>Destroy Slowly, Then Learn to Undo It</h2>
+  <p style="margin-bottom:18px;">The <span class="amber mono">forward process</span> adds a little Gaussian noise at every step until the image is pure static. The <span class="amber mono">reverse process</span> is a neural network that learns to remove that noise, one step at a time.</p>
+  <div class="frow"><div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,8px);grid-auto-rows:8px"><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#141a2b"></i><i style="background:#151b2b"></i><i style="background:#151b2b"></i><i style="background:#161b2a"></i><i style="background:#f59e0b"></i><i style="background:#141a2b"></i><i style="background:#121a2b"></i><i style="background:#121a2b"></i><i style="background:#1a1d2a"></i><i style="background:#1a1d2a"></i><i style="background:#1f1f29"></i><i style="background:#212029"></i><i style="background:#212029"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#1b1e2a"></i><i style="background:#252228"></i><i style="background:#262228"></i><i style="background:#2f2627"></i><i style="background:#342826"></i><i style="background:#342826"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#292328"></i><i style="background:#352926"></i><i style="background:#372926"></i><i style="background:#463024"></i><i style="background:#4d3323"></i><i style="background:#4d3323"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#382a26"></i><i style="background:#3a2b26"></i><i style="background:#483124"></i><i style="background:#4b3223"></i><i style="background:#613c20"></i><i style="background:#6d411f"></i><i style="background:#6c401f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#603b21"></i><i style="background:#4c3323"></i><i style="background:#513523"></i><i style="background:#603b21"></i><i style="background:#633d20"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#653e20"></i><i style="background:#6b401f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i></div><div class="flabel amber">t = 0</div></div><div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,8px);grid-auto-rows:8px"><i style="background:#40565a"></i><i style="background:#2f4a49"></i><i style="background:#434c62"></i><i style="background:#4b5768"></i><i style="background:#151924"></i><i style="background:#1f292e"></i><i style="background:#2a2932"></i><i style="background:#4e5658"></i><i style="background:#1c2429"></i><i style="background:#1b2b35"></i><i style="background:#3a384c"></i><i style="background:#1e241d"></i><i style="background:#3a4c44"></i><i style="background:#273b45"></i><i style="background:#14131b"></i><i style="background:#373f3f"></i><i style="background:#e4b756"></i><i style="background:#574d67"></i><i style="background:#41415b"></i><i style="background:#434c56"></i><i style="background:#1d282c"></i><i style="background:#2a1e28"></i><i style="background:#5e6d70"></i><i style="background:#1f222f"></i><i style="background:#3f3035"></i><i style="background:#e3a147"></i><i style="background:#a77215"></i><i style="background:#ae7015"></i><i style="background:#cc9e30"></i><i style="background:#494849"></i><i style="background:#332a2d"></i><i style="background:#5d5d4f"></i><i style="background:#706567"></i><i style="background:#4f5755"></i><i style="background:#473135"></i><i style="background:#c28b2d"></i><i style="background:#bf8e3c"></i><i style="background:#a96d0c"></i><i style="background:#b6731f"></i><i style="background:#2b1c26"></i><i style="background:#634c46"></i><i style="background:#5f4c49"></i><i style="background:#726159"></i><i style="background:#5c5745"></i><i style="background:#716956"></i><i style="background:#dca849"></i><i style="background:#d7a855"></i><i style="background:#e2a255"></i><i style="background:#584d5c"></i><i style="background:#544551"></i><i style="background:#6e5e60"></i><i style="background:#66555b"></i><i style="background:#6f4333"></i><i style="background:#7e5344"></i><i style="background:#4b3418"></i><i style="background:#695f74"></i><i style="background:#626a7a"></i><i style="background:#827657"></i><i style="background:#37362b"></i><i style="background:#484826"></i><i style="background:#6d4443"></i><i style="background:#4b321c"></i><i style="background:#44556b"></i><i style="background:#616779"></i><i style="background:#493d4f"></i><i style="background:#3f4653"></i><i style="background:#6a7378"></i><i style="background:#6e6a82"></i><i style="background:#68483f"></i><i style="background:#5e4c2b"></i><i style="background:#556d7a"></i><i style="background:#4c595d"></i><i style="background:#647476"></i><i style="background:#253430"></i><i style="background:#2c2a3f"></i><i style="background:#495251"></i><i style="background:#1d1b19"></i><i style="background:#294156"></i><i style="background:#2d2744"></i><i style="background:#272747"></i><i style="background:#393e41"></i><i style="background:#627586"></i><i style="background:#2c2a35"></i><i style="background:#2d334b"></i><i style="background:#545156"></i><i style="background:#403038"></i><i style="background:#373855"></i><i style="background:#313337"></i><i style="background:#344348"></i><i style="background:#637a79"></i><i style="background:#2a4137"></i><i style="background:#364d4d"></i><i style="background:#332f32"></i><i style="background:#3f5259"></i><i style="background:#5a605d"></i><i style="background:#435753"></i><i style="background:#0c1518"></i><i style="background:#384457"></i><i style="background:#415447"></i><i style="background:#1a1c2a"></i></div><div class="flabel">t = T/4</div></div><div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,8px);grid-auto-rows:8px"><i style="background:#30244a"></i><i style="background:#809493"></i><i style="background:#846897"></i><i style="background:#80677e"></i><i style="background:#577259"></i><i style="background:#0c1b37"></i><i style="background:#607d84"></i><i style="background:#3b3845"></i><i style="background:#6f817b"></i><i style="background:#514566"></i><i style="background:#676657"></i><i style="background:#352b26"></i><i style="background:#72788a"></i><i style="background:#362a34"></i><i style="background:#8e9594"></i><i style="background:#90788d"></i><i style="background:#85822f"></i><i style="background:#748361"></i><i style="background:#476855"></i><i style="background:#355c57"></i><i style="background:#8c9b8b"></i><i style="background:#3c4837"></i><i style="background:#7b819d"></i><i style="background:#515271"></i><i style="background:#6d5a63"></i><i style="background:#936b2e"></i><i style="background:#684c0c"></i><i style="background:#a78c55"></i><i style="background:#e9c887"></i><i style="background:#56605c"></i><i style="background:#2c152d"></i><i style="background:#737378"></i><i style="background:#233239"></i><i style="background:#1f2f31"></i><i style="background:#5e566a"></i><i style="background:#d3ae74"></i><i style="background:#bfbe6d"></i><i style="background:#7c5423"></i><i style="background:#d3bf88"></i><i style="background:#3f3942"></i><i style="background:#899bab"></i><i style="background:#45402d"></i><i style="background:#9d8b9c"></i><i style="background:#88758b"></i><i style="background:#362f33"></i><i style="background:#978b6d"></i><i style="background:#a8a45e"></i><i style="background:#80693c"></i><i style="background:#6c6968"></i><i style="background:#988e85"></i><i style="background:#929c8a"></i><i style="background:#9c7c88"></i><i style="background:#bc9e9b"></i><i style="background:#6c4b3c"></i><i style="background:#7c7d59"></i><i style="background:#282e42"></i><i style="background:#666892"></i><i style="background:#3c5326"></i><i style="background:#3b4516"></i><i style="background:#423210"></i><i style="background:#707869"></i><i style="background:#958a86"></i><i style="background:#3b393a"></i><i style="background:#7f8b83"></i><i style="background:#46333e"></i><i style="background:#ab959f"></i><i style="background:#15264d"></i><i style="background:#3e4538"></i><i style="background:#5f4e37"></i><i style="background:#8c918c"></i><i style="background:#5c8c6a"></i><i style="background:#657d61"></i><i style="background:#707d8c"></i><i style="background:#2b1434"></i><i style="background:#8fb6bd"></i><i style="background:#3f2430"></i><i style="background:#2c495b"></i><i style="background:#5e6e77"></i><i style="background:#484055"></i><i style="background:#694e74"></i><i style="background:#103641"></i><i style="background:#376361"></i><i style="background:#5c3e41"></i><i style="background:#9d95a9"></i><i style="background:#4e5347"></i><i style="background:#384239"></i><i style="background:#33233c"></i><i style="background:#292920"></i><i style="background:#515149"></i><i style="background:#546664"></i><i style="background:#635779"></i><i style="background:#171d12"></i><i style="background:#0a141b"></i><i style="background:#799fa6"></i><i style="background:#3e2323"></i><i style="background:#8d6f8f"></i><i style="background:#9ba684"></i><i style="background:#6a7172"></i><i style="background:#505356"></i><i style="background:#626754"></i></div><div class="flabel">t = T/2</div></div><div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,8px);grid-auto-rows:8px"><i style="background:#c7ada0"></i><i style="background:#89a7b3"></i><i style="background:#4d774c"></i><i style="background:#2a1519"></i><i style="background:#323564"></i><i style="background:#4a6568"></i><i style="background:#423254"></i><i style="background:#395b59"></i><i style="background:#4c456b"></i><i style="background:#dbe3c1"></i><i style="background:#cfb59b"></i><i style="background:#717092"></i><i style="background:#8473a0"></i><i style="background:#4e4e68"></i><i style="background:#6f6d90"></i><i style="background:#38746e"></i><i style="background:#c1b5ab"></i><i style="background:#374464"></i><i style="background:#a8c9c7"></i><i style="background:#331214"></i><i style="background:#9a9bae"></i><i style="background:#21421c"></i><i style="background:#94866c"></i><i style="background:#827697"></i><i style="background:#4d703f"></i><i style="background:#98976e"></i><i style="background:#565657"></i><i style="background:#99c2a0"></i><i style="background:#532a14"></i><i style="background:#ad93b1"></i><i style="background:#777694"></i><i style="background:#6d5a5c"></i><i style="background:#71999e"></i><i style="background:#715150"></i><i style="background:#919b5f"></i><i style="background:#612133"></i><i style="background:#4c5b3f"></i><i style="background:#47214c"></i><i style="background:#95847c"></i><i style="background:#533e1d"></i><i style="background:#bebbbc"></i><i style="background:#647983"></i><i style="background:#b39c8e"></i><i style="background:#91896c"></i><i style="background:#516a60"></i><i style="background:#dfbb93"></i><i style="background:#ac9c63"></i><i style="background:#c2d089"></i><i style="background:#2a4f1f"></i><i style="background:#9ca4a0"></i><i style="background:#756d5d"></i><i style="background:#221b35"></i><i style="background:#ddc4b2"></i><i style="background:#868177"></i><i style="background:#421c2d"></i><i style="background:#b0a2c9"></i><i style="background:#7e6878"></i><i style="background:#d9b597"></i><i style="background:#a9cda6"></i><i style="background:#59737a"></i><i style="background:#68767d"></i><i style="background:#335013"></i><i style="background:#92c4d0"></i><i style="background:#4b4429"></i><i style="background:#605071"></i><i style="background:#9bbac6"></i><i style="background:#9ea5c5"></i><i style="background:#695558"></i><i style="background:#bdb0c8"></i><i style="background:#515661"></i><i style="background:#74819a"></i><i style="background:#534543"></i><i style="background:#b3c1bf"></i><i style="background:#89afb3"></i><i style="background:#b59d87"></i><i style="background:#2a3329"></i><i style="background:#77586b"></i><i style="background:#3d2d42"></i><i style="background:#cfa0b0"></i><i style="background:#355947"></i><i style="background:#393a6d"></i><i style="background:#7f8d6a"></i><i style="background:#83ac88"></i><i style="background:#507c7b"></i><i style="background:#b096c0"></i><i style="background:#638170"></i><i style="background:#294b3b"></i><i style="background:#9cb2a8"></i><i style="background:#959fd0"></i><i style="background:#3c757b"></i><i style="background:#4c7573"></i><i style="background:#c6a7cb"></i><i style="background:#d6bbaf"></i><i style="background:#805f87"></i><i style="background:#786f7e"></i><i style="background:#c9abb8"></i><i style="background:#754677"></i><i style="background:#97b1b9"></i><i style="background:#204442"></i><i style="background:#c5c9ac"></i></div><div class="flabel">t = 3T/4</div></div><div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,8px);grid-auto-rows:8px"><i style="background:#0f1328"></i><i style="background:#455547"></i><i style="background:#282d2a"></i><i style="background:#2e330b"></i><i style="background:#44564d"></i><i style="background:#a5b6c4"></i><i style="background:#36343f"></i><i style="background:#504634"></i><i style="background:#0e191e"></i><i style="background:#665c3a"></i><i style="background:#8f6356"></i><i style="background:#364138"></i><i style="background:#a2aea5"></i><i style="background:#603523"></i><i style="background:#aa7e8c"></i><i style="background:#7b829f"></i><i style="background:#0d190f"></i><i style="background:#031202"></i><i style="background:#3f3849"></i><i style="background:#af83a2"></i><i style="background:#43437e"></i><i style="background:#b77778"></i><i style="background:#334a6f"></i><i style="background:#736f7c"></i><i style="background:#a490ac"></i><i style="background:#20140c"></i><i style="background:#766f8c"></i><i style="background:#8a5b63"></i><i style="background:#1d2123"></i><i style="background:#3a4936"></i><i style="background:#937094"></i><i style="background:#96b591"></i><i style="background:#e4a7af"></i><i style="background:#466d57"></i><i style="background:#8681bc"></i><i style="background:#311a2f"></i><i style="background:#c5b096"></i><i style="background:#85b4a1"></i><i style="background:#0f3500"></i><i style="background:#3f5320"></i><i style="background:#60776e"></i><i style="background:#100f0f"></i><i style="background:#7c9474"></i><i style="background:#c49ea5"></i><i style="background:#8b7080"></i><i style="background:#fffbca"></i><i style="background:#6d5772"></i><i style="background:#323145"></i><i style="background:#97a17b"></i><i style="background:#aca2be"></i><i style="background:#26422b"></i><i style="background:#d0c0b6"></i><i style="background:#453268"></i><i style="background:#ddc1c1"></i><i style="background:#32583e"></i><i style="background:#284c63"></i><i style="background:#392743"></i><i style="background:#1d4262"></i><i style="background:#92a0c3"></i><i style="background:#552f1b"></i><i style="background:#8a7a6f"></i><i style="background:#8e84b7"></i><i style="background:#c6d9be"></i><i style="background:#899c67"></i><i style="background:#cdb69a"></i><i style="background:#7e966b"></i><i style="background:#617e74"></i><i style="background:#e4afa3"></i><i style="background:#407d45"></i><i style="background:#bf96a1"></i><i style="background:#9388a7"></i><i style="background:#4d1818"></i><i style="background:#79585f"></i><i style="background:#724772"></i><i style="background:#5a696c"></i><i style="background:#bdc7cc"></i><i style="background:#816f96"></i><i style="background:#b5777e"></i><i style="background:#4f4252"></i><i style="background:#9f808c"></i><i style="background:#2e4630"></i><i style="background:#516547"></i><i style="background:#c7b9d3"></i><i style="background:#3a4443"></i><i style="background:#ae7974"></i><i style="background:#704a6b"></i><i style="background:#d0f5ff"></i><i style="background:#c5b9e7"></i><i style="background:#6b3d2a"></i><i style="background:#484f3c"></i><i style="background:#222934"></i><i style="background:#c6e1ef"></i><i style="background:#efe1b9"></i><i style="background:#dab1d0"></i><i style="background:#1a0b28"></i><i style="background:#71939f"></i><i style="background:#434e6b"></i><i style="background:#66453b"></i><i style="background:#be8eb0"></i><i style="background:#557d70"></i></div><div class="flabel amber">t = T</div></div></div>
+  <div class="arrow-row arrow-fwd"><span>Forward q: add noise</span><span>x₀ → x_T →</span></div>
+  <div class="arrow-row arrow-rev"><span>← x_T → x₀</span><span>Reverse p_θ: remove noise</span></div>
+  <p style="margin-top:16px; font-size:13px;">Each reverse step is a small, easy problem: <span class="amber mono">predict what noise was just added</span>. Chain many small steps and pure noise becomes a coherent image.</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — TRAINING ===================== -->
+<div class="slide">
+  <div class="tag">Training</div>
+  <h2>Learn to Predict the Noise</h2>
+  <p style="margin-bottom:14px;">Training needs no labels beyond the images themselves. Corrupt a real image by a random amount, then ask the network what noise was added.</p>
+  <div class="frow" style="justify-content:center; gap:12px; margin-bottom:12px;">
+    <div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,6px);grid-auto-rows:6px"><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#141a2b"></i><i style="background:#151b2b"></i><i style="background:#151b2b"></i><i style="background:#161b2a"></i><i style="background:#f59e0b"></i><i style="background:#141a2b"></i><i style="background:#121a2b"></i><i style="background:#121a2b"></i><i style="background:#1a1d2a"></i><i style="background:#1a1d2a"></i><i style="background:#1f1f29"></i><i style="background:#212029"></i><i style="background:#212029"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#1b1e2a"></i><i style="background:#252228"></i><i style="background:#262228"></i><i style="background:#2f2627"></i><i style="background:#342826"></i><i style="background:#342826"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#292328"></i><i style="background:#352926"></i><i style="background:#372926"></i><i style="background:#463024"></i><i style="background:#4d3323"></i><i style="background:#4d3323"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#382a26"></i><i style="background:#3a2b26"></i><i style="background:#483124"></i><i style="background:#4b3223"></i><i style="background:#613c20"></i><i style="background:#6d411f"></i><i style="background:#6c401f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#603b21"></i><i style="background:#4c3323"></i><i style="background:#513523"></i><i style="background:#603b21"></i><i style="background:#633d20"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#653e20"></i><i style="background:#6b401f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i></div><div class="flabel">x₀ (image)</div></div>
+    <div class="op">+</div>
+    <div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,6px);grid-auto-rows:6px"><i style="background:#567549"></i><i style="background:#470f31"></i><i style="background:#8dc6a1"></i><i style="background:#05312f"></i><i style="background:#200d48"></i><i style="background:#646c79"></i><i style="background:#99c498"></i><i style="background:#2e3a4e"></i><i style="background:#6ea16b"></i><i style="background:#aa9a90"></i><i style="background:#9db491"></i><i style="background:#858497"></i><i style="background:#b4a698"></i><i style="background:#a2968e"></i><i style="background:#474f3a"></i><i style="background:#aac7c3"></i><i style="background:#816c51"></i><i style="background:#504424"></i><i style="background:#ddc5f0"></i><i style="background:#616584"></i><i style="background:#748782"></i><i style="background:#0d243e"></i><i style="background:#abaaca"></i><i style="background:#cfbac7"></i><i style="background:#c89ed7"></i><i style="background:#60598a"></i><i style="background:#1b2410"></i><i style="background:#cde0e0"></i><i style="background:#7a85a9"></i><i style="background:#9d7a68"></i><i style="background:#a58294"></i><i style="background:#7c695f"></i><i style="background:#1c1923"></i><i style="background:#b69ad7"></i><i style="background:#9ea8ab"></i><i style="background:#042736"></i><i style="background:#775f90"></i><i style="background:#95c9c1"></i><i style="background:#898863"></i><i style="background:#9f7384"></i><i style="background:#1c3a16"></i><i style="background:#38131a"></i><i style="background:#043500"></i><i style="background:#515768"></i><i style="background:#bea1ae"></i><i style="background:#778558"></i><i style="background:#4c494b"></i><i style="background:#93767e"></i><i style="background:#362c48"></i><i style="background:#b6e4a4"></i><i style="background:#685337"></i><i style="background:#e6a4e4"></i><i style="background:#485e7f"></i><i style="background:#637b6a"></i><i style="background:#beb9a3"></i><i style="background:#afabb1"></i><i style="background:#747099"></i><i style="background:#9c7272"></i><i style="background:#def7dc"></i><i style="background:#4e5b4e"></i><i style="background:#586a5b"></i><i style="background:#674456"></i><i style="background:#622562"></i><i style="background:#c4a2a7"></i><i style="background:#6d916a"></i><i style="background:#8a6b92"></i><i style="background:#9a717b"></i><i style="background:#2c1f2f"></i><i style="background:#c39ac4"></i><i style="background:#c5acdf"></i><i style="background:#8d7f7e"></i><i style="background:#caffce"></i><i style="background:#787b63"></i><i style="background:#4c5671"></i><i style="background:#574f73"></i><i style="background:#6c6389"></i><i style="background:#a89ba6"></i><i style="background:#562555"></i><i style="background:#75ab8a"></i><i style="background:#8c9fa2"></i><i style="background:#51241c"></i><i style="background:#868781"></i><i style="background:#c6c0d8"></i><i style="background:#44262d"></i><i style="background:#ab757a"></i><i style="background:#8ba2a3"></i><i style="background:#475d65"></i><i style="background:#b6b998"></i><i style="background:#e5c4bc"></i><i style="background:#749872"></i><i style="background:#8d7d5e"></i><i style="background:#bad2a5"></i><i style="background:#4d363a"></i><i style="background:#d6bac8"></i><i style="background:#4f3020"></i><i style="background:#946a72"></i><i style="background:#515b4d"></i><i style="background:#7c6074"></i><i style="background:#4d7044"></i><i style="background:#8d817f"></i></div><div class="flabel">ε ~ N(0, I)</div></div>
+    <div class="op">→</div>
+    <div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,6px);grid-auto-rows:6px"><i style="background:#394f3d"></i><i style="background:#30122e"></i><i style="background:#5a8071"></i><i style="background:#08272d"></i><i style="background:#18113c"></i><i style="background:#414a59"></i><i style="background:#617f6c"></i><i style="background:#212c40"></i><i style="background:#476a51"></i><i style="background:#6b6667"></i><i style="background:#657668"></i><i style="background:#57596b"></i><i style="background:#746e6c"></i><i style="background:#696466"></i><i style="background:#333a34"></i><i style="background:#6e8285"></i><i style="background:#af8035"></i><i style="background:#383326"></i><i style="background:#8b80a1"></i><i style="background:#414760"></i><i style="background:#505c5e"></i><i style="background:#122136"></i><i style="background:#737289"></i><i style="background:#897c87"></i><i style="background:#856b91"></i><i style="background:#9b7457"></i><i style="background:#72540e"></i><i style="background:#ddc58a"></i><i style="background:#ab8f69"></i><i style="background:#69554f"></i><i style="background:#715b68"></i><i style="background:#594c49"></i><i style="background:#231e24"></i><i style="background:#826c90"></i><i style="background:#737475"></i><i style="background:#645624"></i><i style="background:#a9785a"></i><i style="background:#bbb778"></i><i style="background:#b4903f"></i><i style="background:#6f535f"></i><i style="background:#26331c"></i><i style="background:#371b1e"></i><i style="background:#1e330e"></i><i style="background:#4f484c"></i><i style="background:#907576"></i><i style="background:#a98f39"></i><i style="background:#8f6b31"></i><i style="background:#ba8650"></i><i style="background:#362b3a"></i><i style="background:#849971"></i><i style="background:#5b452f"></i><i style="background:#a87696"></i><i style="background:#525059"></i><i style="background:#67634c"></i><i style="background:#9d886e"></i><i style="background:#7b7e8b"></i><i style="background:#585b7d"></i><i style="background:#845c51"></i><i style="background:#a3a892"></i><i style="background:#4f4b3c"></i><i style="background:#5b5743"></i><i style="background:#654140"></i><i style="background:#4d2e5c"></i><i style="background:#887985"></i><i style="background:#536f61"></i><i style="background:#655879"></i><i style="background:#6e5b6b"></i><i style="background:#2c2a3d"></i><i style="background:#9d7582"></i><i style="background:#a18092"></i><i style="background:#67646d"></i><i style="background:#8bb19d"></i><i style="background:#5a615d"></i><i style="background:#333c51"></i><i style="background:#464766"></i><i style="background:#46445f"></i><i style="background:#6a6571"></i><i style="background:#462e54"></i><i style="background:#587e74"></i><i style="background:#667782"></i><i style="background:#432d32"></i><i style="background:#62696f"></i><i style="background:#7c7b8f"></i><i style="background:#2e1f28"></i><i style="background:#6c4f56"></i><i style="background:#586a6f"></i><i style="background:#30404a"></i><i style="background:#727768"></i><i style="background:#9b8d92"></i><i style="background:#587366"></i><i style="background:#5a5346"></i><i style="background:#758670"></i><i style="background:#332930"></i><i style="background:#867885"></i><i style="background:#352520"></i><i style="background:#5e4852"></i><i style="background:#363f3b"></i><i style="background:#4f4253"></i><i style="background:#334c36"></i><i style="background:#5a5659"></i></div><div class="flabel">x_t (noisy)</div></div>
+    <div class="op">→</div>
+    <div class="fcol"><div class="ng" style="grid-template-columns:repeat(10,6px);grid-auto-rows:6px"><i style="background:#5f744f"></i><i style="background:#471731"></i><i style="background:#85b799"></i><i style="background:#102d31"></i><i style="background:#3d3162"></i><i style="background:#73788a"></i><i style="background:#9dc49a"></i><i style="background:#504f69"></i><i style="background:#6f9069"></i><i style="background:#a29e91"></i><i style="background:#9aa38f"></i><i style="background:#868b91"></i><i style="background:#a49a8d"></i><i style="background:#ae9e9f"></i><i style="background:#595d4d"></i><i style="background:#8daca7"></i><i style="background:#745b46"></i><i style="background:#4d4b30"></i><i style="background:#c4aecc"></i><i style="background:#727997"></i><i style="background:#748076"></i><i style="background:#222c43"></i><i style="background:#aeb4c7"></i><i style="background:#ae9dab"></i><i style="background:#ad90b8"></i><i style="background:#5c5b7d"></i><i style="background:#212e1a"></i><i style="background:#c6dfda"></i><i style="background:#64728d"></i><i style="background:#987a6d"></i><i style="background:#9f8294"></i><i style="background:#6b5857"></i><i style="background:#3e3d40"></i><i style="background:#a590be"></i><i style="background:#a5abae"></i><i style="background:#18393d"></i><i style="background:#7c6588"></i><i style="background:#95c0bd"></i><i style="background:#898b70"></i><i style="background:#966c7d"></i><i style="background:#2f4229"></i><i style="background:#3f2422"></i><i style="background:#274e20"></i><i style="background:#62697a"></i><i style="background:#c0acb6"></i><i style="background:#868866"></i><i style="background:#5e5451"></i><i style="background:#947988"></i><i style="background:#574a62"></i><i style="background:#bee5b2"></i><i style="background:#756247"></i><i style="background:#c58abd"></i><i style="background:#445370"></i><i style="background:#6e806f"></i><i style="background:#c6c2ab"></i><i style="background:#a39d9d"></i><i style="background:#6c678a"></i><i style="background:#9a7c7a"></i><i style="background:#c3dcc3"></i><i style="background:#505b49"></i><i style="background:#555d55"></i><i style="background:#694f63"></i><i style="background:#7d4179"></i><i style="background:#bcacaa"></i><i style="background:#74987a"></i><i style="background:#7e6381"></i><i style="background:#8e6d7c"></i><i style="background:#3e343e"></i><i style="background:#b299b7"></i><i style="background:#aa9ec0"></i><i style="background:#837a72"></i><i style="background:#c1ecc8"></i><i style="background:#8a826f"></i><i style="background:#5f687e"></i><i style="background:#5f5780"></i><i style="background:#7c6f93"></i><i style="background:#b0a4b1"></i><i style="background:#684670"></i><i style="background:#6c9679"></i><i style="background:#829288"></i><i style="background:#522724"></i><i style="background:#8f8784"></i><i style="background:#b1aabb"></i><i style="background:#443330"></i><i style="background:#9a6d6f"></i><i style="background:#839592"></i><i style="background:#576167"></i><i style="background:#a6ac91"></i><i style="background:#debdbe"></i><i style="background:#6e926a"></i><i style="background:#918a73"></i><i style="background:#b4c19b"></i><i style="background:#5d4249"></i><i style="background:#bda4ae"></i><i style="background:#523930"></i><i style="background:#806161"></i><i style="background:#4f5d4b"></i><i style="background:#655765"></i><i style="background:#52714e"></i><i style="background:#8a7980"></i></div><div class="flabel">ε_θ (guess)</div></div>
+  </div>
+  <div class="step-row" style="margin-bottom:8px;"><div class="num-badge">1</div><div class="step-text"><div class="step-title">Sample an image x₀ and a random timestep t</div></div></div>
+  <div class="step-row" style="margin-bottom:8px;"><div class="num-badge">2</div><div class="step-text"><div class="step-title">Mix in noise ε to form x_t</div></div></div>
+  <div class="step-row" style="margin-bottom:8px;"><div class="num-badge">3</div><div class="step-text"><div class="step-title">Network sees (x_t, t) and predicts ε</div></div></div>
+  <div class="step-row" style="margin-bottom:14px;"><div class="num-badge">4</div><div class="step-text"><div class="step-title">Penalize the squared error, update weights</div></div></div>
+  <div class="formula"><span class="amber">L</span> = || ε − ε_θ(x_t, t) ||²</div>
+  <p class="note" style="margin-top:10px; text-align:center;">x_t = √ᾱ_t · x₀ + √(1−ᾱ_t) · ε</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — DENOISER ===================== -->
+<div class="slide">
+  <div class="tag">The Denoiser</div>
+  <h2>From U-Net to Diffusion Transformers</h2>
+  <p style="margin-bottom:16px;">The network that predicts the noise has changed architecture, while the training objective stayed the same.</p>
+  <div class="cols">
+    <div class="col">
+      <div class="panel-title">U-Net · the classic</div>
+      <div class="unet"><div class="uskip" style="left:11px;width:180px;top:0px;"></div><div class="uskip" style="left:41px;width:120px;top:9px;"></div><div class="uskip" style="left:71px;width:60px;top:18px;"></div><div class="ubar" style="left:0px;top:0px;height:84px;"></div><div class="ubar" style="left:30px;top:9px;height:66px;"></div><div class="ubar" style="left:60px;top:18px;height:48px;"></div><div class="ubar ubar-acc" style="left:90px;top:26px;height:32px;"></div><div class="ubar" style="left:120px;top:18px;height:48px;"></div><div class="ubar" style="left:150px;top:9px;height:66px;"></div><div class="ubar" style="left:180px;top:0px;height:84px;"></div></div>
+      <div class="flabel" style="text-align:center; margin-top:6px;">down · bottleneck · up</div>
+      <p style="font-size:12.5px; line-height:1.45; margin-top:10px;">Convolutions plus attention at several resolutions. <span class="amber mono">Skip connections</span> carry fine detail across. Used in Stable Diffusion 1.x, 2.x and SDXL.</p>
+    </div>
+    <div class="col">
+      <div class="panel-title">DiT · the new default</div>
+      <div class="stack">
+        <div class="diagram-box">Noisy latent x_t</div>
+        <div class="diagram-arrow-down">↓</div>
+        <div class="diagram-box">Patchify → tokens</div>
+        <div class="diagram-arrow-down">↓</div>
+        <div class="diagram-box diagram-box-accent">N × Transformer blocks</div>
+        <div class="diagram-arrow-down">↓</div>
+        <div class="diagram-box">Unpatchify → noise</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px;">
+    <p><span class="amber mono">Why transformers?</span> Image patches become tokens, and timestep and text steer each block. Scaling lessons from LLMs carry over. SD3 (MMDiT), FLUX and Sora-style video models are transformer-based.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — LATENT ===================== -->
+<div class="slide">
+  <div class="tag">Latent Diffusion</div>
+  <h2>Diffuse in a Compressed Space</h2>
+  <p style="margin-bottom:16px;">Running diffusion on every pixel is expensive. A <span class="amber mono">VAE</span> compresses the image first; the denoising loop runs on the small latent, and a decoder returns to pixels at the end.</p>
+  <div class="pipe">
+    <div class="diagram-box">Image<br>512×512×3</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box">VAE<br>encoder</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent">Latent<br>64×64×4<br>diffusion here</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box">VAE<br>decoder</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box">Image<br>512×512×3</div>
+  </div>
+  <div style="display:flex; align-items:flex-end; justify-content:center; gap:36px; margin-top:20px;">
+    <div class="fcol"><div class="ng" style="grid-template-columns:repeat(24,5px);grid-auto-rows:5px"><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0f182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#0e182b"></i><i style="background:#10182b"></i><i style="background:#10182b"></i><i style="background:#10182b"></i><i style="background:#10182b"></i><i style="background:#10192b"></i><i style="background:#10192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#11192b"></i><i style="background:#11192b"></i><i style="background:#10192b"></i><i style="background:#10192b"></i><i style="background:#10182b"></i><i style="background:#10182b"></i><i style="background:#10192b"></i><i style="background:#10192b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#121a2b"></i><i style="background:#131a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#151b2b"></i><i style="background:#161b2a"></i><i style="background:#161b2a"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#141a2b"></i><i style="background:#131a2b"></i><i style="background:#121a2b"></i><i style="background:#12192b"></i><i style="background:#12192b"></i><i style="background:#121a2b"></i><i style="background:#121a2b"></i><i style="background:#151b2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#151b2b"></i><i style="background:#151b2a"></i><i style="background:#171b2a"></i><i style="background:#181c2a"></i><i style="background:#181c2a"></i><i style="background:#191c2a"></i><i style="background:#181c2a"></i><i style="background:#181c2a"></i><i style="background:#191c2a"></i><i style="background:#1a1d2a"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#151b2a"></i><i style="background:#151b2b"></i><i style="background:#151b2b"></i><i style="background:#151b2a"></i><i style="background:#161b2a"></i><i style="background:#181c2a"></i><i style="background:#181c2a"></i><i style="background:#171c2a"></i><i style="background:#181c2a"></i><i style="background:#191d2a"></i><i style="background:#1b1d2a"></i><i style="background:#1d1e29"></i><i style="background:#1e1f29"></i><i style="background:#1e1f29"></i><i style="background:#1e1f29"></i><i style="background:#1e1f29"></i><i style="background:#1e1f29"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#181c2a"></i><i style="background:#181c2a"></i><i style="background:#191c2a"></i><i style="background:#1a1d2a"></i><i style="background:#1d1e29"></i><i style="background:#1c1e2a"></i><i style="background:#1b1e2a"></i><i style="background:#1c1e2a"></i><i style="background:#1e1f29"></i><i style="background:#212029"></i><i style="background:#232129"></i><i style="background:#242128"></i><i style="background:#252228"></i><i style="background:#242128"></i><i style="background:#242128"></i><i style="background:#252228"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#1d1e29"></i><i style="background:#1d1e29"></i><i style="background:#1e1f29"></i><i style="background:#222029"></i><i style="background:#202029"></i><i style="background:#202029"></i><i style="background:#212029"></i><i style="background:#242129"></i><i style="background:#272328"></i><i style="background:#2a2428"></i><i style="background:#2c2527"></i><i style="background:#2c2527"></i><i style="background:#2c2527"></i><i style="background:#2c2528"></i><i style="background:#2d2527"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#222029"></i><i style="background:#232129"></i><i style="background:#242129"></i><i style="background:#272328"></i><i style="background:#262228"></i><i style="background:#252228"></i><i style="background:#272228"></i><i style="background:#2a2428"></i><i style="background:#2e2627"></i><i style="background:#322727"></i><i style="background:#352826"></i><i style="background:#352926"></i><i style="background:#342826"></i><i style="background:#342826"></i><i style="background:#362926"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#282328"></i><i style="background:#292328"></i><i style="background:#2a2428"></i><i style="background:#2e2627"></i><i style="background:#2b2528"></i><i style="background:#2b2428"></i><i style="background:#2d2527"></i><i style="background:#312727"></i><i style="background:#362926"></i><i style="background:#3b2b25"></i><i style="background:#3e2d25"></i><i style="background:#3f2d25"></i><i style="background:#3e2d25"></i><i style="background:#3e2d25"></i><i style="background:#402d25"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#2e2627"></i><i style="background:#302627"></i><i style="background:#322727"></i><i style="background:#352926"></i><i style="background:#322727"></i><i style="background:#322727"></i><i style="background:#342826"></i><i style="background:#392a26"></i><i style="background:#3f2d25"></i><i style="background:#453024"></i><i style="background:#493124"></i><i style="background:#4a3224"></i><i style="background:#493124"></i><i style="background:#493124"></i><i style="background:#4b3223"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#352926"></i><i style="background:#372a26"></i><i style="background:#3a2b26"></i><i style="background:#3d2c25"></i><i style="background:#392b26"></i><i style="background:#392a26"></i><i style="background:#3c2c25"></i><i style="background:#412e25"></i><i style="background:#493124"></i><i style="background:#513523"></i><i style="background:#553722"></i><i style="background:#563722"></i><i style="background:#553622"></i><i style="background:#553622"></i><i style="background:#573822"></i><i style="background:#5d3a21"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#3d2c25"></i><i style="background:#3d2c25"></i><i style="background:#402d25"></i><i style="background:#422e25"></i><i style="background:#463024"></i><i style="background:#412e25"></i><i style="background:#412e25"></i><i style="background:#442f24"></i><i style="background:#4b3223"></i><i style="background:#543622"></i><i style="background:#5d3a21"></i><i style="background:#623c20"></i><i style="background:#633d20"></i><i style="background:#623c20"></i><i style="background:#623c20"></i><i style="background:#653d20"></i><i style="background:#6c401f"></i><i style="background:#75441e"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#513523"></i><i style="background:#493124"></i><i style="background:#463024"></i><i style="background:#463024"></i><i style="background:#493124"></i><i style="background:#4c3323"></i><i style="background:#4f3423"></i><i style="background:#4a3224"></i><i style="background:#493224"></i><i style="background:#4d3323"></i><i style="background:#553722"></i><i style="background:#603b21"></i><i style="background:#6a401f"></i><i style="background:#70421e"></i><i style="background:#71431e"></i><i style="background:#70421f"></i><i style="background:#70421f"></i><i style="background:#73441e"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#6c401f"></i><i style="background:#5d3a21"></i><i style="background:#533622"></i><i style="background:#4f3423"></i><i style="background:#4f3423"></i><i style="background:#533522"></i><i style="background:#573722"></i><i style="background:#593822"></i><i style="background:#533622"></i><i style="background:#533622"></i><i style="background:#573722"></i><i style="background:#603b21"></i><i style="background:#6c411f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#693f1f"></i><i style="background:#5e3a21"></i><i style="background:#593821"></i><i style="background:#593821"></i><i style="background:#5d3a21"></i><i style="background:#623c20"></i><i style="background:#643d20"></i><i style="background:#5d3a21"></i><i style="background:#5d3a21"></i><i style="background:#613c20"></i><i style="background:#6c401f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#76451e"></i><i style="background:#693f1f"></i><i style="background:#643d20"></i><i style="background:#643d20"></i><i style="background:#683f1f"></i><i style="background:#6e411f"></i><i style="background:#6f421f"></i><i style="background:#683f20"></i><i style="background:#673e20"></i><i style="background:#6d411f"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#76451e"></i><i style="background:#70421f"></i><i style="background:#70421f"></i><i style="background:#75441e"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#73441e"></i><i style="background:#72431e"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i><i style="background:#0e1622"></i></div><div class="flabel">Pixels · 786,432 values</div></div>
+    <div class="fcol"><div class="sq" style="width:18px;height:18px;border-radius:2px;"></div><div class="flabel amber">Latent · 16,384 values</div></div>
+  </div>
+  <div class="formula" style="margin-top:18px;"><span class="amber">48×</span> fewer values · <span class="amber">8×</span> smaller per side</div>
+  <ul class="benefits" style="margin-top:10px;">
+    <li>Every denoising step is far cheaper, so training and sampling get faster</li>
+    <li>Compression keeps perceptual detail, not pixel-level noise</li>
+    <li>This is the design behind Stable Diffusion</li>
+  </ul>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — TEXT CONDITIONING ===================== -->
+<div class="slide">
+  <div class="tag">Text Conditioning</div>
+  <h2>Steering Noise With Words</h2>
+  <p style="margin-bottom:14px;">A text encoder (<span class="amber mono">CLIP</span> and/or <span class="amber mono">T5</span>) turns the prompt into embeddings. The denoiser reads them through <span class="amber mono">cross-attention</span> at every step.</p>
+  <div class="pipe" style="margin-bottom:14px;">
+    <div class="diagram-box" style="width:100px;">"a red fox<br>in snow"</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:100px;">Text encoder<br>CLIP / T5</div><div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:200px;">Denoiser · cross-attention<br>Q from image, K, V from text</div>
+  </div>
+  <div class="panel-title" style="margin-top:4px;">Classifier-free guidance</div>
+  <p style="font-size:13px; margin-bottom:10px;">Predict noise twice, with the prompt and without it, then push the result away from the unconditional guess.</p>
+  <div class="formula"><span class="amber">ε̂</span> = ε_uncond + <span class="amber">w</span> · (ε_cond − ε_uncond)</div>
+  <div style="margin-top:14px;">
+    <div class="meter-top"><span>guidance scale w</span><span class="amber">higher = more literal</span></div>
+    <div class="meter-track" style="height:10px;"><div class="meter-fill" style="width:100%; background:linear-gradient(90deg, rgba(180,83,9,0.35), #F59E0B);"></div></div>
+    <div class="meter-top" style="margin-top:5px; margin-bottom:0;"><span>w = 1 · loose, diverse</span><span>high w · literal, less varied</span></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — SAMPLING ===================== -->
+<div class="slide">
+  <div class="tag">Sampling</div>
+  <h2>Fewer Steps, Same Image</h2>
+  <p style="margin-bottom:14px;">Early diffusion models needed on the order of a thousand denoising steps. Three ideas brought that down dramatically.</p>
+  <div class="meter-row"><div class="meter-top"><span>Original DDPM sampling</span><span>~1000 steps</span></div><div class="meter-track"><div class="meter-fill" style="width:100%;"></div></div></div>
+  <div class="meter-row"><div class="meter-top"><span>DDIM / DPM-Solver</span><span>~20–50 steps</span></div><div class="meter-track"><div class="meter-fill" style="width:12%;"></div></div></div>
+  <div class="meter-row" style="margin-bottom:4px;"><div class="meter-top"><span>Distilled models</span><span class="amber">1–4 steps</span></div><div class="meter-track"><div class="meter-fill" style="width:3%; background:#F59E0B;"></div></div></div>
+  <p class="note" style="margin-bottom:10px;">Bars indicative, not to scale.</p>
+  <div class="row-item"><div class="row-key">Better solvers</div><p><b>DDIM</b> and <b>DPM-Solver</b> treat sampling as solving an ODE with larger, smarter steps.</p></div>
+  <div class="row-item"><div class="row-key">Distillation</div><p>A student learns to jump many steps at once: progressive distillation, consistency models, adversarial distillation.</p></div>
+  <div class="row-item"><div class="row-key">Flow matching</div><p><b>Rectified flow</b> trains toward near-straight paths from noise to data, so fewer steps are needed. Used by SD3 and FLUX.</p></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — BEYOND IMAGES ===================== -->
+<div class="slide">
+  <div class="tag">Beyond Images</div>
+  <h2>Anything You Can Corrupt, You Can Denoise</h2>
+  <p style="margin-bottom:16px;">The recipe is modality-agnostic: define noise for your data, train a network to remove it, condition it on what you want.</p>
+  <div class="card-grid">
+    <div class="panel"><div class="panel-title">Video</div><p>Adds <span class="amber mono">temporal layers</span> or attention across frames so motion stays consistent. Often denoises spacetime patches.</p></div>
+    <div class="panel"><div class="panel-title">Audio</div><p>Denoise spectrograms or compressed audio latents for speech, music and sound effects.</p></div>
+    <div class="panel"><div class="panel-title">3D</div><p>Generate multi-view images or 3D representations; DreamFusion distilled 2D diffusion priors into 3D.</p></div>
+    <div class="panel"><div class="panel-title">Molecules · Proteins</div><p>RFdiffusion designs protein backbones; diffusion also powers the structure module in AlphaFold 3.</p></div>
+  </div>
+  <div class="formula" style="margin-top:18px; font-size:12px;">Same loop: <span class="amber">noise</span> → predict → <span class="amber">denoise</span> → structure</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — PRODUCTION ===================== -->
+<div class="slide">
+  <div class="tag">Production Concerns</div>
+  <h2>Shipping Diffusion for Real</h2>
+  <p style="margin-bottom:10px;">Quality is only part of the job. Cost, safety and provenance decide whether a system can go to production.</p>
+  <div class="row-item"><div class="row-key">GPU cost</div><p>Cost per image scales with <b>steps × denoiser size × resolution</b>. Guidance doubles forward passes unless batched or distilled.</p></div>
+  <div class="row-item"><div class="row-key">Safety filters</div><p>Classify prompts before generation and outputs after it. Layered checks beat any single filter.</p></div>
+  <div class="row-item"><div class="row-key">Provenance</div><p><b>C2PA</b> Content Credentials attach signed metadata; invisible watermarks help when metadata is stripped.</p></div>
+  <div class="row-item"><div class="row-key">Copyright</div><p>Training-data licensing, opt-outs and output ownership are still unsettled in law. Track dataset sources.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Treat <span class="amber">cost</span>, <span class="amber">safety</span> and <span class="amber">provenance</span> as design inputs</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <div style="margin-bottom:26px;"><div class="ng" style="grid-template-columns:repeat(46,9px);grid-auto-rows:9px"><i style="background:#dde6d6"></i><i style="background:#443b51"></i><i style="background:#8276a3"></i><i style="background:#13012f"></i><i style="background:#31564a"></i><i style="background:#42422d"></i><i style="background:#442546"></i><i style="background:#6e7171"></i><i style="background:#0e1b37"></i><i style="background:#a2767c"></i><i style="background:#a6b3a0"></i><i style="background:#361543"></i><i style="background:#263745"></i><i style="background:#2f401d"></i><i style="background:#9da997"></i><i style="background:#464333"></i><i style="background:#90767e"></i><i style="background:#2c0d2a"></i><i style="background:#887585"></i><i style="background:#654b6d"></i><i style="background:#606577"></i><i style="background:#48476a"></i><i style="background:#44303b"></i><i style="background:#746567"></i><i style="background:#4d5c5d"></i><i style="background:#5c4e64"></i><i style="background:#373b49"></i><i style="background:#292632"></i><i style="background:#1e1c27"></i><i style="background:#2e2c38"></i><i style="background:#3b373c"></i><i style="background:#e29a2c"></i><i style="background:#232a30"></i><i style="background:#1a1623"></i><i style="background:#131725"></i><i style="background:#232f39"></i><i style="background:#1f2835"></i><i style="background:#161b2c"></i><i style="background:#171d2d"></i><i style="background:#131a2b"></i><i style="background:#131a2b"></i><i style="background:#131a2b"></i><i style="background:#131a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#141a2b"></i><i style="background:#536854"></i><i style="background:#788485"></i><i style="background:#495e3b"></i><i style="background:#d3c19e"></i><i style="background:#bba0c0"></i><i style="background:#60628e"></i><i style="background:#aed1c5"></i><i style="background:#dca8cc"></i><i style="background:#0e0922"></i><i style="background:#ab9caf"></i><i style="background:#9284a3"></i><i style="background:#8f857d"></i><i style="background:#939467"></i><i style="background:#5a384d"></i><i style="background:#8e8285"></i><i style="background:#4c5649"></i><i style="background:#8e7277"></i><i style="background:#8a8480"></i><i style="background:#91817c"></i><i style="background:#5e4d38"></i><i style="background:#968781"></i><i style="background:#957f7d"></i><i style="background:#817374"></i><i style="background:#725b55"></i><i style="background:#554f28"></i><i style="background:#654528"></i><i style="background:#6f523e"></i><i style="background:#84623d"></i><i style="background:#8f714f"></i><i style="background:#7f5937"></i><i style="background:#725537"></i><i style="background:#e69b2e"></i><i style="background:#62462f"></i><i style="background:#63493d"></i><i style="background:#553b29"></i><i style="background:#503728"></i><i style="background:#4a3629"></i><i style="background:#48342a"></i><i style="background:#412d24"></i><i style="background:#412e25"></i><i style="background:#412e25"></i><i style="background:#422e25"></i><i style="background:#432f24"></i><i style="background:#452f24"></i><i style="background:#463024"></i><i style="background:#483124"></i><i style="background:#92798a"></i><i style="background:#38404a"></i><i style="background:#427f7f"></i><i style="background:#462137"></i><i style="background:#bcc1a9"></i><i style="background:#4e4948"></i><i style="background:#c2c6d0"></i><i style="background:#362322"></i><i style="background:#b199a3"></i><i style="background:#c4b3b1"></i><i style="background:#645b59"></i><i style="background:#25282a"></i><i style="background:#716087"></i><i style="background:#1b3024"></i><i style="background:#86757e"></i><i style="background:#423b51"></i><i style="background:#6b576d"></i><i style="background:#605158"></i><i style="background:#060a16"></i><i style="background:#18241b"></i><i style="background:#626955"></i><i style="background:#3a4531"></i><i style="background:#5f4b58"></i><i style="background:#413639"></i><i style="background:#556068"></i><i style="background:#1e2a26"></i><i style="background:#0b171d"></i><i style="background:#303d3f"></i><i style="background:#464648"></i><i style="background:#3b373b"></i><i style="background:#374951"></i><i style="background:#1d1c26"></i><i style="background:#19252e"></i><i style="background:#1b1d2d"></i><i style="background:#191b26"></i><i style="background:#1d2535"></i><i style="background:#35435b"></i><i style="background:#314056"></i><i style="background:#313f57"></i><i style="background:#2e3b53"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i><i style="background:#2e3c54"></i></div></div>
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">Every generated image starts as <span class="amber">pure noise</span> — the model just learned <span class="amber">which noise to remove</span>.</div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Train: predict the noise that was added</li>
+    <li>Compress: diffuse in a VAE latent space</li>
+    <li>Steer: text embeddings plus guidance</li>
+    <li>Speed up: better samplers, distillation, flow matching</li>
+  </ul>
+  <div class="follow-box">
+    <p>Building with generative models?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

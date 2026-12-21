@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mechanistic Interpretability — Looking Inside the Black Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #EF4444;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #EF4444 0%, rgba(239,68,68,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #F87171;
+    border: 1px solid rgba(239,68,68,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(239,68,68,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #F87171; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #F87171; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(248,113,113,0.75); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #FCA5A5;
+  }
+  .chip.dim { background: rgba(248,250,252,0.05); border-color: rgba(248,250,252,0.12); color: rgba(248,250,252,0.55); }
+
+  .note { margin-top: 10px; font-size: 12px; color: rgba(248,250,252,0.5); }
+  .note .mono { font-size: 11px; color: #F87171; }
+
+  svg text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; fill: rgba(248,250,252,0.6); }
+  svg text.b { fill: #F8FAFC; font-weight: 500; }
+  svg text.r { fill: #FCA5A5; }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FCA5A5; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI SAFETY · INTERPRETABILITY</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">Mechanistic<br>Interpretability —<br>Looking Inside the<br>Black Box</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        We can measure what a model outputs. The harder question is what computation produces it, and whether we can read it.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Features</span> · <span class="kw">SAEs</span> · <span class="kw">Steering</span> · <span class="kw">Circuits</span> · <span class="kw">Limits</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — WHY IT MATTERS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">WHY IT MATTERS</div>
+      <h2>We Deploy Models We Can't Fully Explain</h2>
+      <p style="margin-bottom: 12px;">Neural networks are trained, not programmed. Nobody wrote their internal logic, so nobody can simply read it.</p>
+      <div class="card">
+        <div class="lbl" style="margin-bottom: 8px;">Capability vs. understanding (conceptual)</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          <span class="lbl" style="width:104px;">Capability</span>
+          <div style="flex:1; height:12px; border-radius:6px; background:rgba(248,250,252,0.07); overflow:hidden;"><div style="width:90%; height:100%; background:linear-gradient(90deg,#EF4444,#F87171);"></div></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="lbl" style="width:104px;">Understanding</span>
+          <div style="flex:1; height:12px; border-radius:6px; background:rgba(248,250,252,0.07); overflow:hidden;"><div style="width:35%; height:100%; background:rgba(248,250,252,0.35);"></div></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top: 10px;">
+        <div class="card accent"><h4>Safety</h4><p>Spot risky internal behavior that outputs alone might hide.</p></div>
+        <div class="card"><h4>Debugging</h4><p>Find why a model fails, not just that it failed.</p></div>
+        <div class="card"><h4>Trust</h4><p>Check that a stated reason matches the actual computation.</p></div>
+        <div class="card"><h4>Regulation</h4><p>High-stakes use is pushing demand for explanation and auditability.</p></div>
+      </div>
+      <p class="note"><span class="mono">ILLUSTRATIVE</span> &nbsp;Bars are conceptual, not measured data.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — BEHAVIORAL VS MECHANISTIC ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">TWO QUESTIONS</div>
+      <h2>Behavioral vs. Mechanistic</h2>
+      <p style="margin-bottom: 12px;">Same model, two very different ways to study it.</p>
+      <div class="row" style="align-items: stretch;">
+        <div class="card" style="flex:1;">
+          <div class="lbl" style="margin-bottom: 6px;">Behavioral</div>
+          <svg viewBox="0 0 200 70" width="100%" height="70" aria-hidden="true">
+            <text x="4" y="40">in</text>
+            <line x1="24" y1="36" x2="62" y2="36" stroke="rgba(248,250,252,0.4)" stroke-width="1.5"/>
+            <rect x="62" y="12" width="76" height="48" rx="6" fill="#05080c" stroke="rgba(248,250,252,0.3)"/>
+            <text x="100" y="41" text-anchor="middle" class="b">? ? ?</text>
+            <line x1="138" y1="36" x2="176" y2="36" stroke="rgba(248,250,252,0.4)" stroke-width="1.5"/>
+            <text x="180" y="40">out</text>
+          </svg>
+          <h4 style="font-size:14px; margin-bottom:3px;">What does it do?</h4>
+          <p style="font-size:12px; color:rgba(248,250,252,0.6); line-height:1.4;">Evals, benchmarks, red-teaming and input attribution. Treats the model as a box.</p>
+        </div>
+        <div class="card accent" style="flex:1;">
+          <div class="lbl acc" style="margin-bottom: 6px;">Mechanistic</div>
+          <svg viewBox="0 0 200 70" width="100%" height="70" aria-hidden="true">
+            <text x="4" y="40">in</text>
+            <line x1="24" y1="36" x2="48" y2="36" stroke="rgba(248,250,252,0.4)" stroke-width="1.5"/>
+            <rect x="48" y="8" width="104" height="56" rx="6" fill="rgba(239,68,68,0.06)" stroke="#EF4444"/>
+            <circle cx="66" cy="24" r="5" fill="#EF4444"/><circle cx="66" cy="48" r="5" fill="rgba(248,250,252,0.3)"/>
+            <circle cx="100" cy="20" r="5" fill="rgba(248,250,252,0.3)"/><circle cx="100" cy="36" r="5" fill="#EF4444"/><circle cx="100" cy="52" r="5" fill="rgba(248,250,252,0.3)"/>
+            <circle cx="134" cy="30" r="5" fill="#EF4444"/><circle cx="134" cy="46" r="5" fill="rgba(248,250,252,0.3)"/>
+            <path d="M66 24 L100 36 L134 30" stroke="#F87171" stroke-width="1.5" fill="none"/>
+            <line x1="152" y1="36" x2="176" y2="36" stroke="rgba(248,250,252,0.4)" stroke-width="1.5"/>
+            <text x="180" y="40">out</text>
+          </svg>
+          <h4 style="font-size:14px; margin-bottom:3px;">How does it do it?</h4>
+          <p style="font-size:12px; color:rgba(248,250,252,0.6); line-height:1.4;">Reverse-engineer the internal computation: features, and how they connect.</p>
+        </div>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 12px;">
+        <div class="card"><h4>An analogy</h4><p>Behavioral work is like testing a program with inputs. Mechanistic work is like reading its source, except the source has to be recovered from learned weights.</p></div>
+        <div class="card accent"><h4>Why both</h4><p>Behavior tells you something is wrong. Mechanisms can help explain why, and whether the explanation holds up.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — POLYSEMANTICITY / SUPERPOSITION ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">THE PROBLEM</div>
+      <h2>Neurons Are Messy</h2>
+      <p style="margin-bottom: 10px;">You'd hope one neuron means one concept. Often it doesn't.</p>
+      <div class="card">
+        <div class="lbl acc" style="margin-bottom: 8px;">Polysemanticity · one neuron, many meanings</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:64px; height:64px; border-radius:50%; background:rgba(239,68,68,0.15); border:1.5px solid #EF4444; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:500; color:#FCA5A5; flex-shrink:0;">neuron</div>
+          <div style="font-family:'IBM Plex Mono',monospace; color:rgba(248,113,113,0.75); font-size:14px;">→</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="chip">cat photos</span><span class="chip">legal text</span><span class="chip">DNA strings</span><span class="chip">price tags</span>
+          </div>
+        </div>
+        <p style="font-size:11px; color:rgba(248,250,252,0.45); margin-top:6px;">Illustrative examples of unrelated inputs sharing a neuron.</p>
+      </div>
+      <div class="card accent" style="margin-top: 10px;">
+        <div class="lbl acc" style="margin-bottom: 6px;">Superposition · more features than dimensions</div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <svg viewBox="0 0 150 120" width="150" height="120" style="flex-shrink:0;" aria-hidden="true">
+            <line x1="10" y1="60" x2="140" y2="60" stroke="rgba(248,250,252,0.15)"/>
+            <line x1="75" y1="8" x2="75" y2="112" stroke="rgba(248,250,252,0.15)"/>
+            <g stroke="#F87171" stroke-width="1.5">
+              <line x1="75" y1="60" x2="75" y2="12"/>
+              <line x1="75" y1="60" x2="121" y2="45"/>
+              <line x1="75" y1="60" x2="103" y2="99"/>
+              <line x1="75" y1="60" x2="47" y2="99"/>
+              <line x1="75" y1="60" x2="29" y2="45"/>
+            </g>
+            <g fill="#EF4444"><circle cx="75" cy="12" r="3.5"/><circle cx="121" cy="45" r="3.5"/><circle cx="103" cy="99" r="3.5"/><circle cx="47" cy="99" r="3.5"/><circle cx="29" cy="45" r="3.5"/></g>
+          </svg>
+          <p style="font-size:12.5px; color:rgba(248,250,252,0.7); line-height:1.45;">Here, <b style="color:#F8FAFC; font-weight:500;">5 features</b> share <b style="color:#F8FAFC; font-weight:500;">2 dimensions</b> as nearly-orthogonal directions. It works if features are sparse (rarely active together), at the cost of interference.</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px;">Why it matters: reading single neurons won't reliably tell you what a model represents. Toy-model work on superposition (Anthropic, 2022) motivated the fix on the next slide.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — SAEs ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">THE TOOL</div>
+      <h2>Sparse Autoencoders (SAEs)</h2>
+      <p style="margin-bottom: 8px;">Learn a larger, sparse dictionary of features from a model's internal activations.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <svg viewBox="0 0 460 190" width="100%" height="190" aria-hidden="true">
+          <!-- left: activation (4 nodes) -->
+          <g stroke="rgba(248,113,113,0.4)" stroke-width="1">
+            <line x1="62" y1="52" x2="200" y2="30"/><line x1="62" y1="52" x2="200" y2="78"/>
+            <line x1="62" y1="82" x2="200" y2="78"/><line x1="62" y1="82" x2="200" y2="126"/>
+            <line x1="62" y1="112" x2="200" y2="30"/><line x1="62" y1="112" x2="200" y2="126"/>
+            <line x1="62" y1="142" x2="200" y2="78"/><line x1="62" y1="142" x2="200" y2="126"/>
+          </g>
+          <g stroke="rgba(248,113,113,0.4)" stroke-width="1">
+            <line x1="260" y1="30" x2="398" y2="52"/><line x1="260" y1="30" x2="398" y2="112"/>
+            <line x1="260" y1="78" x2="398" y2="82"/><line x1="260" y1="78" x2="398" y2="142"/>
+            <line x1="260" y1="126" x2="398" y2="52"/><line x1="260" y1="126" x2="398" y2="142"/>
+          </g>
+          <g fill="rgba(248,250,252,0.35)">
+            <circle cx="62" cy="52" r="7"/><circle cx="62" cy="82" r="7"/><circle cx="62" cy="112" r="7"/><circle cx="62" cy="142" r="7"/>
+          </g>
+          <!-- wide sparse layer: 2 columns x 6 -->
+          <g fill="rgba(248,250,252,0.12)" stroke="rgba(248,250,252,0.25)">
+            <circle cx="200" cy="18" r="5"/><circle cx="200" cy="54" r="5"/><circle cx="200" cy="102" r="5"/><circle cx="200" cy="150" r="5"/><circle cx="200" cy="170" r="5"/>
+            <circle cx="260" cy="54" r="5"/><circle cx="260" cy="102" r="5"/><circle cx="260" cy="150" r="5"/><circle cx="260" cy="170" r="5"/><circle cx="260" cy="8" r="5"/>
+          </g>
+          <g fill="#EF4444" stroke="#FCA5A5">
+            <circle cx="200" cy="30" r="7"/><circle cx="200" cy="78" r="7"/><circle cx="200" cy="126" r="7"/>
+            <circle cx="260" cy="30" r="7"/><circle cx="260" cy="78" r="7"/><circle cx="260" cy="126" r="7"/>
+          </g>
+          <!-- right: reconstruction -->
+          <g fill="rgba(248,250,252,0.35)">
+            <circle cx="398" cy="52" r="7"/><circle cx="398" cy="82" r="7"/><circle cx="398" cy="112" r="7"/><circle cx="398" cy="142" r="7"/>
+          </g>
+          <text x="62" y="178" text-anchor="middle">activation</text>
+          <text x="230" y="188" text-anchor="middle" class="r">wide · sparse</text>
+          <text x="398" y="178" text-anchor="middle">reconstruct</text>
+        </svg>
+      </div>
+      <div class="row" style="margin-top: 8px;">
+        <div class="card" style="flex:1;"><h4>Encode</h4><p>Map a dense activation into many more features, most of them zero.</p></div>
+        <div class="card" style="flex:1;"><h4>Decode</h4><p>Rebuild the original activation from only the few active features.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 8px;"><h4>The payoff</h4><p>A sparsity penalty pushes each feature toward one concept, so features tend to be more monosemantic than raw neurons. "Tend to" is doing real work here.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — FEATURES IN PRACTICE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">FOUND IN PRACTICE</div>
+      <h2>What Researchers Have Reported Finding</h2>
+      <p style="margin-bottom: 10px;">Published SAE work on production-scale language models (e.g. Anthropic, 2024) describes interpretable features for many kinds of concepts.</p>
+      <div class="grid2">
+        <div class="card"><div class="lbl acc" style="margin-bottom:4px;">Places</div><h4>Specific landmarks</h4><p>Features that activate on a named landmark, in text and in images.</p></div>
+        <div class="card"><div class="lbl acc" style="margin-bottom:4px;">Code</div><h4>Code bugs</h4><p>Features tied to errors and bugs in source code.</p></div>
+        <div class="card accent"><div class="lbl acc" style="margin-bottom:4px;">Safety-relevant</div><h4>Deception-related</h4><p>Features associated with deceptive or manipulative content.</p></div>
+        <div class="card accent"><div class="lbl acc" style="margin-bottom:4px;">Safety-relevant</div><h4>Sycophancy-related</h4><p>Features associated with flattering, agree-with-the-user text.</p></div>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// a feature in practice</span><br>
+        activates on: <span class="kw">examples</span> → label a <span class="kw">concept</span><br>
+        check: top examples, <span class="ok">causal tests</span>
+      </div>
+      <p class="note">Careful reading: a feature that <i>correlates</i> with a concept is evidence, not proof that the model "understands" or "intends" it. Labels are human interpretations.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — STEERING ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">STEERING</div>
+      <h2>Turn a Feature Up or Down, Behavior Changes</h2>
+      <p style="margin-bottom: 10px;">If a feature really matters to the computation, intervening on it should change the output.</p>
+      <div class="card">
+        <div class="lbl acc" style="margin-bottom: 8px;">Feature activation dial</div>
+        <svg viewBox="0 0 440 62" width="100%" height="62" aria-hidden="true">
+          <line x1="20" y1="24" x2="420" y2="24" stroke="rgba(248,250,252,0.2)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="220" y1="24" x2="400" y2="24" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="400" cy="24" r="8" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.5"/>
+          <line x1="220" y1="14" x2="220" y2="34" stroke="rgba(248,250,252,0.5)"/>
+          <text x="20" y="56">suppress</text>
+          <text x="220" y="56" text-anchor="middle">normal</text>
+          <text x="420" y="56" text-anchor="end" class="r">amplify</text>
+        </svg>
+      </div>
+      <div class="card accent" style="margin-top: 10px;">
+        <h4>Example: the "Golden Gate" demo</h4>
+        <p>In 2024, Anthropic published a demo where amplifying a feature linked to the Golden Gate Bridge led the model to bring up the bridge in unrelated answers, and to describe itself in bridge-related terms.</p>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// steering, conceptually</span><br>
+        h' = h + <span class="kw">α</span> · d<span class="kw">_feature</span><br>
+        <span class="com">// α &gt; 0 amplifies · α &lt; 0 suppresses</span>
+      </div>
+      <div class="card" style="margin-top: 10px;"><h4>Why it's useful</h4><p>It tests whether a feature is causally involved, not just correlated. It is also a research tool, not a proven safety control.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — CIRCUITS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">CIRCUITS</div>
+      <h2>Tracing How Features Connect</h2>
+      <p style="margin-bottom: 8px;">Attribution graphs map how features across layers feed each other to produce an answer.</p>
+      <div class="card" style="padding: 10px 8px 6px;">
+        <div class="lbl acc" style="margin: 0 6px 4px;">"The capital of the state containing Dallas is…"</div>
+        <svg viewBox="0 0 460 140" width="100%" height="140" aria-hidden="true">
+          <g stroke="rgba(248,113,113,0.7)" stroke-width="1.5" fill="none">
+            <line x1="92" y1="48" x2="168" y2="48"/>
+            <line x1="92" y1="48" x2="168" y2="104" stroke-dasharray="3 3" stroke="rgba(248,113,113,0.35)"/>
+            <line x1="252" y1="48" x2="328" y2="48"/>
+            <line x1="252" y1="104" x2="328" y2="48"/>
+            <line x1="92" y1="104" x2="168" y2="104" stroke="rgba(248,113,113,0.35)"/>
+            <line x1="412" y1="48" x2="440" y2="48"/>
+          </g>
+          <rect x="8" y="32" width="84" height="32" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="50" y="52" text-anchor="middle" class="b">Dallas</text>
+          <rect x="168" y="32" width="84" height="32" rx="6" fill="rgba(239,68,68,0.2)" stroke="#EF4444"/>
+          <text x="210" y="52" text-anchor="middle" class="b">Texas</text>
+          <rect x="328" y="32" width="84" height="32" rx="6" fill="rgba(239,68,68,0.3)" stroke="#EF4444"/>
+          <text x="370" y="52" text-anchor="middle" class="b">Austin</text>
+          <rect x="8" y="88" width="84" height="32" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="50" y="108" text-anchor="middle">"capital"</text>
+          <rect x="168" y="88" width="84" height="32" rx="6" fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.25)"/>
+          <text x="210" y="108" text-anchor="middle">say a capital</text>
+          <text x="440" y="34" text-anchor="end" class="r">output</text>
+          <text x="8" y="16">input</text>
+          <text x="210" y="16" text-anchor="middle">middle features</text>
+        </svg>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 8px;">
+        <div class="card"><h4>Multi-step reasoning</h4><p>Published circuit-tracing work (Anthropic, 2025) reports an intermediate "Texas" step on the way from Dallas to Austin, rather than only a memorized shortcut.</p></div>
+        <div class="card"><h4>Planning ahead</h4><p>The same research reports evidence that, when writing rhyming poetry, a model can pick a candidate rhyme word before writing the line that leads to it.</p></div>
+      </div>
+      <p class="note" style="margin-top:8px;">Diagram simplified. Real graphs have far more nodes.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — LIMITS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">LIMITS</div>
+      <h2>An Early-Stage Science</h2>
+      <p style="margin-bottom: 10px;">Promising, but honest about what it can't do yet.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Expensive to scale</h4><p>Training SAEs and tracing circuits on frontier-size models takes substantial compute and manual analysis.</p></div>
+        <div class="card"><h4>Features are incomplete</h4><p>Dictionaries found so far likely capture only part of what a model represents, and reconstruction is imperfect.</p></div>
+        <div class="card"><h4>Interpretations can mislead</h4><p>Human-assigned feature labels can be wrong or too neat. Attribution graphs explain some prompts, not all.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 10px;">
+        <div class="lbl acc" style="margin-bottom: 4px;">The right framing</div>
+        <p style="font-size:13px; color:rgba(248,250,252,0.8); line-height:1.45;">Interpretability <b style="color:#F8FAFC; font-weight:500;">complements</b> evals and red-teaming. It does not replace them.</p>
+      </div>
+      <div class="code-box" style="margin-top: 10px;">
+        <span class="com">// defense in depth</span><br>
+        <span class="ok">evals</span> + <span class="ok">red-teaming</span> + <span class="kw">interpretability</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(239,68,68,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">You can't secure what</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #F87171; margin-top: 8px;">you can't understand.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Features · SAEs · Steering · Circuits · Limits</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(239,68,68,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F87171;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

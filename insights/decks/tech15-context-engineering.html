@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Context Engineering — The Skill That Replaced Prompt Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #8B5CF6;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #8B5CF6 0%, rgba(139,92,246,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #A78BFA;
+    border: 1px solid rgba(139,92,246,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(139,92,246,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(139,92,246,0.07); border-color: rgba(139,92,246,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #A78BFA; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #A78BFA; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(167,139,250,0.7); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.4); color: #C4B5FD;
+  }
+
+  /* context window stack */
+  .ctx-window { border: 1px dashed rgba(167,139,250,0.5); border-radius: 10px; padding: 10px; background: rgba(139,92,246,0.04); }
+  .ctx-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .ctx-layer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; margin-bottom: 4px; border-radius: 5px;
+    background: rgba(139,92,246,0.12); border-left: 3px solid #8B5CF6;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12.5px; color: #F8FAFC;
+  }
+  .ctx-layer:last-child { margin-bottom: 0; }
+  .ctx-layer span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: rgba(248,250,252,0.5); }
+  .ctx-layer.l2 { background: rgba(139,92,246,0.17); }
+  .ctx-layer.l3 { background: rgba(139,92,246,0.22); }
+  .ctx-layer.l4 { background: rgba(139,92,246,0.27); }
+
+  /* anatomy bar */
+  .anat { display: flex; gap: 14px; margin-top: 6px; }
+  .anat-bar { width: 96px; flex-shrink: 0; display: flex; flex-direction: column; border: 1px solid rgba(248,250,252,0.12); border-radius: 8px; overflow: hidden; }
+  .anat-seg { display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F8FAFC; border-bottom: 1px solid #0B0F15; }
+  .anat-seg:last-child { border-bottom: none; }
+  .anat-labels { flex: 1; display: flex; flex-direction: column; }
+  .anat-label { display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid rgba(248,250,252,0.06); }
+  .anat-label:last-child { border-bottom: none; }
+  .anat-label b { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13.5px; color: #F8FAFC; }
+  .anat-label i { font-style: normal; font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.55); line-height: 1.3; }
+
+  /* lost in the middle chart */
+  .u-chart { display: flex; align-items: flex-end; gap: 5px; height: 70px; padding: 0 4px; }
+  .u-bar { flex: 1; background: linear-gradient(180deg, #8B5CF6, rgba(139,92,246,0.25)); border-radius: 3px 3px 0 0; }
+  .u-axis { display: flex; justify-content: space-between; margin-top: 6px; }
+
+  /* funnel */
+  .funnel-top { border: 1px solid rgba(248,250,252,0.12); border-radius: 8px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 5px; background: rgba(248,250,252,0.03); }
+  .dot-i { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(248,250,252,0.06); color: rgba(248,250,252,0.45); }
+  .dot-i.hit { background: rgba(139,92,246,0.25); color: #E9E1FF; border: 1px solid #8B5CF6; }
+
+  /* compress diagram */
+  .turns { display: flex; gap: 4px; }
+  .turn { flex: 1; height: 34px; border-radius: 4px; background: rgba(248,250,252,0.08); border: 1px solid rgba(248,250,252,0.12); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); }
+  .turn.sum { flex: 2.2; background: rgba(139,92,246,0.22); border-color: #8B5CF6; color: #E9E1FF; }
+  .turn.recent { background: rgba(248,250,252,0.14); color: #F8FAFC; }
+
+  .limit { position: relative; height: 14px; border-radius: 7px; background: rgba(248,250,252,0.07); overflow: hidden; }
+  .limit i { position: absolute; left: 0; top: 0; bottom: 0; width: 82%; background: linear-gradient(90deg, #8B5CF6, #F59E0B); }
+
+  /* agents */
+  .orch { align-self: center; width: 60%; text-align: center; padding: 9px 10px; border-radius: 8px; background: rgba(139,92,246,0.22); border: 1px solid #8B5CF6; }
+  .orch b { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #F8FAFC; display: block; }
+  .orch span { font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.6); }
+  .sub-row { display: flex; gap: 10px; }
+  .sub { flex: 1; border: 1px dashed rgba(167,139,250,0.55); border-radius: 8px; padding: 8px; text-align: center; background: rgba(139,92,246,0.04); }
+  .sub b { font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #F8FAFC; display: block; margin-bottom: 2px; }
+  .sub span { font-family: 'DM Sans', sans-serif; font-size: 11.5px; color: rgba(248,250,252,0.55); line-height: 1.3; display: block; }
+  .sub .win { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #A78BFA; margin-top: 4px; }
+  .updown { display: flex; gap: 10px; }
+  .updown div { flex: 1; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(167,139,250,0.85); padding: 5px 0; }
+
+  /* cache stack */
+  .cache-wrap { display: flex; gap: 10px; }
+  .cache-stack { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .cl { padding: 8px 10px; border-radius: 5px; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12.5px; color: #F8FAFC; display: flex; justify-content: space-between; align-items: center; }
+  .cl span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: rgba(248,250,252,0.55); }
+  .cl.stable { background: rgba(139,92,246,0.22); border-left: 3px solid #8B5CF6; }
+  .cl.dyn { background: rgba(248,250,252,0.05); border-left: 3px solid rgba(248,250,252,0.3); }
+  .cache-brace { width: 78px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
+  .brace { border-radius: 5px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; line-height: 1.3; }
+  .brace.c { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.45); color: #86EFAC; }
+  .brace.n { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.4); color: #FCD34D; }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #C4B5FD; letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">CONTEXT ENGINEERING</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">Context Engineering —<br>The Skill That Replaced<br>Prompt Engineering</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        The best prompt in the world can't rescue a model that's been handed the wrong information. What the model sees matters more than how you phrase the ask.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Select</span> · <span class="kw">Compress</span> · <span class="kw">Isolate</span> · <span class="kw">Persist</span> · <span class="kw">Cache</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — PROMPT VS CONTEXT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE SHIFT</div>
+      <h2>Prompt vs. Context</h2>
+      <div class="row" style="margin-top: 4px;">
+        <div class="card" style="flex:1;">
+          <div class="lbl" style="margin-bottom: 6px;">Prompt engineering</div>
+          <p style="font-size: 12.5px;">Wording <b style="color:#F8FAFC; font-weight:500;">one instruction</b> well. Phrasing, examples, tone.</p>
+        </div>
+        <div class="card accent" style="flex:1;">
+          <div class="lbl acc" style="margin-bottom: 6px;">Context engineering</div>
+          <p style="font-size: 12.5px;">Designing <b style="color:#F8FAFC; font-weight:500;">everything the model sees</b> at every step.</p>
+        </div>
+      </div>
+      <div class="arrow" style="margin-top: 6px;">↓ the model receives a context window made of ↓</div>
+      <div class="ctx-window">
+        <div class="ctx-head"><span class="lbl acc">Context window</span><span class="lbl">finite · every token counts</span></div>
+        <div class="ctx-layer">System prompt<span>role · rules</span></div>
+        <div class="ctx-layer">Tool definitions<span>what it can call</span></div>
+        <div class="ctx-layer l2">Retrieved documents<span>RAG · files</span></div>
+        <div class="ctx-layer l2">Memory<span>facts · prefs</span></div>
+        <div class="ctx-layer l3">Conversation history<span>prior turns</span></div>
+        <div class="ctx-layer l4">Tool results<span>latest outputs</span></div>
+      </div>
+      <p style="margin-top: 10px; font-size: 12.5px; color: rgba(248,250,252,0.6);">Your prompt is just one layer. The job is curating all six.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — ANATOMY ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">ANATOMY</div>
+      <h2>Anatomy of a Context Window</h2>
+      <p style="margin-bottom: 8px;">Where the tokens go in a typical agent call. Proportions vary widely by app.</p>
+      <div class="anat">
+        <div class="anat-bar" style="height: 300px;">
+          <div class="anat-seg" style="height: 10%; background: rgba(139,92,246,0.95);">10%</div>
+          <div class="anat-seg" style="height: 15%; background: rgba(139,92,246,0.78);">15%</div>
+          <div class="anat-seg" style="height: 35%; background: rgba(139,92,246,0.60);">35%</div>
+          <div class="anat-seg" style="height: 25%; background: rgba(139,92,246,0.42);">25%</div>
+          <div class="anat-seg" style="height: 15%; background: rgba(139,92,246,0.28);">15%</div>
+        </div>
+        <div class="anat-labels" style="height: 300px;">
+          <div class="anat-label" style="height: 10%;"><b>System instructions</b></div>
+          <div class="anat-label" style="height: 15%;"><b>Tools</b><i>Schemas &amp; descriptions</i></div>
+          <div class="anat-label" style="height: 35%;"><b>Retrieved knowledge</b><i>Docs, search hits, file contents</i></div>
+          <div class="anat-label" style="height: 25%;"><b>History</b><i>Prior turns &amp; tool results</i></div>
+          <div class="anat-label" style="height: 15%;"><b>Current task</b><i>The actual ask</i></div>
+        </div>
+      </div>
+      <p style="margin-top: 10px; font-size: 12px; color: rgba(248,250,252,0.5);"><span class="mono" style="font-size: 11px; color:#A78BFA;">ILLUSTRATIVE</span> &nbsp;Not measured data. Point: the task itself is often the smallest slice.</p>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — CONTEXT ROT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">THE PROBLEM</div>
+      <h2>Context Rot: More Tokens ≠ Better Answers</h2>
+      <p style="margin-bottom: 10px;">Long contexts degrade. Models don't use every token equally well.</p>
+      <div class="card">
+        <div class="lbl acc" style="margin-bottom: 8px;">Lost in the middle · attention by position (conceptual)</div>
+        <div class="u-chart">
+          <div class="u-bar" style="height:95%"></div><div class="u-bar" style="height:80%"></div><div class="u-bar" style="height:58%"></div><div class="u-bar" style="height:40%"></div><div class="u-bar" style="height:30%"></div><div class="u-bar" style="height:26%"></div><div class="u-bar" style="height:26%"></div><div class="u-bar" style="height:32%"></div><div class="u-bar" style="height:44%"></div><div class="u-bar" style="height:62%"></div><div class="u-bar" style="height:82%"></div><div class="u-bar" style="height:96%"></div>
+        </div>
+        <div class="u-axis"><span class="lbl">start</span><span class="lbl">middle</span><span class="lbl">end</span></div>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 10px;">
+        <div class="card"><h4>Lost in the middle</h4><p>Facts buried mid-context are recalled less reliably than those at the start or end.</p></div>
+        <div class="card"><h4>Distraction</h4><p>Irrelevant content competes for attention and pulls answers off-target.</p></div>
+        <div class="card"><h4>Contradictions</h4><p>Stale or conflicting passages leave the model guessing which to trust.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — SELECT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">STRATEGY 1 · SELECT</div>
+      <h2>Retrieve Only What's Relevant</h2>
+      <p style="margin-bottom: 10px;">Don't preload everything. Pull in what this step needs, when it needs it.</p>
+      <div class="lbl" style="margin-bottom: 5px;">Everything available</div>
+      <div class="funnel-top">
+        <span class="dot-i">doc-01</span><span class="dot-i hit">doc-02</span><span class="dot-i">doc-03</span><span class="dot-i">doc-04</span><span class="dot-i hit">doc-05</span><span class="dot-i">doc-06</span><span class="dot-i">tool-a</span><span class="dot-i">tool-b</span><span class="dot-i hit">tool-c</span><span class="dot-i">tool-d</span><span class="dot-i">doc-07</span><span class="dot-i">doc-08</span>
+      </div>
+      <div class="arrow">↓ select by relevance ↓</div>
+      <div class="lbl acc" style="margin-bottom: 5px;">Enters the context window</div>
+      <div class="card accent" style="display:flex; gap:6px; padding: 10px 12px;">
+        <span class="chip">doc-02</span><span class="chip">doc-05</span><span class="chip">tool-c</span>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 12px;">
+        <div class="card"><h4>RAG</h4><p>Embed and search a knowledge base; inject only the top matches.</p></div>
+        <div class="card"><h4>Tool search</h4><p>With many tools, load definitions on demand instead of listing them all up front.</p></div>
+        <div class="card"><h4>Just-in-time loading</h4><p>Keep lightweight references (paths, IDs, queries) and fetch the content only when needed.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — COMPRESS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">STRATEGY 2 · COMPRESS</div>
+      <h2>Keep the Signal, Drop the Bulk</h2>
+      <p style="margin-bottom: 10px;">Long-running work fills the window. Shrink what's already there.</p>
+      <div class="lbl" style="margin-bottom: 5px;">Before · near the limit</div>
+      <div class="limit"><i></i></div>
+      <div class="turns" style="margin-top: 8px;">
+        <div class="turn">T1</div><div class="turn">T2</div><div class="turn">T3</div><div class="turn">T4</div><div class="turn recent">T5</div><div class="turn recent">T6</div>
+      </div>
+      <div class="arrow" style="margin: 2px 0;">↓ compaction ↓</div>
+      <div class="lbl acc" style="margin-bottom: 5px;">After · room to keep working</div>
+      <div class="turns">
+        <div class="turn sum">summary of T1–T4</div><div class="turn recent">T5</div><div class="turn recent">T6</div>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 14px;">
+        <div class="card"><h4>Summarize old turns</h4><p>Replace early conversation with a concise recap of decisions and open items.</p></div>
+        <div class="card"><h4>Trim tool outputs</h4><p>Once a result has been used, clear or truncate the raw payload.</p></div>
+        <div class="card accent"><h4>Compaction near the limit</h4><p>Summarize the whole session, then continue in a fresh window seeded with that summary.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — ISOLATE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">STRATEGY 3 · ISOLATE</div>
+      <h2>Give Each Task Its Own Clean Window</h2>
+      <p style="margin-bottom: 12px;">Sub-agents do the noisy work in their own context and hand back only the result.</p>
+      <div class="orch"><b>Orchestrator</b><span>Small, focused context</span></div>
+      <div class="updown"><div>↓ task</div><div>↓ task</div><div>↓ task</div></div>
+      <div class="sub-row">
+        <div class="sub"><b>Sub-agent A</b><span>Searches docs</span><div class="win">own window</div></div>
+        <div class="sub"><b>Sub-agent B</b><span>Reads codebase</span><div class="win">own window</div></div>
+        <div class="sub"><b>Sub-agent C</b><span>Runs analysis</span><div class="win">own window</div></div>
+      </div>
+      <div class="updown"><div>↑ summary</div><div>↑ summary</div><div>↑ summary</div></div>
+      <div class="col" style="gap: 8px; margin-top: 6px;">
+        <div class="card"><h4>Why it works</h4><p>Thousands of tokens of exploration stay in the sub-agent. The orchestrator receives a short, distilled answer.</p></div>
+        <div class="card"><h4>The trade-off</h4><p>Multi-agent setups use more total tokens and add coordination overhead. Use them where the work is separable.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — PERSIST ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">STRATEGY 4 · PERSIST</div>
+      <h2>Memory Outside the Window</h2>
+      <p style="margin-bottom: 12px;">The window resets. External memory lets agents survive across sessions.</p>
+      <div class="row" style="align-items: stretch;">
+        <div class="card" style="flex:1; text-align:center;">
+          <div class="lbl">Session 1</div>
+          <p style="font-size: 12px; margin-top: 4px;">Work, decide, learn</p>
+        </div>
+        <div class="arrow" style="align-self:center; padding:0;">→</div>
+        <div class="card accent" style="flex:1.1; text-align:center;">
+          <div class="lbl acc">External store</div>
+          <p style="font-size: 12px; margin-top: 4px;">Notes · files · vectors</p>
+        </div>
+        <div class="arrow" style="align-self:center; padding:0;">→</div>
+        <div class="card" style="flex:1; text-align:center;">
+          <div class="lbl">Session 2</div>
+          <p style="font-size: 12px; margin-top: 4px;">Reads, continues</p>
+        </div>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 14px;">
+        <div class="card"><h4>Notes files</h4><p>The agent writes progress, decisions and TODOs to a file, then re-reads it later.</p></div>
+        <div class="card"><h4>Scratchpads</h4><p>Working state saved outside the window so long tasks aren't lost to compaction.</p></div>
+        <div class="card"><h4>Vector memory</h4><p>Past facts and preferences embedded and recalled by similarity, via the Select step.</p></div>
+      </div>
+      <div class="code-box" style="margin-top: 12px;">
+        <span class="com">// persist → select</span><br>
+        write <span class="kw">NOTES.md</span> now · read it back <span class="kw">when needed</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — CACHING ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">CACHING &amp; COST</div>
+      <h2>Order Matters: Stable First</h2>
+      <p style="margin-bottom: 12px;">Prompt caching reuses an identical prefix across calls. Put what never changes at the top.</p>
+      <div class="cache-wrap">
+        <div class="cache-stack">
+          <div class="cl stable">System prompt<span>static</span></div>
+          <div class="cl stable">Tool definitions<span>static</span></div>
+          <div class="cl stable">Reference docs<span>rarely changes</span></div>
+          <div class="cl dyn">Conversation history<span>grows</span></div>
+          <div class="cl dyn">Current user message<span>new every call</span></div>
+        </div>
+        <div class="cache-brace">
+          <div class="brace c" style="flex: 3;">STABLE PREFIX<br>cache hit</div>
+          <div class="brace n" style="flex: 2;">DYNAMIC<br>fresh tokens</div>
+        </div>
+      </div>
+      <div class="col" style="gap: 8px; margin-top: 14px;">
+        <div class="card accent"><h4>Why it pays off</h4><p>Cached prefix tokens are cheaper to read and faster to process than fresh ones.</p></div>
+        <div class="card"><h4>Exact-prefix matching</h4><p>Change one early token and everything after it misses the cache. A timestamp in the system prompt can quietly break it.</p></div>
+      </div>
+      <div class="code-box" style="margin-top: 12px;">
+        <span class="com">// rule</span><br>
+        <span class="ok">static → top</span> · <span class="kw">dynamic → bottom</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(139,92,246,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">The model is only as smart as</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #A78BFA; margin-top: 8px;">the context you give it.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Select · Compress · Isolate · Persist · Cache</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(139,92,246,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #A78BFA;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

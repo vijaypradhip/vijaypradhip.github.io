@@ -1,0 +1,13 @@
+# Vijay Pradeep — Applied AI Solution Architect
+
+Personal site: services, industries, experience and an **Insights** library of visual deep dives on production AI.
+
+Live at https://vijaypradhip.github.io/
+
+## Updating the Insights library
+1. Save the new carousel HTML (and PDF) in the carousels folder.
+2. Add a row for it to `DECKS` in `tools/build_insights.py`.
+3. Run `python tools/build_insights.py`, then with a local server on port 8765 run `python tools/make_thumbs.py`.
+4. Commit and push.
+
+Static HTML/CSS/JS, no build step.

@@ -1,0 +1,1079 @@
+<title>Day 14 - AI Observability</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #8B5CF6;
+    --accent-light: #A78BFA;
+    --text: #E2E8F0;
+    --text-dim: #94A3B8;
+    --text-muted: #64748B;
+    --surface: #141922;
+    --surface-light: #1E2530;
+    --border: #1E293B;
+    --green: #10B981;
+    --red: #EF4444;
+    --amber: #F59E0B;
+    --blue: #3B82F6;
+    --cyan: #06B6D4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .carousel-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding: 32px;
+    justify-content: center;
+    background: #060810;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .slide-content {
+    padding: 40px 36px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* === SLIDE 1: COVER === */
+  .slide-1 .slide-content {
+    justify-content: center;
+    gap: 24px;
+  }
+  .slide-1 h1 {
+    font-size: 32px;
+    margin-top: 16px;
+  }
+  .slide-1 .subtitle {
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .slide-1 .author-block {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slide-1 .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6D28D9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+  }
+  .slide-1 .author-info .name {
+    font-weight: 500;
+    font-size: 14px;
+    color: #fff;
+  }
+  .slide-1 .author-info .role {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* === SLIDE 2: ICEBERG === */
+  .slide-2 .slide-content { gap: 20px; }
+  .slide-2 h2 { font-size: 26px; }
+  .slide-2 .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .slide-2 .stat-pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    min-width: 52px;
+  }
+  .iceberg-visual {
+    flex: 1;
+    position: relative;
+    min-height: 200px;
+  }
+  .waterline {
+    position: absolute;
+    top: 30%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  }
+  .waterline-label {
+    position: absolute;
+    top: 28%;
+    right: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    transform: translateY(-100%);
+  }
+  .iceberg-top {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 40px solid transparent;
+    border-right: 40px solid transparent;
+    border-bottom: 60px solid var(--surface-light);
+  }
+  .iceberg-bottom {
+    position: absolute;
+    top: 32%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 120px solid transparent;
+    border-right: 120px solid transparent;
+    border-top: 180px solid var(--accent);
+    opacity: 0.3;
+  }
+  .failure-item {
+    position: absolute;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .failure-visible {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--green);
+  }
+  .failure-silent {
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--accent-light);
+  }
+
+  /* === SLIDE 3: PREDICTION DISTRIBUTION === */
+  .slide-3 .slide-content { gap: 16px; }
+  .slide-3 h2 { font-size: 22px; }
+  .metric-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .histogram-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 16px;
+    background: var(--surface);
+    border-radius: 8px;
+  }
+  .histogram-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 120px;
+    padding: 0 8px;
+  }
+  .hist-bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .hist-bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+  }
+  .hist-bar.baseline { background: var(--text-muted); opacity: 0.5; }
+  .hist-bar.shifted { background: var(--accent); }
+  .hist-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 8px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .hist-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .callout-box {
+    background: rgba(139, 92, 246, 0.1);
+    border-left: 3px solid var(--accent);
+    padding: 12px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* === SLIDE 4: CALIBRATION === */
+  .slide-4 .slide-content { gap: 16px; }
+  .slide-4 h2 { font-size: 22px; }
+  .calibration-chart {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+  }
+  .cal-svg { width: 100%; height: 100%; }
+
+  /* === SLIDE 5: PSI HEATMAP === */
+  .slide-5 .slide-content { gap: 14px; }
+  .slide-5 h2 { font-size: 22px; }
+  .psi-grid {
+    display: grid;
+    grid-template-columns: 100px repeat(6, 1fr);
+    gap: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  .psi-header {
+    color: var(--text-muted);
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 10px;
+  }
+  .psi-feature {
+    color: var(--text-dim);
+    padding: 6px 8px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+  }
+  .psi-cell {
+    padding: 8px 4px;
+    text-align: center;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .psi-low { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .psi-med { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+  .psi-high { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+  .psi-crit { background: rgba(239, 68, 68, 0.35); color: var(--red); }
+  .psi-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .psi-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .incident-box {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .incident-box strong { color: var(--red); }
+
+  /* === SLIDE 6: SLICE PERFORMANCE === */
+  .slide-6 .slide-content { gap: 14px; }
+  .slide-6 h2 { font-size: 22px; }
+  .slice-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+  .slice-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slice-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 120px;
+    text-align: right;
+  }
+  .slice-bar-track {
+    flex: 1;
+    height: 24px;
+    background: var(--surface);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .slice-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .slice-bar-fill.good { background: linear-gradient(90deg, rgba(16,185,129,0.3), rgba(16,185,129,0.6)); }
+  .slice-bar-fill.warn { background: linear-gradient(90deg, rgba(245,158,11,0.3), rgba(245,158,11,0.6)); }
+  .slice-bar-fill.bad { background: linear-gradient(90deg, rgba(239,68,68,0.3), rgba(239,68,68,0.6)); }
+  .threshold-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--red);
+    opacity: 0.6;
+  }
+
+  /* === SLIDE 7: LATENCY === */
+  .slide-7 .slide-content { gap: 14px; }
+  .slide-7 h2 { font-size: 22px; }
+  .latency-chart {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  .latency-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .latency-stat {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+  }
+  .latency-stat .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #fff;
+  }
+  .latency-stat .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .latency-stat.alert .value { color: var(--red); }
+
+  /* === SLIDE 8: DASHBOARD === */
+  .slide-8 .slide-content { gap: 12px; padding: 32px 28px; }
+  .slide-8 h2 { font-size: 22px; }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+  }
+  .dash-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .dash-panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .dash-panel-content {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .mini-bar {
+    flex: 1;
+    border-radius: 2px 2px 0 0;
+    min-height: 3px;
+  }
+  .mini-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .dash-timeline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+  }
+  .dash-alert-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .alert-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dash-heatmap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .heatmap-cell {
+    border-radius: 2px;
+  }
+  .dash-latency-content {
+    flex: 1;
+    position: relative;
+  }
+
+  /* === SLIDE 9: CTA === */
+  .slide-9 .slide-content {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+  }
+  .slide-9 h2 {
+    font-size: 26px;
+    line-height: 1.35;
+    max-width: 420px;
+  }
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+  }
+  .divider-line {
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+</style>
+
+<div class="carousel-container">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide slide-1">
+    <div class="slide-content">
+      <span class="tag">AI OBSERVABILITY</span>
+      <h1>The AI Dashboard That Saved Us From 3 Silent Failures</h1>
+      <p class="subtitle">What we monitor &mdash; and what we almost missed.</p>
+      <div class="author-block">
+        <div class="author-avatar">VP</div>
+        <div class="author-info">
+          <div class="name">Vijay Pradeep</div>
+          <div class="role">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">1 / 9</span>
+  </div>
+
+  <!-- SLIDE 2: THE INVISIBLE PROBLEM -->
+  <div class="slide slide-2">
+    <div class="slide-content">
+      <span class="tag">THE INVISIBLE PROBLEM</span>
+      <h2>Models don't crash.<br>They degrade.</h2>
+      <div class="stat-row">
+        <span class="stat-pct" style="color:var(--green)">20%</span>
+        <span style="color:var(--text-dim);font-size:14px">of AI failures caught by traditional monitoring<br><span class="mono" style="font-size:11px;color:var(--text-muted)">uptime, latency, error rates</span></span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-pct" style="color:var(--red)">80%</span>
+        <span style="color:var(--text-dim);font-size:14px">are <strong style="color:#fff">silent</strong>: accuracy drift, bias creep, data distribution shift</span>
+      </div>
+      <div class="iceberg-visual">
+        <div class="waterline-label">WATERLINE</div>
+        <div class="waterline"></div>
+        <div class="iceberg-top"></div>
+        <div class="iceberg-bottom"></div>
+        <span class="failure-item failure-visible" style="top:12%;left:12%">500 errors</span>
+        <span class="failure-item failure-visible" style="top:20%;left:58%">Timeouts</span>
+        <span class="failure-item failure-silent" style="top:45%;left:8%">Accuracy drift</span>
+        <span class="failure-item failure-silent" style="top:55%;left:50%">Bias creep</span>
+        <span class="failure-item failure-silent" style="top:65%;left:15%">Feature drift</span>
+        <span class="failure-item failure-silent" style="top:75%;left:45%">Distribution shift</span>
+        <span class="failure-item failure-silent" style="top:58%;right:8%">Stale embeddings</span>
+      </div>
+    </div>
+    <span class="slide-counter">2 / 9</span>
+  </div>
+
+  <!-- SLIDE 3: PREDICTION DISTRIBUTION -->
+  <div class="slide slide-3">
+    <div class="slide-content">
+      <span class="metric-label">METRIC 1</span>
+      <h2>Prediction Distribution</h2>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.5">Track the distribution of your model's outputs over time. Sudden shifts signal something changed upstream.</p>
+      <div class="histogram-container">
+        <div class="hist-legend">
+          <span><span class="legend-dot" style="background:var(--text-muted);opacity:0.5"></span>Baseline (22%)</span>
+          <span><span class="legend-dot" style="background:var(--accent)"></span>Current (41%)</span>
+        </div>
+        <div class="histogram-row">
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:15%"></div>
+            <div class="hist-bar baseline" style="height:30%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:25%"></div>
+            <div class="hist-bar baseline" style="height:55%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:40%"></div>
+            <div class="hist-bar baseline" style="height:85%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:55%"></div>
+            <div class="hist-bar baseline" style="height:100%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:75%"></div>
+            <div class="hist-bar baseline" style="height:70%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:100%"></div>
+            <div class="hist-bar baseline" style="height:40%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:90%"></div>
+            <div class="hist-bar baseline" style="height:20%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:60%"></div>
+            <div class="hist-bar baseline" style="height:10%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:30%"></div>
+            <div class="hist-bar baseline" style="height:5%"></div>
+          </div>
+          <div class="hist-bar-group">
+            <div class="hist-bar shifted" style="height:12%"></div>
+            <div class="hist-bar baseline" style="height:3%"></div>
+          </div>
+        </div>
+        <div class="hist-labels">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+      </div>
+      <div class="callout-box">
+        A patient triage model flagging <strong style="color:#fff">22% high-risk</strong> suddenly flagged <strong style="color:var(--accent)">41%</strong>. The distribution shift caught a data pipeline change before it overwhelmed the ICU.
+      </div>
+    </div>
+    <span class="slide-counter">3 / 9</span>
+  </div>
+
+  <!-- SLIDE 4: CONFIDENCE CALIBRATION -->
+  <div class="slide slide-4">
+    <div class="slide-content">
+      <span class="metric-label">METRIC 2</span>
+      <h2>Confidence Calibration</h2>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.5">Is the model's confidence reliable? Plot predicted probability vs actual outcome rate.</p>
+      <div class="calibration-chart">
+        <svg class="cal-svg" viewBox="0 0 420 280">
+          <!-- Grid -->
+          <defs>
+            <pattern id="grid" width="42" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 42 0 L 0 0 0 28" fill="none" stroke="#1E293B" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="280" fill="url(#grid)"/>
+          <!-- Perfect calibration (diagonal) -->
+          <line x1="0" y1="280" x2="420" y2="0" stroke="#64748B" stroke-width="1" stroke-dasharray="6,4"/>
+          <text x="310" y="65" font-family="IBM Plex Mono" font-size="10" fill="#64748B">Perfect</text>
+          <!-- Well-calibrated line -->
+          <polyline points="0,280 42,255 84,228 126,198 168,170 210,142 252,112 294,84 336,55 378,28 420,2"
+            fill="none" stroke="#10B981" stroke-width="2"/>
+          <text x="360" y="18" font-family="IBM Plex Mono" font-size="10" fill="#10B981">Week 1</text>
+          <!-- Overconfident curve -->
+          <polyline points="0,280 42,265 84,250 126,238 168,225 210,208 252,175 294,130 336,75 378,35 420,10"
+            fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="345" y="50" font-family="IBM Plex Mono" font-size="10" fill="#EF4444">Week 8</text>
+          <!-- Shaded overconfidence area -->
+          <path d="M168,170 L168,225 210,208 210,142 Z" fill="rgba(239,68,68,0.1)"/>
+          <path d="M252,112 L252,175 294,130 294,84 Z" fill="rgba(239,68,68,0.1)"/>
+          <path d="M336,55 L336,75 378,35 378,28 Z" fill="rgba(239,68,68,0.1)"/>
+          <!-- Axis labels -->
+          <text x="210" y="275" font-family="IBM Plex Mono" font-size="10" fill="#64748B" text-anchor="middle">Predicted Probability</text>
+          <text x="8" y="14" font-family="IBM Plex Mono" font-size="10" fill="#64748B">Actual Rate</text>
+          <!-- Annotation -->
+          <rect x="140" y="190" width="148" height="32" rx="4" fill="rgba(239,68,68,0.15)" stroke="rgba(239,68,68,0.3)" stroke-width="1"/>
+          <text x="148" y="204" font-family="IBM Plex Mono" font-size="10" fill="#EF4444">Overconfident zone</text>
+          <text x="148" y="216" font-family="IBM Plex Mono" font-size="9" fill="#94A3B8">Model says 80%, actual 62%</text>
+        </svg>
+      </div>
+      <div class="callout-box">
+        When the calibration curve bends below the diagonal, your model is <strong style="color:var(--red)">overconfident</strong> &mdash; it says 80% but delivers 62%.
+      </div>
+    </div>
+    <span class="slide-counter">4 / 9</span>
+  </div>
+
+  <!-- SLIDE 5: FEATURE DRIFT (PSI) -->
+  <div class="slide slide-5">
+    <div class="slide-content">
+      <span class="metric-label">METRIC 3</span>
+      <h2>Feature Drift (PSI)</h2>
+      <p style="font-size:13px;color:var(--text-dim);line-height:1.5">Population Stability Index per feature. When input distributions shift, predictions follow.</p>
+      <div class="psi-grid">
+        <div class="psi-header"></div>
+        <div class="psi-header">W1</div>
+        <div class="psi-header">W2</div>
+        <div class="psi-header">W3</div>
+        <div class="psi-header">W4</div>
+        <div class="psi-header">W5</div>
+        <div class="psi-header">W6</div>
+
+        <div class="psi-feature">age</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.04</div>
+        <div class="psi-cell psi-low">0.03</div>
+
+        <div class="psi-feature">bmi</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-med">0.12</div>
+        <div class="psi-cell psi-med">0.15</div>
+        <div class="psi-cell psi-low">0.04</div>
+
+        <div class="psi-feature">hospital_cd</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-high">0.31</div>
+        <div class="psi-cell psi-crit">0.58</div>
+        <div class="psi-cell psi-crit">0.72</div>
+
+        <div class="psi-feature">lab_result</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.04</div>
+        <div class="psi-cell psi-low">0.05</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-low">0.02</div>
+
+        <div class="psi-feature">diagnosis_grp</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-high">0.24</div>
+        <div class="psi-cell psi-crit">0.45</div>
+        <div class="psi-cell psi-crit">0.61</div>
+
+        <div class="psi-feature">medication</div>
+        <div class="psi-cell psi-low">0.01</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-low">0.02</div>
+        <div class="psi-cell psi-low">0.04</div>
+        <div class="psi-cell psi-low">0.03</div>
+        <div class="psi-cell psi-low">0.05</div>
+      </div>
+      <div class="psi-legend">
+        <span><span class="psi-legend-swatch" style="background:rgba(16,185,129,0.4)"></span>&lt;0.1 Stable</span>
+        <span><span class="psi-legend-swatch" style="background:rgba(245,158,11,0.4)"></span>0.1-0.2 Minor</span>
+        <span><span class="psi-legend-swatch" style="background:rgba(239,68,68,0.35)"></span>0.2-0.4 Major</span>
+        <span><span class="psi-legend-swatch" style="background:rgba(239,68,68,0.55)"></span>&gt;0.4 Critical</span>
+      </div>
+      <div class="incident-box">
+        <strong>Incident:</strong> A hospital code remapping in W4 broke <code style="color:var(--accent-light)">hospital_cd</code> and <code style="color:var(--accent-light)">diagnosis_grp</code>. PSI caught it before patient impact.
+      </div>
+    </div>
+    <span class="slide-counter">5 / 9</span>
+  </div>
+
+  <!-- SLIDE 6: SLICE PERFORMANCE -->
+  <div class="slide slide-6">
+    <div class="slide-content">
+      <span class="metric-label">METRIC 4</span>
+      <h2>Slice Performance</h2>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.5;margin-bottom:4px">Overall accuracy is meaningless. Break it down.</p>
+      <div class="slice-bars">
+        <div class="slice-row">
+          <span class="slice-label">Overall</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:94%">94%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Region: West</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:96%">96%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Region: East</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:93%">93%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Dept: Cardio</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:91%">91%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Dept: Oncology</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill warn" style="width:87%">87%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Age: 18-40</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:95%">95%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label">Age: 40-70</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill good" style="width:93%">93%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+        <div class="slice-row">
+          <span class="slice-label" style="color:var(--red)">Age: 70+</span>
+          <div class="slice-bar-track">
+            <div class="slice-bar-fill bad" style="width:78%">78%</div>
+            <div class="threshold-line" style="left:85%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout-box" style="border-left-color:var(--red)">
+        94% overall accuracy masked a <strong style="color:var(--red)">78% failure rate</strong> for patients over 70 &mdash; the highest-risk cohort.
+      </div>
+    </div>
+    <span class="slide-counter">6 / 9</span>
+  </div>
+
+  <!-- SLIDE 7: LATENCY PERCENTILES -->
+  <div class="slide slide-7">
+    <div class="slide-content">
+      <span class="metric-label">METRIC 5</span>
+      <h2>Latency Percentiles</h2>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.5">P50 latency is a lie. Track P95 and P99.</p>
+      <div class="latency-stats">
+        <div class="latency-stat">
+          <div class="value">120<span style="font-size:14px;color:var(--text-muted)">ms</span></div>
+          <div class="label">P50</div>
+        </div>
+        <div class="latency-stat">
+          <div class="value" style="color:var(--amber)">890<span style="font-size:14px;color:var(--text-muted)">ms</span></div>
+          <div class="label">P95</div>
+        </div>
+        <div class="latency-stat alert">
+          <div class="value">2.3<span style="font-size:14px;color:var(--text-muted)">s</span></div>
+          <div class="label">P99</div>
+        </div>
+      </div>
+      <div class="latency-chart">
+        <svg viewBox="0 0 440 200" style="width:100%;height:100%">
+          <!-- Distribution curve -->
+          <defs>
+            <linearGradient id="latGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+              <stop offset="50%" stop-color="#10B981" stop-opacity="0.15"/>
+              <stop offset="85%" stop-color="#F59E0B" stop-opacity="0.15"/>
+              <stop offset="95%" stop-color="#EF4444" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <!-- Area under curve -->
+          <path d="M0,180 C20,178 40,170 60,155 C80,135 100,100 120,60 C140,30 160,15 180,10 C200,15 220,40 240,80 C260,120 280,145 300,160 C320,168 340,172 360,175 C380,177 400,178 420,179 L420,180 Z"
+            fill="url(#latGrad)" stroke="none"/>
+          <!-- Curve outline -->
+          <path d="M0,180 C20,178 40,170 60,155 C80,135 100,100 120,60 C140,30 160,15 180,10 C200,15 220,40 240,80 C260,120 280,145 300,160 C320,168 340,172 360,175 C380,177 400,178 420,179"
+            fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <!-- P50 line -->
+          <line x1="180" y1="0" x2="180" y2="180" stroke="#10B981" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="175" y="195" font-family="IBM Plex Mono" font-size="10" fill="#10B981" text-anchor="middle">P50</text>
+          <text x="175" y="192" font-family="IBM Plex Mono" font-size="9" fill="#10B981" text-anchor="middle" dy="-180">120ms</text>
+          <!-- P95 line -->
+          <line x1="340" y1="0" x2="340" y2="180" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="340" y="195" font-family="IBM Plex Mono" font-size="10" fill="#F59E0B" text-anchor="middle">P95</text>
+          <!-- P99 line -->
+          <line x1="400" y1="0" x2="400" y2="180" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="400" y="195" font-family="IBM Plex Mono" font-size="10" fill="#EF4444" text-anchor="middle">P99</text>
+          <!-- Timeout zone -->
+          <rect x="380" y="0" width="60" height="180" fill="rgba(239,68,68,0.06)"/>
+          <text x="410" y="14" font-family="IBM Plex Mono" font-size="9" fill="#EF4444" text-anchor="middle">TIMEOUT</text>
+        </svg>
+      </div>
+      <div class="callout-box" style="border-left-color:var(--amber)">
+        Average 120ms hid a <strong style="color:var(--red)">2.3s P99 tail</strong> causing timeouts for 1% of users. Nobody noticed until we added percentile tracking.
+      </div>
+    </div>
+    <span class="slide-counter">7 / 9</span>
+  </div>
+
+  <!-- SLIDE 8: DASHBOARD LAYOUT -->
+  <div class="slide slide-8">
+    <div class="slide-content">
+      <span class="metric-label">PUTTING IT TOGETHER</span>
+      <h2>The Observability Dashboard</h2>
+      <div class="dashboard-grid">
+        <!-- Panel 1: Prediction Distribution -->
+        <div class="dash-panel">
+          <div class="dash-panel-title">Prediction Distribution</div>
+          <div class="dash-panel-content">
+            <div class="mini-bar" style="height:30%;background:var(--text-muted);opacity:0.4"></div>
+            <div class="mini-bar" style="height:55%;background:var(--text-muted);opacity:0.4"></div>
+            <div class="mini-bar" style="height:75%;background:var(--text-muted);opacity:0.4"></div>
+            <div class="mini-bar" style="height:90%;background:var(--text-muted);opacity:0.4"></div>
+            <div class="mini-bar" style="height:70%;background:var(--accent);opacity:0.6"></div>
+            <div class="mini-bar" style="height:100%;background:var(--accent);opacity:0.6"></div>
+            <div class="mini-bar" style="height:85%;background:var(--accent);opacity:0.6"></div>
+            <div class="mini-bar" style="height:55%;background:var(--accent);opacity:0.6"></div>
+            <div class="mini-bar" style="height:30%;background:var(--accent);opacity:0.6"></div>
+            <div class="mini-bar" style="height:15%;background:var(--accent);opacity:0.4"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:var(--text-muted)">
+            <span>Baseline</span><span style="color:var(--accent)">Shifted +25%</span>
+          </div>
+        </div>
+
+        <!-- Panel 2: Drift Alerts -->
+        <div class="dash-panel">
+          <div class="dash-panel-title">Drift Alerts</div>
+          <div class="dash-timeline">
+            <div class="dash-alert-row">
+              <div class="alert-dot" style="background:var(--green)"></div>
+              <span style="color:var(--text-muted)">Mon</span>
+              <span style="color:var(--text-dim)">All clear</span>
+            </div>
+            <div class="dash-alert-row">
+              <div class="alert-dot" style="background:var(--green)"></div>
+              <span style="color:var(--text-muted)">Tue</span>
+              <span style="color:var(--text-dim)">All clear</span>
+            </div>
+            <div class="dash-alert-row">
+              <div class="alert-dot" style="background:var(--amber)"></div>
+              <span style="color:var(--text-muted)">Wed</span>
+              <span style="color:var(--amber)">PSI warning: bmi</span>
+            </div>
+            <div class="dash-alert-row">
+              <div class="alert-dot" style="background:var(--red)"></div>
+              <span style="color:var(--text-muted)">Thu</span>
+              <span style="color:var(--red)">PSI critical: hospital_cd</span>
+            </div>
+            <div class="dash-alert-row">
+              <div class="alert-dot" style="background:var(--red)"></div>
+              <span style="color:var(--text-muted)">Fri</span>
+              <span style="color:var(--red)">PSI critical: diagnosis_grp</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Slice Performance -->
+        <div class="dash-panel">
+          <div class="dash-panel-title">Slice Performance</div>
+          <div class="dash-heatmap">
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.4)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.5)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.35)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.45)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.3)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.5)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.4)"></div>
+            <div class="heatmap-cell" style="background:rgba(245,158,11,0.4)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.3)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.45)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.35)"></div>
+            <div class="heatmap-cell" style="background:rgba(245,158,11,0.35)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.4)"></div>
+            <div class="heatmap-cell" style="background:rgba(16,185,129,0.5)"></div>
+            <div class="heatmap-cell" style="background:rgba(245,158,11,0.4)"></div>
+            <div class="heatmap-cell" style="background:rgba(239,68,68,0.3)"></div>
+            <div class="heatmap-cell" style="background:rgba(239,68,68,0.45)"></div>
+            <div class="heatmap-cell" style="background:rgba(239,68,68,0.35)"></div>
+            <div class="heatmap-cell" style="background:rgba(245,158,11,0.35)"></div>
+            <div class="heatmap-cell" style="background:rgba(239,68,68,0.5)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px;color:var(--text-muted)">
+            <span>West East Central North South</span>
+          </div>
+        </div>
+
+        <!-- Panel 4: Latency -->
+        <div class="dash-panel">
+          <div class="dash-panel-title">Latency Percentiles</div>
+          <div class="dash-latency-content">
+            <svg viewBox="0 0 200 100" style="width:100%;height:100%">
+              <path d="M0,90 C15,88 30,82 45,70 C60,55 75,35 90,18 C105,10 115,8 120,8 C135,12 150,35 165,60 C180,75 190,82 200,88"
+                fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+              <path d="M0,90 C15,88 30,82 45,70 C60,55 75,35 90,18 C105,10 115,8 120,8 C135,12 150,35 165,60 C180,75 190,82 200,88 L200,95 L0,95 Z"
+                fill="var(--accent)" opacity="0.1"/>
+              <line x1="120" y1="0" x2="120" y2="95" stroke="#10B981" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="175" y1="0" x2="175" y2="95" stroke="#F59E0B" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="192" y1="0" x2="192" y2="95" stroke="#EF4444" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <text x="120" y="98" font-family="IBM Plex Mono" font-size="7" fill="#10B981" text-anchor="middle">P50</text>
+              <text x="175" y="98" font-family="IBM Plex Mono" font-size="7" fill="#F59E0B" text-anchor="middle">P95</text>
+              <text x="192" y="98" font-family="IBM Plex Mono" font-size="7" fill="#EF4444" text-anchor="middle">P99</text>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:9px">
+            <span style="color:var(--green)">120ms</span>
+            <span style="color:var(--amber)">890ms</span>
+            <span style="color:var(--red)">2.3s</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px;font-family:'IBM Plex Mono'">Four panels. Five metrics. Zero silent failures.</p>
+    </div>
+    <span class="slide-counter">8 / 9</span>
+  </div>
+
+  <!-- SLIDE 9: CTA -->
+  <div class="slide slide-9">
+    <div class="slide-content">
+      <span class="tag">AI OBSERVABILITY</span>
+      <div class="divider-line"></div>
+      <h2>"If you can't see what your model is doing in production, you're not operating AI &mdash; you're hoping."</h2>
+      <div class="divider-line"></div>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.6;max-width:380px">5 metrics. 1 dashboard.<br>The difference between monitoring and observability.</p>
+      <div class="author-block" style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px">
+        <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6D28D9);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:18px;color:#fff">VP</div>
+        <div style="text-align:center">
+          <div style="font-weight:500;font-size:15px;color:#fff">Vijay Pradeep</div>
+          <div style="font-size:12px;color:var(--text-muted)">Senior AI Architect</div>
+        </div>
+      </div>
+      <div class="follow-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="8" y1="4" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="4" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Follow for more
+      </div>
+    </div>
+    <span class="slide-counter">9 / 9</span>
+  </div>
+
+</div>

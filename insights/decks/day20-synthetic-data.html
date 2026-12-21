@@ -1,0 +1,839 @@
+<title>Day 20 — Synthetic Data: When Real Data Isn't Enough</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 12px;
+  }
+
+  .accent { color: #10B981; }
+
+  .scenario-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .scenario-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .scenario-text {
+    flex: 1;
+  }
+
+  .scenario-text strong {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .scenario-text span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+  }
+
+  .method-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .method-card .method-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .method-card .method-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+  }
+
+  .method-card .method-score {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .method-card .method-use {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .stat-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #F8FAFC;
+    line-height: 1.1;
+  }
+
+  .stat-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+  }
+
+  .warning-card {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .warning-card .warning-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #EF4444;
+    margin-bottom: 4px;
+  }
+
+  .warning-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.6);
+    line-height: 1.5;
+  }
+
+  .metric-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .metric-card .metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .metric-card .metric-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+  }
+
+  .metric-card .metric-threshold {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #10B981;
+  }
+
+  .metric-card .metric-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+  }
+
+  .highlight-box {
+    background: rgba(16,185,129,0.06);
+    border-left: 3px solid rgba(16,185,129,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .highlight-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .highlight-box strong {
+    color: #10B981;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .flow-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .flow-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+  }
+
+  .flow-text strong {
+    color: #F8FAFC;
+  }
+
+  .author-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+  }
+
+  .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10B981, #059669);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #0B0F15;
+  }
+
+  .author-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+  }
+
+  .author-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.4);
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: #10B981;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    border-radius: 24px;
+    border: none;
+  }
+
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: #10B981;
+    border-radius: 2px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: rgba(248,250,252,0.04);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  .split-diagram {
+    display: flex;
+    gap: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 56px;
+    margin: 12px 0;
+  }
+
+  .split-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  .split-section .split-pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .split-section .split-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+  }
+</style>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:48px;padding:40px 20px;background:#1a1a2e;">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Cover</span>
+    <div class="slide">
+      <span class="tag">PRACTICAL AI</span>
+      <h1 style="font-size:28px;margin-bottom:16px;">We Trained a Model<br>on 80% Synthetic Data.<br>It Outperformed<br>the Original.</h1>
+      <p style="font-size:15px;color:rgba(248,250,252,0.55);line-height:1.6;margin-bottom:24px;">But only because we knew exactly where synthetic data helps &mdash; and where it's poison.</p>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+        <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:6px;padding:8px 14px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#10B981;">Healthcare</span>
+        </div>
+        <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:6px;padding:8px 14px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#10B981;">Privacy</span>
+        </div>
+        <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:6px;padding:8px 14px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#10B981;">Data Engineering</span>
+        </div>
+      </div>
+
+      <div class="author-block">
+        <div class="author-avatar">VP</div>
+        <div>
+          <div class="author-name">Vijay Pradeep</div>
+          <div class="author-title">Senior AI Architect</div>
+        </div>
+      </div>
+      <span class="slide-counter">1 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: WHEN REAL DATA ISN'T ENOUGH -->
+  <div class="slide-wrapper">
+    <span class="slide-label">The Problem</span>
+    <div class="slide">
+      <span class="section-tag">WHEN REAL DATA ISN'T ENOUGH</span>
+      <h2 style="font-size:22px;">4 Scenarios Where Synthetic Data Is Essential</h2>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <div class="scenario-card">
+          <div class="scenario-icon" style="background:rgba(239,68,68,0.15);color:#EF4444;">&#x1FA7A;</div>
+          <div class="scenario-text">
+            <strong>Rare Disease Detection</strong>
+            <span>12 real cases in the entire dataset. Not enough to train anything. Model can't learn what it's never seen.</span>
+          </div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-icon" style="background:rgba(139,92,246,0.15);color:#A78BFA;">&#x1F512;</div>
+          <div class="scenario-text">
+            <strong>Privacy-Restricted Data</strong>
+            <span>Can't share patient records across borders. GDPR, HIPAA, DPDP Act block the transfer of real clinical data.</span>
+          </div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-icon" style="background:rgba(245,158,11,0.15);color:#F59E0B;">&#x2696;</div>
+          <div class="scenario-text">
+            <strong>Extreme Class Imbalance</strong>
+            <span>99.7% normal, 0.3% anomaly. Model learns to predict "normal" every time and looks 99.7% accurate.</span>
+          </div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-icon" style="background:rgba(59,130,246,0.15);color:#3B82F6;">&#x1F4E6;</div>
+          <div class="scenario-text">
+            <strong>New Product, Zero History</strong>
+            <span>Launching a new product line. No historical data exists. Can't wait 2 years to collect enough.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top:auto;">
+        <p>In each case, the choice isn't <strong>"real vs. synthetic"</strong> &mdash; it's <strong>"synthetic vs. nothing."</strong></p>
+      </div>
+      <span class="slide-counter">2 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: HOW WE GENERATE IT -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Methods</span>
+    <div class="slide">
+      <span class="section-tag">HOW WE GENERATE IT</span>
+      <h2 style="font-size:22px;">4 Methods, 4 Use Cases</h2>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <div class="method-card">
+          <div class="method-header">
+            <span class="method-name">Conditional GANs</span>
+            <span class="method-score" style="background:rgba(16,185,129,0.15);color:#10B981;">Quality: 92%</span>
+          </div>
+          <div class="method-use">Tabular data &mdash; patient records, clinical trials, lab results</div>
+        </div>
+        <div class="method-card">
+          <div class="method-header">
+            <span class="method-name">Diffusion Models</span>
+            <span class="method-score" style="background:rgba(139,92,246,0.15);color:#A78BFA;">Quality: 88%</span>
+          </div>
+          <div class="method-use">Medical imaging &mdash; X-rays, pathology slides, dermatology scans</div>
+        </div>
+        <div class="method-card">
+          <div class="method-header">
+            <span class="method-name">LLM-Based Augmentation</span>
+            <span class="method-score" style="background:rgba(59,130,246,0.15);color:#3B82F6;">Quality: 85%</span>
+          </div>
+          <div class="method-use">Text/NLP &mdash; clinical notes, adverse event reports, support tickets</div>
+        </div>
+        <div class="method-card">
+          <div class="method-header">
+            <span class="method-name">Simulation Engines</span>
+            <span class="method-score" style="background:rgba(245,158,11,0.15);color:#F59E0B;">Quality: 94%</span>
+          </div>
+          <div class="method-use">Sensor data &mdash; IoT telemetry, manufacturing defect patterns, LiDAR</div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top:auto;">
+        <p><strong>Quality score</strong> = statistical fidelity vs. real data, measured by distribution divergence (lower KL = higher score).</p>
+      </div>
+      <span class="slide-counter">3 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: CASE STUDY — RARE DISEASE -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Case Study 1</span>
+    <div class="slide">
+      <span class="section-tag">CASE STUDY &mdash; RARE DISEASE</span>
+      <h2 style="font-size:22px;">12 Real Records.<br>5,000 Synthetic. A Model That Works.</h2>
+
+      <p style="font-size:14px;margin-bottom:16px;">A rare cardiac condition with only 12 confirmed patient records in the training set. Not enough to train a reliable classifier.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card" style="border:1px solid rgba(239,68,68,0.2);">
+          <div class="value" style="color:#EF4444;">12</div>
+          <div class="label">Real patient records</div>
+        </div>
+        <div class="stat-card" style="border:1px solid rgba(16,185,129,0.2);">
+          <div class="value" style="color:#10B981;">5,000</div>
+          <div class="label">Synthetic records generated</div>
+        </div>
+      </div>
+
+      <p style="font-size:13px;font-family:'IBM Plex Mono',monospace;color:rgba(248,250,252,0.4);margin:12px 0 8px;">RECALL IMPROVEMENT:</p>
+      <div style="margin-bottom:8px;">
+        <div class="bar-row">
+          <span class="bar-label">Before</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:34%;background:rgba(239,68,68,0.5);">34%</div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">After</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:78%;background:rgba(16,185,129,0.5);">78%</div>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:14px;margin-bottom:8px;"><strong style="color:#F8FAFC;">Method:</strong> Conditional CTGAN trained on the 12 real records + domain constraints from clinical literature. Generated 5,000 records preserving feature correlations.</p>
+
+      <div class="highlight-box" style="margin-top:auto;">
+        <p><strong>Recall jumped from 34% to 78%.</strong> Precision held at 82%. The model could finally identify the condition in unseen patients.</p>
+      </div>
+      <span class="slide-counter">4 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: CASE STUDY — CROSS-BORDER PRIVACY -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Case Study 2</span>
+    <div class="slide">
+      <span class="section-tag">CASE STUDY &mdash; CROSS-BORDER PRIVACY</span>
+      <h2 style="font-size:22px;">European Data, Indian Model.<br>Zero Records Transferred.</h2>
+
+      <p style="font-size:14px;margin-bottom:16px;">European patient data needed for a model serving an Indian GCC. GDPR prohibited transferring real data across borders.</p>
+
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+        <div class="flow-step">
+          <div class="flow-icon" style="background:rgba(59,130,246,0.15);color:#3B82F6;">&#x1F1EA;&#x1F1FA;</div>
+          <div class="flow-text"><strong>EU data team</strong> trains GAN on real patient records on-premises</div>
+        </div>
+        <div style="width:36px;text-align:center;font-family:'IBM Plex Mono';font-size:14px;color:rgba(248,250,252,0.2);padding:2px 0;">&#x2193;</div>
+        <div class="flow-step">
+          <div class="flow-icon" style="background:rgba(16,185,129,0.15);color:#10B981;">&#x1F504;</div>
+          <div class="flow-text"><strong>GAN generates</strong> 50K synthetic records preserving statistical properties</div>
+        </div>
+        <div style="width:36px;text-align:center;font-family:'IBM Plex Mono';font-size:14px;color:rgba(248,250,252,0.2);padding:2px 0;">&#x2193;</div>
+        <div class="flow-step">
+          <div class="flow-icon" style="background:rgba(139,92,246,0.15);color:#A78BFA;">&#x1F50D;</div>
+          <div class="flow-text"><strong>Privacy audit:</strong> re-identification risk &lt; 0.01%. No real patient recoverable.</div>
+        </div>
+        <div style="width:36px;text-align:center;font-family:'IBM Plex Mono';font-size:14px;color:rgba(248,250,252,0.2);padding:2px 0;">&#x2193;</div>
+        <div class="flow-step">
+          <div class="flow-icon" style="background:rgba(245,158,11,0.15);color:#F59E0B;">&#x1F1EE;&#x1F1F3;</div>
+          <div class="flow-text"><strong>India GCC</strong> trains model on synthetic data. Deployed in 6 weeks.</div>
+        </div>
+      </div>
+
+      <div class="stat-grid" style="margin:0;">
+        <div class="stat-card" style="border:1px solid rgba(16,185,129,0.2);">
+          <div class="value" style="font-size:22px;color:#10B981;">Passed</div>
+          <div class="label">GDPR privacy audit</div>
+        </div>
+        <div class="stat-card" style="border:1px solid rgba(59,130,246,0.2);">
+          <div class="value" style="font-size:22px;color:#3B82F6;">91%</div>
+          <div class="label">Model accuracy (vs 94% real)</div>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top:auto;">
+        <p><strong>0 real records crossed the border.</strong> The model still hit 91% accuracy &mdash; 3 points below real data, but fully compliant.</p>
+      </div>
+      <span class="slide-counter">5 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: THE DANGERS -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Dangers</span>
+    <div class="slide">
+      <span class="section-tag">THE DANGERS &mdash; WHEN SYNTHETIC DATA FAILS</span>
+      <h2 style="font-size:22px;">3 Ways Synthetic Data<br>Can Destroy Your Model</h2>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+        <div class="warning-card">
+          <div class="warning-title">&#x26A0; Model Collapse</div>
+          <p>Training on AI-generated data creates feedback loops. Each generation drifts further from reality. After 5 cycles, the model "hallucinates" patterns that never existed in the real world.</p>
+        </div>
+        <div class="warning-card">
+          <div class="warning-title">&#x26A0; Distribution Shift</div>
+          <p>Synthetic data captures the center of the distribution, not the tails. Edge cases &mdash; the ones that matter most &mdash; get smoothed away. The model fails exactly where it needs to succeed.</p>
+        </div>
+        <div class="warning-card">
+          <div class="warning-title">&#x26A0; False Confidence</div>
+          <p>Model scores 96% on synthetic validation set. Deployed to production, scores 71% on real data. The synthetic set was too "clean" &mdash; no noise, no missing values, no messy real-world inputs.</p>
+        </div>
+      </div>
+
+      <div class="danger-box" style="margin-top:auto;">
+        <p><strong>Rule:</strong> If your synthetic data looks too good, it probably is. Real data is messy. Synthetic data that isn't messy is lying to you.</p>
+      </div>
+      <span class="slide-counter">6 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: QUALITY METRICS -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Metrics</span>
+    <div class="slide">
+      <span class="section-tag">QUALITY METRICS</span>
+      <h2 style="font-size:22px;">How to Validate<br>Synthetic Data</h2>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-name">Statistical Fidelity</span>
+            <span class="metric-threshold">KL &lt; 0.05</span>
+          </div>
+          <div class="metric-desc">Distribution comparison between real and synthetic. Kolmogorov-Smirnov test + KL divergence per feature.</div>
+          <div style="margin-top:8px;height:4px;background:rgba(248,250,252,0.06);border-radius:2px;overflow:hidden;">
+            <div style="width:92%;height:100%;background:#10B981;border-radius:2px;"></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-name">Privacy Guarantee</span>
+            <span class="metric-threshold">Risk &lt; 0.01</span>
+          </div>
+          <div class="metric-desc">Re-identification risk score. Can any real individual be recovered from synthetic records? Must be near-zero.</div>
+          <div style="margin-top:8px;height:4px;background:rgba(248,250,252,0.06);border-radius:2px;overflow:hidden;">
+            <div style="width:99%;height:100%;background:#10B981;border-radius:2px;"></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-name">Utility Score</span>
+            <span class="metric-threshold">&gt; 85% of real</span>
+          </div>
+          <div class="metric-desc">Model performance on downstream task trained on synthetic vs. real data. Acceptable gap: &lt;15%.</div>
+          <div style="margin-top:8px;height:4px;background:rgba(248,250,252,0.06);border-radius:2px;overflow:hidden;">
+            <div style="width:88%;height:100%;background:#F59E0B;border-radius:2px;"></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-name">Diversity Metric</span>
+            <span class="metric-threshold">Coverage &gt; 90%</span>
+          </div>
+          <div class="metric-desc">Does synthetic data cover the edge cases real data misses? Measures feature-space coverage and tail representation.</div>
+          <div style="margin-top:8px;height:4px;background:rgba(248,250,252,0.06);border-radius:2px;overflow:hidden;">
+            <div style="width:85%;height:100%;background:#3B82F6;border-radius:2px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <span class="slide-counter">7 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: THE 80/20 RULE -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Framework</span>
+    <div class="slide">
+      <span class="section-tag">THE 80/20 RULE</span>
+      <h2 style="font-size:22px;">Our Formula for<br>Synthetic + Real Data</h2>
+
+      <p style="font-size:14px;margin-bottom:12px;">The ratio that worked across 4 production deployments in healthcare and life sciences:</p>
+
+      <div class="split-diagram">
+        <div class="split-section" style="width:20%;background:rgba(16,185,129,0.4);">
+          <span class="split-pct">20%</span>
+          <span class="split-label">Real Data</span>
+        </div>
+        <div class="split-section" style="width:80%;background:rgba(59,130,246,0.3);">
+          <span class="split-pct">80%</span>
+          <span class="split-label">Synthetic Data</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:rgba(248,250,252,0.03);border-radius:6px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#10B981;flex-shrink:0;margin-top:1px;">20%</span>
+          <p style="font-size:13px;line-height:1.45;"><strong style="color:#F8FAFC;">Real data for grounding.</strong> Establishes the true distribution, edge cases, and noise profile. The anchor.</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:rgba(248,250,252,0.03);border-radius:6px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#3B82F6;flex-shrink:0;margin-top:1px;">80%</span>
+          <p style="font-size:13px;line-height:1.45;"><strong style="color:#F8FAFC;">Synthetic data for volume.</strong> Fills gaps, balances classes, and augments rare cases. The multiplier.</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(248,250,252,0.03);border:1px solid rgba(248,250,252,0.06);border-radius:8px;padding:16px;margin:8px 0;">
+        <p style="font-size:13px;font-family:'IBM Plex Mono',monospace;color:rgba(248,250,252,0.4);margin-bottom:10px;">NON-NEGOTIABLE RULES:</p>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#10B981;font-size:14px;">&#x2714;</span>
+            <p style="font-size:13px;"><strong style="color:#F8FAFC;">Validate on 100% real data.</strong> Always.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#EF4444;font-size:14px;">&#x2716;</span>
+            <p style="font-size:13px;"><strong style="color:#F8FAFC;">Never test on synthetic.</strong> Ever.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#10B981;font-size:14px;">&#x2714;</span>
+            <p style="font-size:13px;"><strong style="color:#F8FAFC;">Re-generate synthetic data</strong> when real data distribution shifts.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="danger-box" style="margin-top:auto;">
+        <p><strong>The moment you validate on synthetic data, you've lost ground truth.</strong> Your metrics become a mirror reflecting your own assumptions back at you.</p>
+      </div>
+      <span class="slide-counter">8 / 9</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: CTA -->
+  <div class="slide-wrapper">
+    <span class="slide-label">CTA</span>
+    <div class="slide" style="align-items:center;justify-content:center;text-align:center;">
+      <span class="tag">PRACTICAL AI</span>
+      <div class="divider" style="margin:0 auto 20px;"></div>
+      <h2 style="font-size:22px;line-height:1.5;max-width:420px;margin-bottom:20px;">"Synthetic data isn't a shortcut.<br>It's a precision tool.<br><br>Use it to fill gaps,<br>not replace reality."</h2>
+      <div class="divider" style="margin:0 auto 24px;"></div>
+
+      <p style="font-size:14px;color:rgba(248,250,252,0.55);line-height:1.6;max-width:380px;margin-bottom:24px;">Real use cases. Real pitfalls.<br>The difference between augmenting your data<br>and poisoning your model.</p>
+
+      <div class="author-block" style="flex-direction:column;gap:8px;margin:0 auto 20px;">
+        <div class="author-avatar" style="width:48px;height:48px;font-size:18px;">VP</div>
+        <div style="text-align:center;">
+          <div class="author-name" style="font-size:15px;">Vijay Pradeep</div>
+          <div class="author-title">Senior AI Architect</div>
+        </div>
+      </div>
+
+      <div class="follow-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="8" y1="4" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="4" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Follow for more
+      </div>
+      <span class="slide-counter">9 / 9</span>
+    </div>
+  </div>
+
+</div>

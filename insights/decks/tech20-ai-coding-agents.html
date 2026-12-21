@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>How AI Coding Agents Actually Work — LinkedIn Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#10151D;
+    --accent:#06B6D4;
+    --accent-dim:rgba(6,182,212,0.14);
+    --accent-line:rgba(6,182,212,0.35);
+    --text:#F1F5F9;
+    --text-dim:#93A1B0;
+    --text-faint:#5B6B7C;
+    --card:#111820;
+    --card-border:#1E2A36;
+    --danger:#F97066;
+    --amber:#F5B546;
+    --green:#34D399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;gap:0;}
+  .slide{
+    width:540px;height:675px;position:relative;overflow:hidden;
+    background:var(--bg);
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;
+  }
+  .slide::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:27px 27px;
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;
+    background:radial-gradient(circle, rgba(6,182,212,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent);
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--accent);}
+  .content{position:relative;z-index:2;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;}
+  h1.big{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:38px;line-height:1.12;letter-spacing:-0.5px;color:var(--text);
+  }
+  h2.head{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:27px;line-height:1.2;color:var(--text);letter-spacing:-0.3px;
+  }
+  p.sub{font-size:14.5px;color:var(--text-dim);line-height:1.55;font-weight:400;}
+
+  .footer{position:relative;z-index:2;padding:14px 40px 26px 40px;}
+  .footer-line{height:1px;width:100%;background:linear-gradient(90deg, var(--accent) 0%, rgba(6,182,212,0.06) 60%);margin-bottom:12px;}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:0.3px;}
+  .footer-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.5px;
+    padding:5px 10px;border-radius:20px;
+    background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);
+    width:fit-content;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;}
+  .card .title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--accent);}
+  .card .desc{font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5;}
+  code, .mono{font-family:'IBM Plex Mono',monospace;}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--card-border);padding:4px 9px;border-radius:6px;background:#0D131A;
+  }
+  .quote{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;line-height:1.32;color:var(--text);}
+  .quote .hl{color:var(--accent);}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;}
+
+  /* diagram primitives */
+  .gpu{
+    border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .box{border:1px solid var(--card-border);background:var(--card);border-radius:8px;}
+  .arrow-down{width:1px;height:16px;background:var(--text-faint);margin:0 auto;position:relative;}
+  .arrow-down::after{content:"";position:absolute;bottom:-1px;left:-3px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:5px solid var(--text-faint);}
+  .sm{font-size:11px;font-family:'IBM Plex Mono',monospace;}
+
+  /* timeline (generations) */
+  .gen{display:grid;grid-template-columns:34px 1fr;gap:14px;}
+  .gen .rail{display:flex;flex-direction:column;align-items:center;}
+  .gen .dot{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid var(--accent-line);background:var(--accent-dim);color:var(--accent);}
+  .gen .dot.on{background:var(--accent);color:#05070A;font-weight:500;}
+  .gen .vline{flex:1;width:1px;background:var(--accent-line);margin:4px 0;}
+
+  /* loop chips */
+  .loop{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr;align-items:center;gap:0;}
+  .step{border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;padding:9px 4px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);line-height:1.3;}
+  .step.alt{border-color:var(--card-border);background:var(--card);color:var(--text-dim);}
+  .step.bad{border-color:rgba(249,112,102,0.5);background:rgba(249,112,102,0.08);color:var(--danger);}
+  .arr{text-align:center;color:var(--text-faint);font-size:13px;}
+
+  /* terminal */
+  .term{background:#07090D;border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
+  .term .bar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--card-border);background:#0C1118;align-items:center;}
+  .term .bar i{width:8px;height:8px;border-radius:50%;background:var(--card-border);display:block;}
+  .term .body{padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.65;color:var(--text-dim);}
+  .term .p{color:var(--accent);}
+  .term .f{color:var(--danger);}
+  .term .g{color:var(--green);}
+  .term .a{color:var(--amber);}
+
+  /* chart */
+  .bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 4px;border-bottom:1px solid var(--card-border);border-left:1px solid var(--card-border);}
+  .bars div{flex:1;border-radius:4px 4px 0 0;background:var(--accent-dim);border:1px solid var(--accent-line);border-bottom:none;}
+  .bars div.hi{background:rgba(6,182,212,0.55);}
+
+  .row{display:flex;gap:12px;align-items:flex-start;}
+  .num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);flex:none;width:22px;padding-top:2px;}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 — TITLE -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;right:-140px;"></div>
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;left:-100px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI SYSTEMS SERIES · 01/10</div>
+    <div style="height:26px;"></div>
+    <h1 class="big">How AI Coding<br>Agents Actually<br>Work</h1>
+    <div style="height:16px;"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:2px;background:var(--accent);"></div>
+      <p class="sub" style="font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:0.5px;">From autocomplete to autonomous PRs</p>
+    </div>
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">An agent is not a smarter autocomplete. It is a model in a loop, with tools, a way to check its work, and a human at the gates.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="pill">LOOP</div>
+      <div class="pill">TOOLS</div>
+      <div class="pill">CONTEXT</div>
+      <div class="pill">VERIFICATION</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 — THREE GENERATIONS -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-100px;left:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THREE GENERATIONS</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Three generations of AI coding</h2>
+    <p class="sub" style="margin-top:8px;">Each step gave the model more autonomy over the work.</p>
+
+    <div style="height:22px;"></div>
+    <div class="gen">
+      <div class="rail"><div class="dot">1</div><div class="vline"></div></div>
+      <div style="padding-bottom:16px;">
+        <div class="card">
+          <div class="title" style="color:var(--text);">Autocomplete</div>
+          <div class="desc">Predicts your next few lines as you type. One suggestion, no memory of the task.</div>
+        </div>
+      </div>
+    </div>
+    <div class="gen">
+      <div class="rail"><div class="dot">2</div><div class="vline"></div></div>
+      <div style="padding-bottom:16px;">
+        <div class="card">
+          <div class="title" style="color:var(--text);">Chat assistants</div>
+          <div class="desc">Answer questions and write snippets. You copy, paste, and run them yourself.</div>
+        </div>
+      </div>
+    </div>
+    <div class="gen">
+      <div class="rail"><div class="dot on">3</div></div>
+      <div>
+        <div class="card" style="border-color:var(--accent-line);border-left:3px solid var(--accent);">
+          <div class="title">Agents</div>
+          <div class="desc">Plan the work, edit files, run commands, read the results, and iterate until done.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 — THE AGENT LOOP -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE AGENT LOOP</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Read, act, check, repeat</h2>
+    <p class="sub" style="margin-top:8px;">The whole trick is a loop that feeds real results back to the model.</p>
+
+    <div style="height:22px;"></div>
+    <div class="loop">
+      <div class="step">1<br>read task</div><div class="arr">→</div>
+      <div class="step">2<br>explore repo</div><div class="arr">→</div>
+      <div class="step">3<br>plan</div><div class="arr">→</div>
+      <div class="step">4<br>edit</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;padding-right:56px;"><div class="arrow-down" style="margin:6px 0;"></div></div>
+    <div class="loop" style="direction:rtl;">
+      <div class="step bad" style="direction:ltr;">5<br>run tests</div><div class="arr" style="direction:ltr;">←</div>
+      <div class="step bad" style="direction:ltr;">6<br>read errors</div><div class="arr" style="direction:ltr;">←</div>
+      <div class="step" style="direction:ltr;">7<br>fix</div><div class="arr" style="direction:ltr;">←</div>
+      <div class="step alt" style="direction:ltr;">8<br>repeat</div>
+    </div>
+
+    <div style="height:20px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="title" style="font-size:14px;">Stops when checks pass</div>
+      <div class="desc">Or when it hits a limit and asks a human. Each pass through the loop adds fresh evidence from the real codebase.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 — TOOLS -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE TOOLBELT</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Tools turn text into action</h2>
+    <p class="sub" style="margin-top:8px;">The model only emits text. Tools are how that text touches your project.</p>
+
+    <div style="height:20px;"></div>
+    <div class="grid2">
+      <div class="card"><div class="sm" style="color:var(--text-faint);">&gt;_</div><div class="title" style="margin-top:4px;">File read / write / edit</div><div class="desc">Targeted diffs, not whole-file rewrites.</div></div>
+      <div class="card"><div class="sm" style="color:var(--text-faint);">/.*/</div><div class="title" style="margin-top:4px;">grep / glob search</div><div class="desc">Find symbols and files on demand.</div></div>
+      <div class="card"><div class="sm" style="color:var(--text-faint);">$</div><div class="title" style="margin-top:4px;">Shell</div><div class="desc">Install, build, run scripts, inspect output.</div></div>
+      <div class="card"><div class="sm" style="color:var(--text-faint);">✓</div><div class="title" style="margin-top:4px;">Test runners</div><div class="desc">The agent's source of ground truth.</div></div>
+      <div class="card"><div class="sm" style="color:var(--text-faint);">git</div><div class="title" style="margin-top:4px;">Git</div><div class="desc">Branch, diff, commit, open a PR.</div></div>
+      <div class="card"><div class="sm" style="color:var(--text-faint);">www</div><div class="title" style="margin-top:4px;">Browser</div><div class="desc">Load the running app, check the UI.</div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 — REPO CONTEXT -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-110px;left:-110px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">REPO CONTEXT</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">A codebase won't fit in context</h2>
+    <p class="sub" style="margin-top:8px;">So agents load only what the task needs, when they need it.</p>
+
+    <div style="height:18px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">Context window vs. repository</div>
+    <div style="position:relative;height:30px;background:#0D131A;border:1px solid var(--card-border);border-radius:6px;">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:9%;background:var(--accent);border-radius:5px 0 0 5px;opacity:0.8;"></div>
+      <div class="sm" style="position:absolute;left:calc(9% + 8px);top:0;bottom:0;display:flex;align-items:center;color:var(--accent);">window</div>
+      <div class="sm" style="position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;color:var(--text-faint);">whole repo</div>
+    </div>
+
+    <div style="height:18px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="border-left:3px solid var(--accent);">
+        <div class="title" style="font-size:14px;">Agentic search on demand</div>
+        <div class="desc">grep, glob, and read the few files that matter instead of indexing everything up front.</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green);">
+        <div class="title" style="font-size:14px;color:var(--green);">Project instruction files</div>
+        <div class="desc"><span class="mono">CLAUDE.md</span> / <span class="mono">AGENTS.md</span> hold build commands, conventions, and gotchas.</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--amber);">
+        <div class="title" style="font-size:14px;color:var(--amber);">Sub-agents for exploration</div>
+        <div class="desc">Dig through the repo in a separate context and return only a short summary.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 — VERIFICATION -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">VERIFICATION</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Verification is everything</h2>
+    <p class="sub" style="margin-top:8px;">Tests, type checks, linters, running the app. Anything that can say "wrong".</p>
+
+    <div style="height:18px;"></div>
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span class="sm" style="color:var(--text-faint);margin-left:6px;">agent session</span></div>
+      <div class="body">
+        <div><span class="p">$</span> pytest tests/test_cart.py</div>
+        <div class="f">FAILED test_total_with_discount</div>
+        <div class="f">assert 90.0 == 81.0</div>
+        <div class="a">&gt; agent: discount applied once, not stacked</div>
+        <div><span class="p">$</span> pytest tests/test_cart.py</div>
+        <div class="g">2 passed in 0.31s</div>
+      </div>
+    </div>
+
+    <div style="height:20px;"></div>
+    <div class="card" style="border-left:3px solid var(--danger);">
+      <div class="quote" style="font-size:20px;">No tests = <span class="hl">no ground truth.</span></div>
+      <div class="desc">Without a check, the agent can only guess that it is done.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 — BENCHMARKS -->
+<div class="slide">
+  <div class="glow" style="width:320px;height:320px;bottom:-120px;left:-80px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">BENCHMARKS</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">SWE-bench: real issues, hidden tests</h2>
+    <p class="sub" style="margin-top:8px;">Real GitHub issues from open-source repos. Success means the hidden tests pass.</p>
+
+    <div style="height:16px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">Resolve rate over time · illustrative shape</div>
+    <div class="bars">
+      <div style="height:12%;"></div>
+      <div style="height:22%;"></div>
+      <div style="height:40%;"></div>
+      <div style="height:60%;"></div>
+      <div style="height:78%;"></div>
+      <div class="hi" style="height:92%;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;">
+      <span class="sm" style="color:var(--text-faint);">2023</span>
+      <span class="sm" style="color:var(--text-faint);">today</span>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="card">
+      <div class="title" style="font-size:14px;">SWE-bench Verified</div>
+      <div class="desc">A human-vetted subset where each task is confirmed solvable. Scores rose sharply since 2023, but a benchmark is not your codebase.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 — HUMANS IN THE LOOP -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">HUMANS IN THE LOOP</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Autonomy with gates</h2>
+    <p class="sub" style="margin-top:8px;">Agents move fast. People keep control of the risky steps.</p>
+
+    <div style="height:20px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="display:flex;gap:14px;align-items:center;">
+        <div class="gpu" style="width:40px;height:40px;flex:none;">1</div>
+        <div><div class="title" style="font-size:14px;">Permissions for shell commands</div><div class="desc" style="margin-top:2px;">Allow-list the safe ones, ask for the rest.</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;">
+        <div class="gpu" style="width:40px;height:40px;flex:none;">2</div>
+        <div><div class="title" style="font-size:14px;">Review the diffs</div><div class="desc" style="margin-top:2px;">Read what changed before it is accepted.</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;">
+        <div class="gpu" style="width:40px;height:40px;flex:none;">3</div>
+        <div><div class="title" style="font-size:14px;">Approve pushes and PRs</div><div class="desc" style="margin-top:2px;">Nothing leaves the machine without a yes.</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;border-left:3px solid var(--amber);">
+        <div class="gpu" style="width:40px;height:40px;flex:none;border-color:rgba(245,181,70,0.5);background:rgba(245,181,70,0.1);color:var(--amber);">4</div>
+        <div><div class="title" style="font-size:14px;color:var(--amber);">Architecture decisions</div><div class="desc" style="margin-top:2px;">Trade-offs stay with people who own the system.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 — TEAM PRACTICES -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">TEAM PRACTICES</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">What good teams do</h2>
+    <p class="sub" style="margin-top:8px;">Five habits that make agents dependable.</p>
+
+    <div style="height:20px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card row"><div class="num">01</div><div><div class="title" style="font-size:14px;">Write good instruction files</div><div class="desc" style="margin-top:2px;">Commands, conventions, no-go areas.</div></div></div>
+      <div class="card row"><div class="num">02</div><div><div class="title" style="font-size:14px;">Keep tests fast</div><div class="desc" style="margin-top:2px;">Quick feedback means more loop iterations.</div></div></div>
+      <div class="card row"><div class="num">03</div><div><div class="title" style="font-size:14px;">Give small, scoped tasks</div><div class="desc" style="margin-top:2px;">One clear outcome per run.</div></div></div>
+      <div class="card row"><div class="num">04</div><div><div class="title" style="font-size:14px;">Review like a junior's PR</div><div class="desc" style="margin-top:2px;">Capable, fast, and still worth checking.</div></div></div>
+      <div class="card row"><div class="num">05</div><div><div class="title" style="font-size:14px;">Use sandboxes and worktrees</div><div class="desc" style="margin-top:2px;">Isolate runs so mistakes stay contained.</div></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 — CTA -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;left:-140px;"></div>
+  <div class="glow" style="width:280px;height:280px;bottom:-90px;right:-90px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI SYSTEMS SERIES · 10/10</div>
+    <div style="height:30px;"></div>
+    <div class="quote" style="font-size:31px;">The bottleneck moved from <span class="hl">writing code</span> to <span class="hl">verifying it.</span></div>
+
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">Teams that invest in tests, clear instructions, and sharp review will get the most out of coding agents.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;">
+      <div style="width:100%;height:1px;background:var(--card-border);margin-bottom:18px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;">↻</div>
+        <div class="mono" style="font-size:12.5px;color:var(--text-dim);">Follow for more on production AI systems</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

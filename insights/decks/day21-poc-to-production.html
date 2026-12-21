@@ -1,0 +1,862 @@
+<title>Day 21 — From POC to Production: Why 87% of AI Projects Never Ship</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #06B6D4;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .killer-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(6,182,212,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .killer-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(6,182,212,0.06);
+    border-left: 3px solid rgba(6,182,212,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #06B6D4;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Tombstone cards */
+  .tombstone {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tombstone .cross {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: rgba(239,68,68,0.5);
+    flex-shrink: 0;
+  }
+
+  .tombstone p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.4;
+  }
+
+  /* Gap comparison */
+  .gap-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .gap-col {
+    flex: 1;
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .gap-col.poc {
+    background: rgba(6,182,212,0.08);
+    border: 1px solid rgba(6,182,212,0.2);
+  }
+
+  .gap-col.prod {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .gap-col h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .gap-col.poc h3 { color: #06B6D4; }
+  .gap-col.prod h3 { color: #EF4444; }
+
+  .gap-col ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .gap-col ul li {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 3px 0;
+    color: rgba(248,250,252,0.65);
+  }
+
+  .gap-col ul li::before {
+    content: ">";
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(248,250,252,0.25);
+    margin-right: 6px;
+  }
+
+  /* Misalignment */
+  .align-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .align-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 6px;
+  }
+
+  .align-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  .align-card .metric {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+  }
+
+  /* Iceberg */
+  .iceberg {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 8px;
+  }
+
+  .iceberg-above {
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.3);
+    border-radius: 8px 8px 0 0;
+    padding: 16px 18px;
+    text-align: center;
+  }
+
+  .iceberg-above .pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #06B6D4;
+  }
+
+  .iceberg-above p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    margin-top: 2px;
+  }
+
+  .iceberg-waterline {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(6,182,212,0.4), rgba(6,182,212,0.4) 8px, transparent 8px, transparent 16px);
+  }
+
+  .iceberg-below {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 0 0 8px 8px;
+    padding: 14px 18px;
+  }
+
+  .iceberg-below .pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #EF4444;
+    text-align: center;
+  }
+
+  .iceberg-below ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .iceberg-below ul li {
+    font-size: 12px;
+    color: rgba(248,250,252,0.6);
+    line-height: 1.5;
+    padding: 2px 0;
+  }
+
+  .iceberg-below ul li::before {
+    content: "\25B8";
+    color: rgba(239,68,68,0.5);
+    margin-right: 5px;
+  }
+
+  /* Stage gates */
+  .gate {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .gate-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #06B6D4;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .gate-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 3px;
+  }
+
+  .gate-content p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.45;
+  }
+
+  .gate-content .kill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(239,68,68,0.6);
+    margin-top: 2px;
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #06B6D4;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .check-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Metrics dashboard */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .metric-card {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .metric-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #06B6D4;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.45);
+    line-height: 1.4;
+  }
+
+  /* Data quality bar chart */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    width: 100px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 18px;
+    background: rgba(248,250,252,0.04);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.6);
+  }
+
+  .bar-fill.cyan { background: rgba(6,182,212,0.7); }
+  .bar-fill.red { background: rgba(239,68,68,0.6); }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #06B6D4;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #06B6D4;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #06B6D4;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(6,182,212,0.3);
+    margin: 16px 0;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="tag">HARD TRUTHS</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="stat-callout" style="font-size:56px; margin-bottom:8px;">87%</div>
+      <h1 style="font-size:28px; margin-bottom:16px;">of AI Projects Never Make It<br>to Production</h1>
+      <div class="divider"></div>
+      <p style="font-size:16px; color:rgba(248,250,252,0.6); margin-top:12px;">I've shipped 14. I've killed 9.<br>Here's what separates the ones that ship.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE GRAVEYARD -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="killer-tag">THE AI PROJECT GRAVEYARD</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">5 Ways AI Projects Die</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:0;">
+      <div class="tombstone">
+        <span class="cross">&#x271D;</span>
+        <p>Impressive demo, no business case</p>
+      </div>
+      <div class="tombstone">
+        <span class="cross">&#x271D;</span>
+        <p>Works on clean data, fails on real data</p>
+      </div>
+      <div class="tombstone">
+        <span class="cross">&#x271D;</span>
+        <p>Built by data scientists, can't be maintained by engineers</p>
+      </div>
+      <div class="tombstone">
+        <span class="cross">&#x271D;</span>
+        <p>Stakeholder lost interest after month 3</p>
+      </div>
+      <div class="tombstone">
+        <span class="cross">&#x271D;</span>
+        <p>Compliance said no at the finish line</p>
+      </div>
+    </div>
+    <div class="accent-box">
+      <p><strong>Every one of these</strong> is preventable. But only if you design for production from day one.</p>
+    </div>
+    <div class="slide-counter">02 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: KILLER 1 — NO PRODUCTION THINKING -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="killer-num">01</div>
+    <div class="killer-tag">KILLER #1</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">No Production Thinking<br>From Day 1</h2>
+    <div class="gap-row" style="flex:1;">
+      <div class="gap-col poc">
+        <h3>POC Optimizes For</h3>
+        <ul>
+          <li>Accuracy on test set</li>
+          <li>Demo impressiveness</li>
+          <li>Speed to prototype</li>
+          <li>Research novelty</li>
+        </ul>
+      </div>
+      <div class="gap-col prod">
+        <h3>Production Requires</h3>
+        <ul>
+          <li>Latency &lt; 200ms</li>
+          <li>Cost per inference</li>
+          <li>Monitoring &amp; alerts</li>
+          <li>Rollback strategy</li>
+          <li>Compliance audit trail</li>
+        </ul>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>These are fundamentally different objectives.</strong> If you don't plan for production constraints in the POC, you're building throwaway work.</p>
+    </div>
+    <div class="slide-counter">03 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: KILLER 2 — THE DATA CLIFF -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="killer-num">02</div>
+    <div class="killer-tag">KILLER #2</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">The Data Cliff</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.6); margin-bottom:16px;">POC uses curated data. Production data is messy, incomplete, late, and drifting.</p>
+    <div class="bar-chart" style="flex:1;">
+      <p style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(248,250,252,0.35); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">Failure Root Cause Analysis</p>
+      <div class="bar-row">
+        <span class="bar-label">Data quality</span>
+        <div class="bar-track"><div class="bar-fill red" style="width:73%;">73%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Model issues</span>
+        <div class="bar-track"><div class="bar-fill cyan" style="width:12%;">12%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Infra failures</span>
+        <div class="bar-track"><div class="bar-fill cyan" style="width:8%;">8%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Scope creep</span>
+        <div class="bar-track"><div class="bar-fill cyan" style="width:5%;">5%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Other</span>
+        <div class="bar-track"><div class="bar-fill cyan" style="width:2%;"></div></div>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:16px;">
+      <p><strong>73% of AI project failures</strong> trace back to data quality issues, not model issues. Your pipeline is only as good as your worst data source.</p>
+    </div>
+    <div class="slide-counter">04 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: KILLER 3 — STAKEHOLDER MISALIGNMENT -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="killer-num">03</div>
+    <div class="killer-tag">KILLER #3</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Stakeholder Misalignment</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Nobody aligned on the definition of "done."</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="align-card">
+        <h3>Data Science Team</h3>
+        <p>Success = high accuracy, novel architecture, state-of-the-art benchmarks</p>
+        <div class="metric">Measures: F1 score, AUC-ROC, perplexity</div>
+      </div>
+      <div class="align-card">
+        <h3>Business Stakeholders</h3>
+        <p>Success = revenue impact, cost reduction, competitive advantage</p>
+        <div class="metric">Measures: ROI, time-to-value, adoption rate</div>
+      </div>
+      <div class="align-card">
+        <h3>Operations / Platform</h3>
+        <p>Success = uptime, low maintenance burden, security compliance</p>
+        <div class="metric">Measures: SLA, MTTR, incident count</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Fix:</strong> Agree on a single success metric that maps to business value before writing any code.</p>
+    </div>
+    <div class="slide-counter">05 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: KILLER 4 — THE LAST MILE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="killer-num">04</div>
+    <div class="killer-tag">KILLER #4</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">The "Last Mile" Is 90%<br>of the Work</h2>
+    <div class="iceberg" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="iceberg-above">
+        <div class="pct">10%</div>
+        <p>Model Training &amp; Experimentation</p>
+        <p style="font-size:11px; color:rgba(248,250,252,0.4); margin-top:4px;">The part everyone focuses on</p>
+      </div>
+      <div class="iceberg-waterline"></div>
+      <div class="iceberg-below">
+        <div class="pct">90%</div>
+        <ul>
+          <li>API integration</li>
+          <li>Data pipelines</li>
+          <li>Monitoring</li>
+          <li>Alerting</li>
+          <li>Documentation</li>
+          <li>Compliance review</li>
+          <li>User training</li>
+          <li>Support runbooks</li>
+          <li>Load testing</li>
+          <li>Rollback plans</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-counter">06 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: THE FRAMEWORK THAT WORKS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="killer-tag">THE FRAMEWORK</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">Stage-Gate Process<br>That Actually Works</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="gate">
+        <div class="gate-marker">1</div>
+        <div class="gate-content">
+          <h3>Business Case + Data Feasibility</h3>
+          <p>Is the problem worth solving? Does the data exist and is it accessible?</p>
+          <div class="kill">Kill if: No clear ROI or data is unavailable</div>
+        </div>
+      </div>
+      <div class="gate">
+        <div class="gate-marker">2</div>
+        <div class="gate-content">
+          <h3>POC with Production Constraints</h3>
+          <p>Build the prototype under real latency, cost, and compliance limits.</p>
+          <div class="kill">Kill if: Can't meet SLA within 2x target cost</div>
+        </div>
+      </div>
+      <div class="gate">
+        <div class="gate-marker">3</div>
+        <div class="gate-content">
+          <h3>MVP with Monitoring</h3>
+          <p>Deploy to shadow mode. Measure drift, latency, and business impact on live traffic.</p>
+          <div class="kill">Kill if: Model drift > threshold within 30 days</div>
+        </div>
+      </div>
+      <div class="gate">
+        <div class="gate-marker">4</div>
+        <div class="gate-content">
+          <h3>Full Deployment + Compliance Sign-off</h3>
+          <p>Complete audit trail, model card, runbooks, and stakeholder sign-off.</p>
+          <div class="kill">Kill if: Compliance or security blockers unresolved</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-counter">07 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: WHAT WE DO DIFFERENTLY -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="killer-tag">OUR PLAYBOOK</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">5 Practices That<br>Change the Odds</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Start with the deployment target</strong> &mdash; not the notebook. Define where it runs before how it learns.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Involve ops from week 1</strong> &mdash; not after the handoff. They catch production killers early.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Set a "kill by" date</strong> for every POC. If it can't prove value in 8 weeks, it won't in 16.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Require a model card</strong> before any deployment. No card, no deploy. Non-negotiable.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Measure business impact</strong> &mdash; not model accuracy. AUC doesn't pay the bills.</p>
+      </div>
+    </div>
+    <div class="slide-counter">08 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: THE 14 THAT SHIPPED -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="killer-tag">PORTFOLIO RESULTS</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">The 14 That Shipped</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:20px;">Real numbers from AI projects that made it to production and stayed there.</p>
+    <div class="metrics-grid" style="flex:1; align-content:center;">
+      <div class="metric-card">
+        <div class="value">4.5<span style="font-size:18px;">mo</span></div>
+        <div class="label">Avg Time to<br>Production</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">Q</div>
+        <div class="label">Model Retrain<br>Cadence</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">3<span style="font-size:18px;">yr</span></div>
+        <div class="label">Oldest Production<br>Model Still Running</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">$12M</div>
+        <div class="label">Annual Efficiency<br>Gains</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:16px;">
+      <p><strong>Key insight:</strong> The models that last aren't the fanciest. They're the ones built with production engineering from the start.</p>
+    </div>
+    <div class="slide-counter">09 / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="cta-quote">
+        "The best data scientists I know spend more time on production engineering than on model tuning.<br><br>That's not a compromise &mdash; that's maturity."
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.55); margin-top:16px; margin-bottom:24px;">If this changed how you think about shipping AI, follow for more hard-won lessons from 16 years in production systems.</p>
+      <div><span class="follow-btn">+ Follow</span></div>
+      <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">10 / 10</div>
+  </div>
+</div>

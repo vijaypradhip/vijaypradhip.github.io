@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agents Go Enterprise — What November 2026 Tells Us About AI at Work — LinkedIn Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#10151D;
+    --accent:#06B6D4;
+    --accent-dim:rgba(6,182,212,0.14);
+    --accent-line:rgba(6,182,212,0.35);
+    --text:#F1F5F9;
+    --text-dim:#93A1B0;
+    --text-faint:#5B6B7C;
+    --card:#111820;
+    --card-border:#1E2A36;
+    --danger:#F97066;
+    --amber:#F5B546;
+    --green:#34D399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;gap:0;}
+  .slide{
+    width:540px;height:675px;position:relative;overflow:hidden;
+    background:var(--bg);
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;
+  }
+  .slide::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:27px 27px;
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;
+    background:radial-gradient(circle, rgba(6,182,212,0.35), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent);
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--accent);}
+  .content{position:relative;z-index:2;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;}
+  h1.big{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:38px;line-height:1.12;letter-spacing:-0.5px;color:var(--text);
+  }
+  h2.head{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:27px;line-height:1.2;color:var(--text);letter-spacing:-0.3px;
+  }
+  p.sub{font-size:14.5px;color:var(--text-dim);line-height:1.55;font-weight:400;}
+
+  .footer{position:relative;z-index:2;padding:14px 40px 26px 40px;}
+  .footer-line{height:1px;width:100%;background:linear-gradient(90deg, var(--accent) 0%, rgba(6,182,212,0.06) 60%);margin-bottom:12px;}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:0.3px;}
+  .footer-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.5px;
+    padding:5px 10px;border-radius:20px;
+    background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);
+    width:fit-content;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;}
+  .card .title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--accent);}
+  .card .desc{font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.5;}
+  code, .mono{font-family:'IBM Plex Mono',monospace;}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--card-border);padding:4px 9px;border-radius:6px;background:#0D131A;
+  }
+  .quote{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;line-height:1.32;color:var(--text);}
+  .quote .hl{color:var(--accent);}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:1px;text-transform:uppercase;}
+
+  /* diagram primitives */
+  .gpu{
+    border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .box{border:1px solid var(--card-border);background:var(--card);border-radius:8px;}
+  .arrow-down{width:1px;height:16px;background:var(--text-faint);margin:0 auto;position:relative;}
+  .arrow-down::after{content:"";position:absolute;bottom:-1px;left:-3px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:5px solid var(--text-faint);}
+  .sm{font-size:11px;font-family:'IBM Plex Mono',monospace;}
+
+  /* timeline */
+  .gen{display:grid;grid-template-columns:42px 1fr;gap:14px;}
+  .gen .rail{display:flex;flex-direction:column;align-items:center;}
+  .gen .dot{width:42px;height:34px;border-radius:17px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--accent-line);background:var(--accent-dim);color:var(--accent);}
+  .gen .dot.on{background:var(--accent);color:#05070A;font-weight:500;}
+  .gen .vline{flex:1;width:1px;background:var(--accent-line);margin:4px 0;}
+
+  /* loop chips */
+  .loop{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;align-items:center;gap:0;}
+  .step{border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;padding:9px 4px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);line-height:1.3;}
+  .step.alt{border-color:var(--card-border);background:var(--card);color:var(--text-dim);}
+  .step.bad{border-color:rgba(249,112,102,0.5);background:rgba(249,112,102,0.08);color:var(--danger);}
+  .arr{text-align:center;color:var(--text-faint);font-size:13px;}
+
+  .row{display:flex;gap:12px;align-items:flex-start;}
+  .num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);flex:none;width:22px;padding-top:2px;}
+  .chk{width:16px;height:16px;flex:none;border-radius:4px;border:1px solid var(--accent);background:var(--accent-dim);margin-top:1px;}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 — TITLE -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;right:-140px;"></div>
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;left:-100px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI AGENTS · NOV 2026</div>
+    <div style="height:26px;"></div>
+    <h1 class="big">Agents Go<br>Enterprise</h1>
+    <div style="height:16px;"></div>
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <div style="width:34px;height:2px;background:var(--accent);margin-top:10px;flex:none;"></div>
+      <p class="sub" style="font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:13px;letter-spacing:0.5px;">What November 2026 Tells Us About AI at Work</p>
+    </div>
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">In one month, big vendors shipped ways to build, run and govern AI agents. The story is no longer demos. It is control.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="pill">PLATFORMS</div>
+      <div class="pill">PERIMETER</div>
+      <div class="pill">GOVERNANCE</div>
+      <div class="pill">PAYMENTS</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 — FROM DEMOS TO PLATFORMS -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-100px;left:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE MONTH'S SIGNAL</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">From demos to platforms</h2>
+    <p class="sub" style="margin-top:8px;">Big vendors are shipping platforms to build, run and govern agents.</p>
+
+    <div style="height:20px;"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card row" style="align-items:center;">
+        <div class="num" style="font-size:12px;">01</div>
+        <div>
+          <div class="title">Build</div>
+          <div class="desc">Frameworks and platforms to design industry-specific agents.</div>
+        </div>
+      </div>
+      <div class="card row" style="align-items:center;">
+        <div class="num" style="font-size:12px;">02</div>
+        <div>
+          <div class="title">Run</div>
+          <div class="desc">Runtimes that can sit inside a customer's own security perimeter.</div>
+        </div>
+      </div>
+      <div class="card row" style="align-items:center;border-left:3px solid var(--accent);">
+        <div class="num" style="font-size:12px;">03</div>
+        <div>
+          <div class="title">Govern</div>
+          <div class="desc">Kill switches, threat detection, payment controls and audit.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div class="title" style="font-size:14px;">The shift</div>
+      <div class="desc">The question moved from "can an agent do this?" to "can we run it safely, at scale, under policy?"</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 — TIMELINE -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">NOVEMBER 2026</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">The month, move by move</h2>
+    <p class="sub" style="margin-top:8px;">Announcements from company newsrooms, as reported.</p>
+
+    <div style="height:18px;"></div>
+    <div style="display:flex;flex-direction:column;">
+      <div class="gen">
+        <div class="rail"><div class="dot on">03 Nov</div><div class="vline"></div></div>
+        <div style="padding-bottom:12px;">
+          <div class="title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--text);">Agent kill switch</div>
+          <div class="desc" style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">CrowdStrike: admin-triggered shutdown of rogue agents.</div>
+        </div>
+      </div>
+      <div class="gen">
+        <div class="rail"><div class="dot">05 Nov</div><div class="vline"></div></div>
+        <div style="padding-bottom:12px;">
+          <div class="title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--text);">Agent threat detection</div>
+          <div class="desc" style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Microsoft: detection and response for agent-based threats.</div>
+        </div>
+      </div>
+      <div class="gen">
+        <div class="rail"><div class="dot">10 Nov</div><div class="vline"></div></div>
+        <div style="padding-bottom:12px;">
+          <div class="title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--text);">Joint agent platform</div>
+          <div class="desc" style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">IBM and Microsoft: build, run and govern industry-specific agents.</div>
+        </div>
+      </div>
+      <div class="gen">
+        <div class="rail"><div class="dot">12 Nov</div><div class="vline"></div></div>
+        <div style="padding-bottom:12px;">
+          <div class="title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--text);">Managed agents inside the perimeter</div>
+          <div class="desc" style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Anthropic: Claude Managed Agents can run in a customer's own environment.</div>
+        </div>
+      </div>
+      <div class="gen">
+        <div class="rail"><div class="dot on" style="font-size:11px;">13+19</div></div>
+        <div>
+          <div class="title" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:var(--text);">Agent payments</div>
+          <div class="desc" style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">OpenAI (13 Nov) and AWS (19 Nov): agents that can pay.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm" style="margin-top:14px;color:var(--text-faint);">As reported, Nov 2026 · vendor claims marked</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 — INSIDE THE PERIMETER -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">DATA CONTROL</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Agents move inside the perimeter</h2>
+    <p class="sub" style="margin-top:8px;">Anthropic says managed agents can run in the customer's own environment.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 206" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="4" width="424" height="196" rx="12" fill="rgba(6,182,212,0.04)" stroke="#06B6D4" stroke-dasharray="5 4"/>
+        <text x="24" y="24" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">CUSTOMER PERIMETER</text>
+        <rect x="158" y="40" width="128" height="52" rx="8" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.6)"/>
+        <text x="222" y="71" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">agent runtime</text>
+        <rect x="26" y="124" width="150" height="52" rx="8" fill="#111820" stroke="#1E2A36"/>
+        <text x="101" y="155" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">your data</text>
+        <rect x="268" y="124" width="150" height="52" rx="8" fill="#111820" stroke="#1E2A36"/>
+        <text x="343" y="155" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">your tools</text>
+        <g stroke="#5B6B7C" stroke-width="1.5" fill="#5B6B7C">
+          <line x1="190" y1="92" x2="124" y2="118"/><polygon points="120,112 128,122 117,121" stroke="none"/>
+          <line x1="254" y1="92" x2="320" y2="118"/><polygon points="324,112 316,122 327,121" stroke="none"/>
+        </g>
+        <text x="222" y="194" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">data and calls stay inside</text>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="title" style="font-size:14px;">Data control</div>
+        <div class="desc">Sensitive data does not have to leave your environment.</div>
+      </div>
+      <div class="card">
+        <div class="title" style="font-size:14px;color:var(--amber);">Compliance</div>
+        <div class="desc">Easier to satisfy residency, audit and access rules.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 — KILL SWITCH -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;top:-110px;left:-110px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">THE KILL SWITCH</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Every agent needs an off switch</h2>
+    <p class="sub" style="margin-top:8px;">CrowdStrike's "AI kill switch": admin-triggered shutdown of rogue agents, starting at the AI gateway.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 170" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <g fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.4)">
+          <rect x="8" y="14" width="96" height="34" rx="6"/>
+          <rect x="8" y="68" width="96" height="34" rx="6"/>
+          <rect x="8" y="122" width="96" height="34" rx="6" fill="rgba(249,112,102,0.1)" stroke="#F97066"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">
+          <text x="56" y="35" fill="#06B6D4">agent A</text>
+          <text x="56" y="89" fill="#06B6D4">agent B</text>
+          <text x="56" y="143" fill="#F97066">rogue agent</text>
+        </g>
+        <g stroke="#5B6B7C" stroke-width="1.5" fill="#5B6B7C">
+          <line x1="104" y1="31" x2="164" y2="76"/>
+          <line x1="104" y1="85" x2="164" y2="85"/>
+          <line x1="104" y1="139" x2="140" y2="112" stroke="#F97066"/>
+        </g>
+        <rect x="164" y="56" width="116" height="60" rx="8" fill="#111820" stroke="#06B6D4"/>
+        <text x="222" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">AI gateway</text>
+        <text x="222" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">policy point</text>
+        <line x1="280" y1="86" x2="336" y2="86" stroke="#5B6B7C" stroke-width="1.5"/>
+        <rect x="336" y="56" width="100" height="60" rx="8" fill="#0D131A" stroke="#1E2A36"/>
+        <text x="386" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">tools</text>
+        <text x="386" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">and data</text>
+        <circle cx="150" cy="112" r="11" fill="rgba(249,112,102,0.15)" stroke="#F97066"/>
+        <text x="150" y="116" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F97066">x</text>
+        <rect x="170" y="130" width="104" height="26" rx="13" fill="rgba(249,112,102,0.12)" stroke="#F97066"/>
+        <text x="222" y="147" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F97066">admin: KILL</text>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="card" style="border-left:3px solid var(--danger);">
+      <div class="title" style="font-size:14px;color:var(--danger);">Why an off switch matters</div>
+      <div class="desc">Agents act on their own, fast, with real permissions. When one misbehaves, you need to stop it in seconds, not after a ticket.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 — THREAT SURFACE -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">NEW THREAT SURFACE</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Agents are a new attack surface</h2>
+    <p class="sub" style="margin-top:8px;">Microsoft announced detection and response for agent-based threats.</p>
+
+    <div style="height:18px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">Typical agent risks</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="padding:10px 16px;border-left:3px solid var(--danger);">
+        <div class="title" style="font-size:14px;color:var(--text);">Prompt injection</div>
+        <div class="desc" style="margin-top:2px;">Hidden instructions in content the agent reads.</div>
+      </div>
+      <div class="card" style="padding:10px 16px;border-left:3px solid var(--amber);">
+        <div class="title" style="font-size:14px;color:var(--text);">Over-permissioned tools</div>
+        <div class="desc" style="margin-top:2px;">Agents holding far more access than the task needs.</div>
+      </div>
+      <div class="card" style="padding:10px 16px;border-left:3px solid var(--accent);">
+        <div class="title" style="font-size:14px;color:var(--text);">Credential misuse</div>
+        <div class="desc" style="margin-top:2px;">Shared or leaked keys used outside their purpose.</div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">What security teams now need</div>
+    <div class="loop">
+      <div class="step">DETECT</div><div class="arr">→</div>
+      <div class="step">RESPOND</div><div class="arr">→</div>
+      <div class="step alt">CONTAIN</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 — AGENTS THAT PAY -->
+<div class="slide">
+  <div class="glow" style="width:320px;height:320px;bottom:-120px;left:-80px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">AGENT PAYMENTS</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Agents that pay</h2>
+    <p class="sub" style="margin-top:8px;">Agents can now buy tools and data on their own.</p>
+
+    <div style="height:16px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 110" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="30" width="90" height="48" rx="8" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.6)"/>
+        <text x="51" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">agent</text>
+        <rect x="177" y="30" width="90" height="48" rx="8" fill="#111820" stroke="#1E2A36"/>
+        <text x="222" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">tools</text>
+        <text x="222" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0">and data</text>
+        <rect x="348" y="6" width="90" height="42" rx="8" fill="rgba(245,181,70,0.1)" stroke="rgba(245,181,70,0.6)"/>
+        <text x="393" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5B546">invoice</text>
+        <rect x="348" y="62" width="90" height="42" rx="8" fill="rgba(245,181,70,0.1)" stroke="rgba(245,181,70,0.6)"/>
+        <text x="393" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5B546">wallet</text>
+        <g stroke="#5B6B7C" stroke-width="1.5" fill="#5B6B7C">
+          <line x1="96" y1="54" x2="170" y2="54"/><polygon points="170,50 177,54 170,58" stroke="none"/>
+          <line x1="267" y1="48" x2="341" y2="30"/><polygon points="339,26 348,28 341,35" stroke="none"/>
+          <line x1="267" y1="60" x2="341" y2="80"/><polygon points="339,76 348,82 339,85" stroke="none"/>
+        </g>
+        <text x="133" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">buys</text>
+        <text x="306" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">billed to</text>
+      </svg>
+    </div>
+
+    <div style="height:10px;"></div>
+    <div class="grid2">
+      <div class="card" style="padding:10px 14px;">
+        <div class="title" style="font-size:14px;">AWS</div>
+        <div class="desc" style="margin-top:2px;">Reported: charges land on the monthly invoice.</div>
+      </div>
+      <div class="card" style="padding:10px 14px;">
+        <div class="title" style="font-size:14px;">OpenAI</div>
+        <div class="desc" style="margin-top:2px;">Launched an agent payment wallet.</div>
+      </div>
+    </div>
+
+    <div style="height:14px;"></div>
+    <div class="lbl" style="margin-bottom:8px;">New controls needed</div>
+    <div class="badge-row">
+      <div class="pill" style="color:var(--accent);border-color:var(--accent-line);">SPEND LIMITS</div>
+      <div class="pill" style="color:var(--accent);border-color:var(--accent-line);">APPROVALS</div>
+      <div class="pill" style="color:var(--accent);border-color:var(--accent-line);">AUDIT TRAILS</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 — STANDARD INTERFACES -->
+<div class="slide">
+  <div class="glow" style="width:280px;height:280px;top:-90px;right:-90px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">STANDARD INTERFACES</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Standards become the default</h2>
+    <p class="sub" style="margin-top:8px;">MCP is becoming the expected way agents connect.</p>
+
+    <div style="height:14px;"></div>
+    <div class="card" style="padding:10px 8px 6px 8px;">
+      <svg viewBox="0 0 444 170" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="58" width="96" height="54" rx="8" fill="rgba(6,182,212,0.14)" stroke="rgba(6,182,212,0.6)"/>
+        <text x="56" y="89" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">agent</text>
+        <rect x="162" y="48" width="120" height="74" rx="8" fill="#111820" stroke="#06B6D4"/>
+        <text x="222" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#06B6D4">MCP</text>
+        <text x="222" y="98" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6B7C">one interface</text>
+        <g fill="#0D131A" stroke="#1E2A36">
+          <rect x="340" y="10" width="96" height="40" rx="6"/>
+          <rect x="340" y="65" width="96" height="40" rx="6"/>
+          <rect x="340" y="120" width="96" height="40" rx="6"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#93A1B0" text-anchor="middle">
+          <text x="388" y="35">service A</text>
+          <text x="388" y="90">service B</text>
+          <text x="388" y="145">service C</text>
+        </g>
+        <g stroke="#5B6B7C" stroke-width="1.5">
+          <line x1="104" y1="85" x2="162" y2="85"/>
+          <line x1="282" y1="72" x2="340" y2="30"/>
+          <line x1="282" y1="85" x2="340" y2="85"/>
+          <line x1="282" y1="98" x2="340" y2="140"/>
+        </g>
+      </svg>
+    </div>
+
+    <div style="height:12px;"></div>
+    <div class="card" style="border-left:3px solid var(--amber);">
+      <div class="lbl" style="color:var(--amber);margin-bottom:4px;">Reported</div>
+      <div class="title" style="font-size:14px;color:var(--text);">Google, Workspace, Feb 2027</div>
+      <div class="desc">Google will reportedly require MCP or CLI access for Workspace AI agents from February 2027.</div>
+    </div>
+
+    <div style="height:10px;"></div>
+    <div class="card" style="padding:10px 16px;">
+      <div class="desc" style="margin-top:0;">Why it matters: shared interfaces make agents easier to connect, audit and govern.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 — CHECKLIST -->
+<div class="slide">
+  <div class="glow" style="width:300px;height:300px;bottom:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="content">
+    <div class="eyebrow">ENTERPRISE CHECKLIST</div>
+    <div style="height:12px;"></div>
+    <h2 class="head">Before agents go live</h2>
+    <p class="sub" style="margin-top:8px;">Seven controls to have in place.</p>
+
+    <div style="height:16px;"></div>
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <div class="card row" style="padding:9px 14px;align-items:center;"><div class="chk"></div><div class="title" style="font-size:14px;color:var(--text);">Inventory every agent</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;"><div class="chk"></div><div class="title" style="font-size:14px;color:var(--text);">Give each agent its own identity</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;"><div class="chk"></div><div class="title" style="font-size:14px;color:var(--text);">Least-privilege tools</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;"><div class="chk"></div><div class="title" style="font-size:14px;color:var(--text);">Spend caps</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;border-left:3px solid var(--danger);"><div class="chk" style="border-color:var(--danger);background:rgba(249,112,102,0.1);"></div><div class="title" style="font-size:14px;color:var(--danger);">A kill switch</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;"><div class="chk"></div><div class="title" style="font-size:14px;color:var(--text);">Logging and replay</div></div>
+      <div class="card row" style="padding:9px 14px;align-items:center;border-left:3px solid var(--amber);"><div class="chk" style="border-color:var(--amber);background:rgba(245,181,70,0.1);"></div><div class="title" style="font-size:14px;color:var(--amber);">Human approval for irreversible actions</div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 — CTA -->
+<div class="slide">
+  <div class="glow" style="width:420px;height:420px;top:-140px;left:-140px;"></div>
+  <div class="glow" style="width:280px;height:280px;bottom:-90px;right:-90px;opacity:0.6;"></div>
+  <div class="content" style="justify-content:center;">
+    <div class="tag">◆ AI AGENTS · NOV 2026</div>
+    <div style="height:30px;"></div>
+    <div class="quote" style="font-size:31px;">2026 isn't about <span class="hl">smarter</span> agents. It's about <span class="hl">governable</span> ones.</div>
+
+    <div style="height:30px;"></div>
+    <p class="sub" style="max-width:410px;">Build, run and govern: the winners will be the teams that can switch an agent off, cap its spend and explain what it did.</p>
+
+    <div style="margin-top:auto;margin-bottom:60px;">
+      <div class="sm" style="color:var(--text-faint);margin-bottom:14px;">As reported, Nov 2026</div>
+      <div style="width:100%;height:1px;background:var(--card-border);margin-bottom:18px;"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;">↻</div>
+        <div class="mono" style="font-size:12.5px;color:var(--text-dim);">Follow for more on production AI systems</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

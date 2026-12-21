@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Open-Weight AI in 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#0E141C;
+    --accent:#10B981;
+    --accent-dim:rgba(16,185,129,0.14);
+    --accent-line:rgba(16,185,129,0.35);
+    --text:#E9EDF2;
+    --text-dim:#8B96A5;
+    --text-faint:#5B6572;
+    --card:#121821;
+    --card-border:#1E2732;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070a;}
+  .sheet{display:flex;flex-direction:column;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(16,185,129,0.10) 0%, transparent 45%),
+      radial-gradient(circle at 8% 95%, rgba(16,185,129,0.06) 0%, transparent 40%),
+      var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+  }
+  h1,h2,h3,.font-head{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .content{position:relative;z-index:2;padding:40px 40px 0 40px;}
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:14px 40px 20px 40px;
+    z-index:3;
+  }
+  .footer-line{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(16,185,129,0) 100%);
+    margin-bottom:12px;
+  }
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+  .footer-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .dotgrid{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+    z-index:1;
+  }
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border:1px solid var(--accent-line);
+    padding:4px 10px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+  }
+  .h2{font-size:27px;margin-top:16px;color:#fff;line-height:1.25;}
+  .sub{font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    line-height:1.7;
+    white-space:pre;
+    color:var(--text-dim);
+  }
+  .k{color:#10B981;} .s{color:#F59E0B;} .c{color:#5B6572;} .b{color:#60A5FA;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- SLIDE 1 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:90px;">
+    <div class="tag">OPEN WEIGHTS · NOV 2026</div>
+    <h1 style="font-size:40px;line-height:1.12;margin-top:26px;color:#fff;">Open-Weight AI in 2026</h1>
+    <div style="width:64px;height:3px;background:var(--accent);margin:22px 0;"></div>
+    <p style="font-weight:500;font-size:22px;color:#fff;line-height:1.4;max-width:440px;font-family:'Space Grotesk',sans-serif;"><span style="color:var(--accent);">Giant MoEs</span>, Permissive Licenses and Sovereign AI</p>
+    <p style="font-weight:400;font-size:16px;color:var(--text-dim);line-height:1.5;max-width:420px;margin-top:12px;">What changed, what it costs, and when it pays off.</p>
+    <div style="position:relative;height:130px;margin-top:40px;">
+      <svg width="460" height="130" viewBox="0 0 460 130">
+        <g stroke="#3B4553" stroke-width="1.5">
+          <path d="M20,65 L150,15"/><path d="M20,65 L150,65"/><path d="M20,65 L150,115"/>
+        </g>
+        <path d="M20,65 L150,65" stroke="#10B981" stroke-width="2"/>
+        <circle cx="20" cy="65" r="9" fill="#121821" stroke="#10B981" stroke-width="1.5"/>
+        <text x="20" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">router</text>
+        <g>
+          <rect x="150" y="2" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="204" y="2" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="258" y="2" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="312" y="2" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="366" y="2" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="150" y="52" width="44" height="26" rx="5" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="204" y="52" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="258" y="52" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="312" y="52" width="44" height="26" rx="5" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="366" y="52" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="150" y="102" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="204" y="102" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="258" y="102" width="44" height="26" rx="5" fill="#0E1A15" stroke="#10B981"/>
+          <rect x="312" y="102" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+          <rect x="366" y="102" width="44" height="26" rx="5" fill="#121821" stroke="#1E2732"/>
+        </g>
+        <text x="418" y="68" font-family="IBM Plex Mono" font-size="11" fill="#10B981">few</text>
+        <text x="418" y="82" font-family="IBM Plex Mono" font-size="11" fill="#10B981">active</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">DEFINITIONS</div>
+    <h2 class="h2">Open Weights Are Not the Same as Open Source</h2>
+    <p class="sub">You can download the model. That does not mean you can rebuild it.</p>
+
+    <div style="display:flex;gap:12px;margin-top:20px;">
+      <div class="card" style="flex:1;padding:14px 15px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">OPEN WEIGHTS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;">
+          <div><span style="color:var(--accent);">▸</span> <span style="color:#fff;font-weight:500;">Weights downloadable</span></div>
+          <div style="margin-top:5px;"><span style="color:var(--accent);">▸</span> Run and fine-tune on your own hardware</div>
+          <div style="margin-top:5px;"><span style="color:var(--accent);">▸</span> Training data and code often stay private</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;padding:14px 15px;">
+        <div class="lbl" style="color:#60A5FA;">FULLY OPEN SOURCE</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;">
+          <div><span style="color:#60A5FA;">▸</span> <span style="color:#fff;font-weight:500;">Weights plus training code and data</span></div>
+          <div style="margin-top:5px;"><span style="color:#60A5FA;">▸</span> Results can be reproduced and audited</div>
+          <div style="margin-top:5px;"><span style="color:#60A5FA;">▸</span> Much rarer at the largest scale</div>
+        </div>
+      </div>
+    </div>
+
+    <svg width="460" height="70" viewBox="0 0 460 70" style="margin-top:20px;display:block;">
+      <path d="M10,22 H450" stroke="#3B4553" stroke-width="2"/>
+      <circle cx="10" cy="22" r="6" fill="#F59E0B"/><circle cx="230" cy="22" r="7" fill="#10B981"/><circle cx="450" cy="22" r="6" fill="#60A5FA"/>
+      <text x="0" y="52" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">API only</text>
+      <text x="230" y="52" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">open weights</text>
+      <text x="460" y="52" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#60A5FA">fully open</text>
+    </svg>
+
+    <div class="card" style="margin-top:14px;padding:14px 16px;border-color:var(--accent-line);font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);font-weight:500;">The license is the real contract.</span> Two models can both be "open" and still allow very different things.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">THE SHAPE OF 2026</div>
+    <h2 class="h2">Huge Sparse MoEs: Hundreds of Billions Total, ~40B Active</h2>
+    <p class="sub">A router wakes a few experts per token. Most weights sit idle.</p>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:18px;">PARAMETERS (B) · REPORTED</div>
+    <svg width="460" height="170" viewBox="0 0 460 170" style="margin-top:8px;display:block;">
+      <text x="0" y="14" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Muse Spark Open</text>
+      <rect x="0" y="22" width="300" height="0" fill="none"/>
+      <rect x="0" y="22" width="251" height="16" rx="3" fill="#1E2732"/>
+      <text x="259" y="35" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">~816B total</text>
+      <rect x="0" y="43" width="13" height="16" rx="3" fill="#10B981"/>
+      <text x="21" y="56" font-family="IBM Plex Mono" font-size="11" fill="#10B981">~42B active</text>
+
+      <text x="0" y="96" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Inkling</text>
+      <rect x="0" y="104" width="300" height="16" rx="3" fill="#1E2732"/>
+      <text x="308" y="117" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">~975B total</text>
+      <rect x="0" y="125" width="13" height="16" rx="3" fill="#10B981"/>
+      <text x="21" y="138" font-family="IBM Plex Mono" font-size="11" fill="#10B981">~41B active</text>
+      <text x="0" y="164" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">bar length proportional to total parameters</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:14px;">
+      <div class="card" style="flex:1;padding:12px 14px;">
+        <div class="lbl" style="color:#60A5FA;">TOTAL</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">All experts. Sets knowledge capacity and memory needed.</div>
+      </div>
+      <div class="card" style="flex:1;padding:12px 14px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">ACTIVE</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Used per token. Sets compute per token and speed.</div>
+      </div>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:12px;line-height:1.5;">As reported, Nov 2026 · vendor claims marked · figures from release trackers</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">REALITY CHECK</div>
+    <h2 class="h2">"Open" Does Not Mean "Runs on Your Laptop"</h2>
+    <p class="sub">The biggest models need a rack of accelerators, even compressed.</p>
+
+    <div class="card" style="margin-top:20px;padding:18px 20px;border-color:var(--accent-line);display:flex;align-items:center;gap:18px;">
+      <div class="font-head" style="font-size:38px;color:var(--accent);line-height:1;">~700 GB</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;">of accelerator memory needed for Muse Spark Open, even in 4-bit NVFP4 <span style="color:#fff;font-weight:500;">(reported)</span></div>
+    </div>
+
+    <svg width="460" height="86" viewBox="0 0 460 86" style="margin-top:16px;display:block;">
+      <rect x="0" y="6" width="460" height="22" rx="4" fill="#1E2732"/>
+      <rect x="0" y="6" width="460" height="22" rx="4" fill="none" stroke="#10B981" stroke-opacity="0.5"/>
+      <text x="8" y="21" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">model weights + working memory</text>
+      <rect x="0" y="40" width="26" height="22" rx="4" fill="#F59E0B" fill-opacity="0.85"/>
+      <text x="36" y="55" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">one consumer GPU: a small fraction</text>
+      <text x="0" y="80" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">illustrative, not to scale</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:12px;">
+      <div class="card" style="flex:1;padding:13px 15px;">
+        <div class="lbl" style="color:#60A5FA;">TOTAL PARAMS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Set memory.</span> Every expert must be loaded.</div>
+      </div>
+      <div class="card" style="flex:1;padding:13px 15px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">ACTIVE PARAMS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Set speed.</span> Only a few experts run per token.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LONG CONTEXT</div>
+    <h2 class="h2">Long Context Goes Open</h2>
+    <p class="sub">DeepSeek V4.1 Flash is reported to offer a 1M-token context window under an MIT license.</p>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:20px;">1,000,000 TOKENS · REPORTED</div>
+    <svg width="460" height="70" viewBox="0 0 460 70" style="margin-top:8px;display:block;">
+      <g fill="#10B981" fill-opacity="0.85">
+        <rect x="0" y="4" width="20" height="30" rx="3"/><rect x="23" y="4" width="20" height="30" rx="3"/><rect x="46" y="4" width="20" height="30" rx="3"/><rect x="69" y="4" width="20" height="30" rx="3"/><rect x="92" y="4" width="20" height="30" rx="3"/><rect x="115" y="4" width="20" height="30" rx="3"/><rect x="138" y="4" width="20" height="30" rx="3"/><rect x="161" y="4" width="20" height="30" rx="3"/><rect x="184" y="4" width="20" height="30" rx="3"/><rect x="207" y="4" width="20" height="30" rx="3"/><rect x="230" y="4" width="20" height="30" rx="3"/><rect x="253" y="4" width="20" height="30" rx="3"/><rect x="276" y="4" width="20" height="30" rx="3"/><rect x="299" y="4" width="20" height="30" rx="3"/><rect x="322" y="4" width="20" height="30" rx="3"/><rect x="345" y="4" width="20" height="30" rx="3"/><rect x="368" y="4" width="20" height="30" rx="3"/><rect x="391" y="4" width="20" height="30" rx="3"/><rect x="414" y="4" width="20" height="30" rx="3"/><rect x="437" y="4" width="20" height="30" rx="3"/>
+      </g>
+      <text x="0" y="56" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">whole codebases, long contracts, large document sets</text>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:14px;">
+      <div class="card" style="flex:1;padding:13px 15px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">WHY IT MATTERS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Long-document work can stay in your own environment, under a permissive license.</div>
+      </div>
+      <div class="card" style="flex:1;padding:13px 15px;border-color:rgba(245,158,11,0.35);">
+        <div class="lbl" style="color:#F59E0B;">THE CATCH</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Long prompts grow KV-cache memory and latency. Test recall on your own documents.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);font-weight:500;">Rule of thumb:</span> a big window is a ceiling, not a target. Retrieval still helps.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LICENSES</div>
+    <h2 class="h2">Licenses Decide What You Can Ship</h2>
+    <p class="sub">Permissive licenses are common among 2026 open models. Others use custom terms.</p>
+
+    <div class="card" style="margin-top:18px;width:460px;overflow:hidden;">
+      <div style="display:grid;grid-template-columns:104px 190px 164px;padding:10px 14px;border-bottom:1px solid var(--card-border);">
+        <div class="lbl" style="color:var(--text-faint);">LICENSE</div>
+        <div class="lbl" style="color:var(--text-faint);">TYPICAL TERMS</div>
+        <div class="lbl" style="color:var(--text-faint);">EXAMPLE</div>
+      </div>
+      <div style="display:grid;grid-template-columns:104px 190px 164px;padding:11px 14px;border-bottom:1px solid var(--card-border);align-items:center;">
+        <div style="font-weight:700;font-size:14px;color:var(--accent);font-family:'Space Grotesk',sans-serif;">MIT</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">Very permissive. Keep the copyright notice.</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">DeepSeek V4.1 Flash <span style="color:var(--text-faint);">(reported)</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:104px 190px 164px;padding:11px 14px;border-bottom:1px solid var(--card-border);align-items:center;">
+        <div style="font-weight:700;font-size:14px;color:var(--accent);font-family:'Space Grotesk',sans-serif;">Apache-2.0</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">Permissive, with an explicit patent grant and notices.</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">Qwen3.8 27B <span style="color:var(--text-faint);">(reported)</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:104px 190px 164px;padding:11px 14px;align-items:center;">
+        <div style="font-weight:700;font-size:14px;color:#F59E0B;font-family:'Space Grotesk',sans-serif;">Custom community</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">Own terms. May limit scale or uses.</div>
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.4;">Varies by model. Read it.</div>
+      </div>
+    </div>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:16px;">CHECK BEFORE YOU SHIP</div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <div class="card" style="flex:1;padding:11px 12px;font-size:12.5px;color:var(--text-dim);line-height:1.45;"><span style="color:#fff;font-weight:500;">Commercial use</span><br>Allowed for your product?</div>
+      <div class="card" style="flex:1;padding:11px 12px;font-size:12.5px;color:var(--text-dim);line-height:1.45;"><span style="color:#fff;font-weight:500;">Attribution</span><br>Notices or naming required?</div>
+      <div class="card" style="flex:1;padding:11px 12px;font-size:12.5px;color:var(--text-dim);line-height:1.45;border-color:var(--accent-line);"><span style="color:#fff;font-weight:500;">Usage limits</span><br>Banned uses or user caps?</div>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:12px;line-height:1.5;">Not legal advice. Have counsel read the actual license text.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">SOVEREIGN AI</div>
+    <h2 class="h2">Models You Can Host, Audit and Adapt</h2>
+    <p class="sub">Governments and regulated firms want control over where a model runs and what it does.</p>
+
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:12px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">01</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Host</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Run inside your own country, cloud or data center.</div></div></div>
+      <div class="card" style="padding:12px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">02</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Audit</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Inspect the weights, pin versions, log every request.</div></div></div>
+      <div class="card" style="padding:12px 16px;display:flex;align-items:flex-start;gap:12px;border-color:var(--accent-line);"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">03</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Adapt</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Fine-tune for local language, law and domain vocabulary.</div></div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;padding:14px 16px;border-color:var(--accent-line);">
+      <div class="lbl" style="color:var(--accent);">EUROPEAN EXAMPLE · REPORTED</div>
+      <div style="font-size:13.5px;color:var(--text-dim);margin-top:8px;line-height:1.5;">Aleph Alpha's open German-English model reflects the European push for sovereign AI.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">DECISION GUIDE</div>
+    <h2 class="h2">Open Weights vs APIs</h2>
+    <p class="sub">Each side wins on different things. Match the model to the job.</p>
+
+    <div style="display:flex;gap:12px;margin-top:18px;">
+      <div class="card" style="flex:1;padding:14px 14px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">OPEN WEIGHTS WIN</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.45;">
+          <div><span style="color:#fff;font-weight:500;">Data residency</span><br>Data never leaves.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">Fine-tuning</span><br>Adapt to your domain.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">Cost at scale</span><br>Steady, high volume.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">Latency control</span><br>You own the stack.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">Vendor independence</span><br>No forced upgrades.</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;padding:14px 14px;">
+        <div class="lbl" style="color:#60A5FA;">APIS WIN</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.45;">
+          <div><span style="color:#fff;font-weight:500;">Frontier quality</span><br>Top capability, no hardware.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">No ops burden</span><br>No GPUs to run or patch.</div>
+          <div style="margin-top:9px;"><span style="color:#fff;font-weight:500;">Fast iteration</span><br>Prototype in an afternoon.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);font-weight:500;">Many teams use both,</span> choosing per task.</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">PRACTICAL PATH</div>
+    <h2 class="h2">Start Small, Route Through One Gateway</h2>
+    <p class="sub">A low-risk way to add open weights.</p>
+
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">1</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Start with a mid-size open model</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Pick a narrow task, not everything at once.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">2</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Quantize it</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Lower precision cuts memory. Re-check quality after.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">3</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Self-host behind your existing gateway</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Same endpoint, auth and logging as your API models.</div></div></div>
+      <div class="card" style="padding:10px 16px;display:flex;align-items:flex-start;gap:12px;border-color:var(--accent-line);"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">4</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Evaluate both on your tasks</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Your data decides, not a leaderboard.</div></div></div>
+    </div>
+
+    <svg width="460" height="84" viewBox="0 0 460 84" style="margin-top:14px;display:block;">
+      <defs><marker id="a9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+      <rect x="0" y="26" width="90" height="32" rx="6" fill="#121821" stroke="#1E2732"/><text x="45" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">your app</text>
+      <path d="M92,42 H138" stroke="#10B981" stroke-width="1.5" marker-end="url(#a9)"/>
+      <rect x="140" y="20" width="110" height="44" rx="6" fill="#0E1A15" stroke="#10B981"/><text x="195" y="46" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">gateway</text>
+      <path d="M252,34 L318,12" stroke="#10B981" stroke-width="1.5" marker-end="url(#a9)"/>
+      <path d="M252,50 L318,72" stroke="#10B981" stroke-width="1.5" marker-end="url(#a9)"/>
+      <rect x="320" y="0" width="140" height="26" rx="6" fill="#121821" stroke="#60A5FA"/><text x="390" y="18" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#60A5FA">API models</text>
+      <rect x="320" y="58" width="140" height="26" rx="6" fill="#121821" stroke="#10B981"/><text x="390" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">self-hosted open</text>
+    </svg>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:110px;">
+    <div class="tag">TAKEAWAY</div>
+    <h2 style="font-size:30px;margin-top:20px;color:#fff;line-height:1.3;max-width:450px;">
+      The question isn't open vs closed. <span style="color:var(--accent);">It's which model, for which task, under whose control.</span>
+    </h2>
+    <div class="card" style="margin-top:36px;padding:22px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#fff;">Follow for more AI architecture breakdowns</div>
+        <div style="font-size:12.5px;color:var(--text-faint);margin-top:4px;">open models · sovereign AI · production systems</div>
+      </div>
+      <div class="mono" style="font-size:20px;color:var(--accent);">→</div>
+    </div>
+    <div style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="tag">#OpenWeights</span>
+      <span class="tag">#SovereignAI</span>
+      <span class="tag">#AIArchitecture</span>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:28px;line-height:1.5;max-width:440px;">Model details as reported by release trackers, Nov 2026</div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

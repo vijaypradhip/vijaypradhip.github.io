@@ -1,0 +1,624 @@
+<title>Day 8 — The Model Card Template I Use for Every Production AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #8B5CF6;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    border: 1px solid rgba(139,92,246,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .section-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    margin-bottom: 12px;
+  }
+
+  .accent { color: #8B5CF6; }
+
+  .subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.5;
+  }
+
+  .author-block {
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid rgba(248,250,252,0.08);
+  }
+
+  .author-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: #F8FAFC;
+    font-size: 14px;
+  }
+
+  .author-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.4);
+    font-size: 13px;
+  }
+
+  /* Code block card */
+  .code-card {
+    background: rgba(139,92,246,0.06);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+
+  .code-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+    color: rgba(248,250,252,0.7);
+  }
+
+  .code-key {
+    color: #8B5CF6;
+  }
+
+  .code-value {
+    color: rgba(248,250,252,0.55);
+  }
+
+  /* Stat block */
+  .stat-big {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 64px;
+    color: #8B5CF6;
+    line-height: 1;
+    margin: 16px 0 8px;
+  }
+
+  .stat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(248,250,252,0.5);
+    margin-bottom: 20px;
+  }
+
+  /* Example block */
+  .example-block {
+    background: rgba(139,92,246,0.06);
+    border-left: 3px solid #8B5CF6;
+    padding: 14px 18px;
+    margin-top: 14px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .example-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8B5CF6;
+    margin-bottom: 6px;
+  }
+
+  .example-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  /* Mini table */
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+  }
+
+  .mini-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.35);
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(248,250,252,0.08);
+  }
+
+  .mini-table td {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.7);
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(248,250,252,0.05);
+  }
+
+  .mini-table tr.warn td {
+    color: #F59E0B;
+  }
+
+  /* Warning cards */
+  .warning-card {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .warning-icon {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: #F59E0B;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .warning-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.5;
+  }
+
+  /* Structured card */
+  .struct-card {
+    background: rgba(139,92,246,0.06);
+    border: 1px solid rgba(139,92,246,0.15);
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin-top: 14px;
+  }
+
+  .struct-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(248,250,252,0.05);
+  }
+
+  .struct-row:last-child { border-bottom: none; }
+
+  .struct-key {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.45);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .struct-val {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.8);
+    text-align: right;
+  }
+
+  /* CTA */
+  .cta-box {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 8px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .cta-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: #F8FAFC;
+    line-height: 1.5;
+  }
+
+  .follow-btn {
+    display: inline-block;
+    margin-top: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: #F8FAFC;
+    background: #8B5CF6;
+    padding: 10px 32px;
+    border-radius: 24px;
+    letter-spacing: 0.3px;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: #8B5CF6;
+    margin: 16px 0;
+  }
+
+  .field-list {
+    list-style: none;
+    margin-top: 12px;
+  }
+
+  .field-list li {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: rgba(248,250,252,0.65);
+    padding: 6px 0;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .field-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(139,92,246,0.5);
+  }
+
+  .bottom-quote {
+    margin-top: auto;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-style: italic;
+    color: rgba(248,250,252,0.35);
+    line-height: 1.6;
+  }
+</style>
+
+<!-- Slide 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / Cover</div>
+  <div class="slide">
+    <div class="tag">Practical Governance</div>
+    <h1 style="font-size: 34px; margin-bottom: 16px;">The Model Card<br>I Use Before Every<br>Deployment</h1>
+    <div class="divider"></div>
+    <p class="subtitle" style="margin-top: 8px;">Not theory. This is the actual template<br>I fill out before any model goes live.</p>
+    <div class="author-block">
+      <div class="author-name">Vijay Pradeep</div>
+      <div class="author-title">Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">01 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 2: WHY MODEL CARDS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / Why Model Cards</div>
+  <div class="slide">
+    <div class="section-tag">The Problem</div>
+    <h2>Google introduced model cards in 2019.<br><span style="color: rgba(248,250,252,0.4);">Most teams still skip them.</span></h2>
+    <div class="stat-big">91%</div>
+    <div class="stat-label">of enterprise AI models lack proper documentation</div>
+    <div style="background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15); border-radius: 6px; padding: 18px 22px; margin-top: 8px;">
+      <p style="font-size: 14.5px; color: rgba(248,250,252,0.65); line-height: 1.7;">
+        A model card takes <span class="accent" style="font-weight: 500;">2 hours</span> to write.<br>
+        It saves <span class="accent" style="font-weight: 500;">weeks</span> of compliance reviews.<br>
+        It prevents the "who built this and why" conversation at 2 AM.
+      </p>
+    </div>
+    <p class="bottom-quote">"If you can't explain the model, you can't defend the model."</p>
+    <div class="slide-counter">02 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 3: SECTION 1 — MODEL OVERVIEW -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / Section 1</div>
+  <div class="slide">
+    <div class="section-tag">Section 1</div>
+    <h2>Model Overview</h2>
+    <p style="font-size: 14px; margin-bottom: 12px; color: rgba(248,250,252,0.5);">The identity card. Who owns it, what it does, when it was last touched.</p>
+    <div class="code-card">
+      <div class="code-line"><span class="code-key">model_name:</span> <span class="code-value">patient-triage-v3</span></div>
+      <div class="code-line"><span class="code-key">version:</span> <span class="code-value">3.1.2</span></div>
+      <div class="code-line"><span class="code-key">owner:</span> <span class="code-value">clinical-ai-team</span></div>
+      <div class="code-line"><span class="code-key">type:</span> <span class="code-value">Classification</span></div>
+      <div class="code-line"><span class="code-key">framework:</span> <span class="code-value">PyTorch 2.1 + HuggingFace</span></div>
+      <div class="code-line"><span class="code-key">last_updated:</span> <span class="code-value">2024-11-15</span></div>
+      <div class="code-line"><span class="code-key">status:</span> <span class="code-value">production</span></div>
+    </div>
+    <p style="font-size: 13px; color: rgba(248,250,252,0.35); margin-top: 16px; font-style: italic;">Every field here should be answerable in under 10 seconds by anyone on the team.</p>
+    <div class="slide-counter">03 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 4: SECTION 2 — INTENDED USE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / Section 2</div>
+  <div class="slide">
+    <div class="section-tag">Section 2</div>
+    <h2>Intended Use</h2>
+    <ul class="field-list">
+      <li>Primary use cases</li>
+      <li>Out-of-scope uses</li>
+      <li>Target users</li>
+      <li>Deployment environment</li>
+    </ul>
+    <div class="example-block" style="margin-top: 20px;">
+      <div class="example-label">Real Example</div>
+      <div class="example-text">
+        <strong style="color: #34D399;">Intended:</strong> Patient triage prioritization in EU clinics. Assists nurses in ranking incoming cases by urgency.<br><br>
+        <strong style="color: #F59E0B;">NOT intended:</strong> Diagnostic decisions without clinician review. Never a replacement for clinical judgment.
+      </div>
+    </div>
+    <p style="font-size: 13px; color: rgba(248,250,252,0.35); margin-top: auto; font-style: italic;">This section alone has saved us from three scope-creep incidents.</p>
+    <div class="slide-counter">04 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 5: SECTION 3 — TRAINING DATA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / Section 3</div>
+  <div class="slide">
+    <div class="section-tag">Section 3</div>
+    <h2>Training Data</h2>
+    <ul class="field-list">
+      <li>Data sources</li>
+      <li>Size and date range</li>
+      <li>Demographics breakdown</li>
+      <li>Known gaps</li>
+    </ul>
+    <div class="example-block" style="margin-top: 16px;">
+      <div class="example-label">Real Example</div>
+      <div class="example-text">
+        <strong style="color: rgba(248,250,252,0.85);">120K</strong> patient records, <strong style="color: rgba(248,250,252,0.85);">2019 -- 2023</strong><br><br>
+        <span style="color: #8B5CF6;">68%</span> European &nbsp;|&nbsp; <span style="color: #8B5CF6;">22%</span> Asian &nbsp;|&nbsp; <span style="color: #8B5CF6;">10%</span> Other
+      </div>
+    </div>
+    <div class="warning-card" style="margin-top: 16px;">
+      <div class="warning-icon">!</div>
+      <div class="warning-text"><strong style="color: #F59E0B;">Known gap:</strong> Pediatric cases under 5 are underrepresented (2.1% of dataset vs. 8% of population).</div>
+    </div>
+    <p style="font-size: 13px; color: rgba(248,250,252,0.35); margin-top: auto; font-style: italic;">Auditors ask about training data first. Have the answer ready.</p>
+    <div class="slide-counter">05 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 6: SECTION 4 — PERFORMANCE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / Section 4</div>
+  <div class="slide">
+    <div class="section-tag">Section 4</div>
+    <h2>Performance Metrics</h2>
+    <p style="font-size: 14px; color: rgba(248,250,252,0.5); margin-bottom: 8px;">Break it down by demographic. This is where bias shows up.</p>
+    <table class="mini-table">
+      <thead>
+        <tr>
+          <th>Group</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Overall</td>
+          <td>94.2%</td>
+          <td>92.8%</td>
+          <td>91.5%</td>
+          <td>92.1%</td>
+        </tr>
+        <tr>
+          <td>Age 18-40</td>
+          <td>95.1%</td>
+          <td>93.6%</td>
+          <td>93.0%</td>
+          <td>93.3%</td>
+        </tr>
+        <tr>
+          <td>Age 40-65</td>
+          <td>94.8%</td>
+          <td>93.2%</td>
+          <td>92.1%</td>
+          <td>92.6%</td>
+        </tr>
+        <tr class="warn">
+          <td>Age 65+</td>
+          <td>88.3%</td>
+          <td>86.1%</td>
+          <td>79.5%</td>
+          <td>82.7%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warning-card" style="margin-top: 16px;">
+      <div class="warning-icon">!</div>
+      <div class="warning-text"><strong style="color: #F59E0B;">Alert:</strong> Age 65+ shows <strong>12% lower recall</strong>. Active mitigation plan required before deployment to geriatric wards.</div>
+    </div>
+    <p style="font-size: 13px; color: rgba(248,250,252,0.35); margin-top: auto; font-style: italic;">A single aggregate F1 score hides the problems that matter most.</p>
+    <div class="slide-counter">06 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 7: SECTION 5 — LIMITATIONS & RISKS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / Section 5</div>
+  <div class="slide">
+    <div class="section-tag">Section 5</div>
+    <h2>Limitations &amp; Risks</h2>
+    <p style="font-size: 14px; color: rgba(248,250,252,0.5); margin-bottom: 14px;">Be brutally honest. The model card is not marketing.</p>
+    <div class="warning-card">
+      <div class="warning-icon">!</div>
+      <div class="warning-text">Degrades significantly on handwritten clinical notes. OCR preprocessing required; accuracy drops to ~72%.</div>
+    </div>
+    <div class="warning-card">
+      <div class="warning-icon">!</div>
+      <div class="warning-text">Hallucination rate <strong style="color: #F59E0B;">4.2%</strong> on rare conditions with fewer than 50 training samples.</div>
+    </div>
+    <div class="warning-card">
+      <div class="warning-icon">!</div>
+      <div class="warning-text">Not validated for languages other than <strong style="color: rgba(248,250,252,0.85);">EN / DE / FR</strong>. Do not deploy in non-validated locales.</div>
+    </div>
+    <div class="warning-card">
+      <div class="warning-icon">!</div>
+      <div class="warning-text">Latency exceeds SLA (&gt;500ms) when processing records with &gt;200 medication entries.</div>
+    </div>
+    <p style="font-size: 13px; color: rgba(248,250,252,0.35); margin-top: auto; font-style: italic;">The limitations section is the most valuable part of the model card.</p>
+    <div class="slide-counter">07 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 8: SECTION 6 — MONITORING & OWNERSHIP -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / Section 6</div>
+  <div class="slide">
+    <div class="section-tag">Section 6</div>
+    <h2>Monitoring &amp; Ownership</h2>
+    <p style="font-size: 14px; color: rgba(248,250,252,0.5); margin-bottom: 8px;">A model without an owner is a model nobody maintains.</p>
+    <div class="struct-card">
+      <div class="struct-row">
+        <div class="struct-key">Drift Detection</div>
+        <div class="struct-val">PSI + KS test, weekly</div>
+      </div>
+      <div class="struct-row">
+        <div class="struct-key">Retraining</div>
+        <div class="struct-val">Quarterly or on drift alert</div>
+      </div>
+      <div class="struct-row">
+        <div class="struct-key">Escalation</div>
+        <div class="struct-val">ml-ops-team@company.com</div>
+      </div>
+      <div class="struct-row">
+        <div class="struct-key">Review Cadence</div>
+        <div class="struct-val">Every 90 days</div>
+      </div>
+      <div class="struct-row">
+        <div class="struct-key">Approval Gate</div>
+        <div class="struct-val">MLOps + Clinical Lead</div>
+      </div>
+    </div>
+    <div class="example-block" style="margin-top: 16px;">
+      <div class="example-label">Key Principle</div>
+      <div class="example-text">If the escalation contact has left the company and nobody updated this field, the model card already failed its purpose.</div>
+    </div>
+    <div class="slide-counter">08 / 09</div>
+  </div>
+</div>
+
+<!-- Slide 9: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / CTA</div>
+  <div class="slide" style="justify-content: center; align-items: center; text-align: center; padding: 48px 50px;">
+    <div class="tag">Template</div>
+    <h2 style="font-size: 28px; margin-bottom: 24px;">I'll share the full<br>template in comments.</h2>
+    <div class="divider" style="margin: 0 auto 28px;"></div>
+    <div class="cta-box">
+      <p class="cta-text">Every model you deploy<br>without a model card is a liability<br>you can't explain.</p>
+    </div>
+    <div class="follow-btn" style="margin-top: 28px;">Follow for more</div>
+    <div class="author-block" style="width: 100%; text-align: center; margin-top: auto;">
+      <div class="author-name">Vijay Pradeep</div>
+      <div class="author-title">Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">09 / 09</div>
+  </div>
+</div>

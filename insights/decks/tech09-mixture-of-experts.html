@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixture of Experts — How Giant Models Run Cheap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 56px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 14px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.78);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.1);
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .cyan { color: #06B6D4; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+  }
+  .diagram-box-accent {
+    background: rgba(6,182,212,0.14);
+    border: 1px solid rgba(6,182,212,0.45);
+    color: #06B6D4;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(6,182,212,0.6);
+    text-align: center;
+    padding: 1px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.2;
+  }
+  .sub { font-size: 11px; opacity: 0.65; }
+
+  .benefits { list-style: none; margin-top: 10px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .benefits b { color: #06B6D4; font-weight: 500; }
+
+  .when-to-use {
+    margin-top: auto;
+    padding: 10px 14px;
+    background: rgba(6,182,212,0.05);
+    border-left: 2px solid rgba(6,182,212,0.4);
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(248,250,252,0.7);
+  }
+  .when-to-use strong {
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .panel {
+    background: rgba(248,250,252,0.03);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  /* Grid cells */
+  .cell {
+    border-radius: 5px;
+    height: 36px;
+    background: rgba(248,250,252,0.05);
+    border: 1px solid rgba(248,250,252,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.3);
+  }
+  .cell.on {
+    background: rgba(6,182,212,0.55);
+    border-color: #06B6D4;
+    color: #0B0F15;
+    font-weight: 500;
+  }
+
+  /* Table */
+  .matrix-table { width: 100%; border-collapse: collapse; font-family: 'DM Sans', sans-serif; }
+  .matrix-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #06B6D4;
+    padding: 6px 6px;
+    text-align: left;
+    border-bottom: 1px solid rgba(6,182,212,0.3);
+  }
+  .matrix-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.07);
+    vertical-align: top;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F8FAFC;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- SLIDE 1: Title -->
+<!-- ============================================ -->
+<div class="slide">
+  <svg width="540" height="675" style="position:absolute;top:0;left:0;opacity:0.16;" viewBox="0 0 540 675">
+    <g stroke="#06B6D4" stroke-width="1">
+      <line x1="270" y1="70" x2="90" y2="170"/>
+      <line x1="270" y1="70" x2="190" y2="170"/>
+      <line x1="270" y1="70" x2="290" y2="170"/>
+      <line x1="270" y1="70" x2="390" y2="170"/>
+      <line x1="270" y1="70" x2="490" y2="170"/>
+    </g>
+    <g fill="#06B6D4">
+      <circle cx="270" cy="70" r="5"/>
+      <circle cx="90" cy="170" r="4" opacity="0.35"/>
+      <circle cx="190" cy="170" r="4"/>
+      <circle cx="290" cy="170" r="4" opacity="0.35"/>
+      <circle cx="390" cy="170" r="4"/>
+      <circle cx="490" cy="170" r="4" opacity="0.35"/>
+    </g>
+  </svg>
+  <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 70%);"></div>
+
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <span class="tag" style="margin-bottom:20px;">Deep Technical Breakdown</span>
+
+    <h1 style="font-size:34px;margin-bottom:20px;">Mixture of Experts</h1>
+
+    <p style="font-size:18px;color:#06B6D4;font-family:'Space Grotesk',sans-serif;font-weight:700;margin-bottom:18px;">
+      How Giant Models Run Cheap
+    </p>
+
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);max-width:390px;margin-bottom:28px;">
+      Sparse routing, total vs active parameters, and why the biggest open models only use a fraction of themselves on each token.
+    </p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Router</span>
+      <span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Top-k</span>
+      <span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Sparse FFN</span>
+      <span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Load balancing</span>
+      <span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Serving</span>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 2: Dense vs Sparse -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">01 · The Idea</span>
+  <h2>Dense vs Sparse</h2>
+  <p style="margin-bottom:14px;">A dense model uses <span class="cyan">every parameter</span> for every token. An MoE model wakes up only a few experts.</p>
+
+  <div style="display:flex;gap:12px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;">
+      <div class="label">Dense FFN</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0;">
+        <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+        <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+      </div>
+      <div class="mono" style="font-size:12px;color:#F8FAFC;">8 of 8 active</div>
+      <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.5);margin-top:2px;">Cost scales with size</div>
+    </div>
+    <div class="panel" style="flex:1;">
+      <div class="label">Sparse MoE</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0;">
+        <div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div>
+        <div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div>
+      </div>
+      <div class="mono" style="font-size:12px;color:#06B6D4;">2 of 8 active</div>
+      <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.5);margin-top:2px;">Cost scales with active</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li><b>Dense:</b> doubling parameters roughly doubles compute per token</li>
+    <li><b>MoE:</b> add more experts without adding compute per token</li>
+    <li>Different tokens can light up different experts</li>
+    <li>Cells above are illustrative: Mixtral-style 2-of-8 routing</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Key idea:</strong> decouple model capacity (total parameters) from per-token compute (active parameters).
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 3: Anatomy of an MoE layer -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">02 · Architecture</span>
+  <h2>Anatomy of an MoE Layer</h2>
+  <p style="margin-bottom:12px;">The Transformer's single FFN is replaced by <span class="cyan">N expert FFNs</span> plus a small router.</p>
+
+  <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px;">
+    <div class="diagram-box" style="padding:7px;">Token vector <span class="cyan">x</span> <span class="sub">(from attention)</span></div>
+    <div class="diagram-arrow-down">↓</div>
+    <div class="diagram-box diagram-box-accent" style="padding:7px;">Router (gating network) <span class="sub">scores x</span></div>
+    <div class="diagram-arrow-down">↓ pick top-k</div>
+    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;">
+      <div class="cell">E1</div>
+      <div class="cell on">E2</div>
+      <div class="cell">E3</div>
+      <div class="cell">E4</div>
+      <div class="cell">E5</div>
+      <div class="cell">E6</div>
+      <div class="cell on">E7</div>
+      <div class="cell">E8</div>
+    </div>
+    <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.5);text-align:center;margin-top:2px;">8 expert FFNs · only the 2 lit ones run</div>
+    <div class="diagram-arrow-down">↓ weight by gate scores</div>
+    <div class="diagram-box" style="padding:7px;">Weighted sum <span class="cyan">Σ g<sub>i</sub> · E<sub>i</sub>(x)</span></div>
+    <div class="diagram-arrow-down">↓</div>
+    <div class="diagram-box diagram-box-accent" style="padding:7px;">Output to next layer</div>
+  </div>
+
+  <ul class="benefits">
+    <li>Attention layers stay shared and dense</li>
+    <li>Each expert is an ordinary FFN, same shape as the original</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Result:</strong> N times the FFN parameters, but each token pays for only k of them.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 4: The Router -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">03 · Routing</span>
+  <h2>The Router</h2>
+  <p style="margin-bottom:12px;">A learned linear layer scores every expert. <span class="cyan">Softmax</span> turns scores into probabilities, then top-k decides who runs.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Example routing scores (illustrative)</div>
+    <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:#F8FAFC;">E1</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:76%;height:100%;background:#06B6D4;border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:#06B6D4;">0.38</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:#F8FAFC;">E2</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:62%;height:100%;background:#06B6D4;border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:#06B6D4;">0.31</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E3</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:20%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.10</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E4</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:14%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.07</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E5</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:10%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.05</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E6</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:8%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.04</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E7</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:6%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.03</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-size:11px;width:24px;color:rgba(248,250,252,0.5);">E8</span><div style="flex:1;height:14px;background:rgba(248,250,252,0.04);border-radius:3px;"><div style="width:4%;height:100%;background:rgba(6,182,212,0.25);border-radius:3px;"></div></div><span class="mono" style="font-size:11px;width:34px;text-align:right;color:rgba(248,250,252,0.5);">0.02</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:10px;">
+    <div class="diagram-box" style="flex:1;text-align:left;">
+      <div class="cyan" style="font-size:12px;">k = 1</div>
+      <div class="sub" style="margin-top:2px;">Switch Transformer: E1 only</div>
+    </div>
+    <div class="diagram-box diagram-box-accent" style="flex:1;text-align:left;">
+      <div style="font-size:12px;">k = 2</div>
+      <div class="sub" style="margin-top:2px;">Mixtral: E1 + E2, renormalized to 0.55 / 0.45</div>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Per token, per layer:</strong> every token is routed independently at every MoE layer.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 5: Total vs Active -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">04 · The Payoff</span>
+  <h2>Total vs Active Parameters</h2>
+  <p style="margin-bottom:14px;">Mixtral 8x7B: eight experts per layer, two used per token.</p>
+
+  <div class="panel" style="margin-bottom:14px;">
+    <div class="label">Total parameters (what you store)</div>
+    <div style="height:30px;background:rgba(6,182,212,0.3);border:1px solid rgba(6,182,212,0.6);border-radius:5px;display:flex;align-items:center;padding-left:10px;margin-bottom:14px;">
+      <span class="mono" style="font-size:13px;color:#F8FAFC;font-weight:500;">~47B</span>
+    </div>
+    <div class="label">Active parameters (what each token uses)</div>
+    <div style="height:30px;width:28%;background:#06B6D4;border-radius:5px;display:flex;align-items:center;padding-left:10px;">
+      <span class="mono" style="font-size:13px;color:#0B0F15;font-weight:500;">~13B</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;text-align:center;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#06B6D4;">~47B</div>
+      <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.55);">knowledge capacity</div>
+    </div>
+    <div class="panel" style="flex:1;text-align:center;">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#06B6D4;">~13B</div>
+      <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.55);">compute per token</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li>Total is under 8 x 7B = 56B because attention and embeddings are shared, not copied per expert</li>
+    <li>Per-token compute is roughly that of a ~13B dense model</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>The trade:</strong> pay for 13B, get the knowledge of 47B.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 6: Load Balancing -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">05 · Training</span>
+  <h2>Load Balancing</h2>
+  <p style="margin-bottom:12px;"><span class="cyan">The problem:</span> left alone, the router collapses onto a few favorite experts. The rest never train, and the model wastes its capacity.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Tokens per expert</div>
+    <div style="display:flex;align-items:flex-end;gap:14px;height:90px;">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;">
+        <div style="display:flex;align-items:flex-end;gap:3px;height:70px;">
+          <div style="flex:1;height:100%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:70%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:8%;background:rgba(6,182,212,0.4);border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:6%;background:rgba(6,182,212,0.4);border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:4%;background:rgba(6,182,212,0.4);border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:4%;background:rgba(6,182,212,0.4);border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.6);margin-top:6px;text-align:center;">Collapsed</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;">
+        <div style="display:flex;align-items:flex-end;gap:3px;height:70px;">
+          <div style="flex:1;height:52%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:48%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:50%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:46%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:51%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+          <div style="flex:1;height:49%;background:#06B6D4;border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div class="mono" style="font-size:11px;color:#06B6D4;margin-top:6px;text-align:center;">Balanced</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="label" style="margin-top:2px;">Three common fixes</div>
+  <ul class="benefits" style="margin-top:2px;">
+    <li><b>Auxiliary loss:</b> an extra training term that penalizes uneven token-to-expert distribution</li>
+    <li><b>Capacity factor:</b> a hard cap on how many tokens each expert accepts per batch</li>
+    <li><b>Token dropping:</b> tokens over capacity skip the expert and ride the residual connection</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Tension:</strong> force balance too hard and routing quality suffers; too soft and experts go idle.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 7: What experts actually learn -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">06 · Interpretability</span>
+  <h2>What Experts Actually Learn</h2>
+  <p style="margin-bottom:14px;">The name suggests a panel of specialists. The evidence says otherwise.</p>
+
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+    <div class="panel" style="border-left:2px solid rgba(248,250,252,0.25);border-radius:0 8px 8px 0;">
+      <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.55);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Myth</div>
+      <div class="mono" style="font-size:12px;color:rgba(248,250,252,0.8);line-height:1.6;">Expert 1 = math<br>Expert 2 = code<br>Expert 3 = biology</div>
+    </div>
+    <div class="panel" style="background:rgba(6,182,212,0.07);border-left:2px solid #06B6D4;border-radius:0 8px 8px 0;">
+      <div class="mono" style="font-size:11px;color:#06B6D4;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Reality</div>
+      <div style="font-size:13px;color:rgba(248,250,252,0.85);line-height:1.5;font-family:'DM Sans',sans-serif;">Routing follows low-level token and syntax patterns, such as punctuation, whitespace, or particular word forms.</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li>The Mixtral paper found no clear topic-based specialization across domains like biology, philosophy, and math</li>
+    <li>Consecutive tokens are often sent to the same expert</li>
+    <li>Specialization is learned, not assigned, so it rarely maps to human categories</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Takeaway:</strong> experts are not departments; they are learned partitions of token-level computation.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 8: Serving challenges -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">07 · Systems</span>
+  <h2>Serving Challenges</h2>
+  <p style="margin-bottom:12px;">Cheap compute does not mean cheap deployment. The savings come with systems costs.</p>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;padding:10px 12px;">
+      <div class="cyan" style="font-size:12px;margin-bottom:3px;">1 · All experts live in memory</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.75);line-height:1.4;">Any token may need any expert, so all ~47B weights must be loaded (roughly 94 GB at 16-bit), even though ~13B run per token.</div>
+    </div>
+    <div class="diagram-box" style="text-align:left;padding:10px 12px;">
+      <div class="cyan" style="font-size:12px;margin-bottom:3px;">2 · Expert parallelism</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.75);line-height:1.4;">Experts are sharded across GPUs, so each device holds a subset of them.</div>
+    </div>
+    <div class="diagram-box" style="text-align:left;padding:10px 12px;">
+      <div class="cyan" style="font-size:12px;margin-bottom:3px;">3 · All-to-all communication</div>
+      <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.75);line-height:1.4;">Tokens are shipped to the GPUs holding their chosen experts, then results are shipped back, at every MoE layer.</div>
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="padding:6px 10px;">GPU 0<br><span class="sub">E1 E2</span></div>
+    <span class="mono cyan" style="font-size:14px;">⇄</span>
+    <div class="diagram-box" style="padding:6px 10px;">GPU 1<br><span class="sub">E3 E4</span></div>
+    <span class="mono cyan" style="font-size:14px;">⇄</span>
+    <div class="diagram-box" style="padding:6px 10px;">GPU 2<br><span class="sub">E5 E6</span></div>
+    <span class="mono cyan" style="font-size:14px;">⇄</span>
+    <div class="diagram-box" style="padding:6px 10px;">GPU 3<br><span class="sub">E7 E8</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Rule of thumb:</strong> MoE saves FLOPs, not memory. Interconnect bandwidth becomes the bottleneck.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 9: MoE in the wild -->
+<!-- ============================================ -->
+<div class="slide">
+  <span class="tag">08 · In Production</span>
+  <h2>MoE in the Wild</h2>
+  <p style="margin-bottom:10px;">From research papers to the models you use every day.</p>
+
+  <table class="matrix-table" style="margin-bottom:12px;">
+    <thead>
+      <tr><th>Model</th><th>What it contributed</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Switch Transformer</td><td>Google, 2021. Simplified routing to top-1 and scaled to trillion-parameter MoE.</td></tr>
+      <tr><td>Mixtral 8x7B</td><td>Mistral AI. Open weights, 8 experts, top-2 routing, ~13B active of ~47B.</td></tr>
+      <tr><td>DeepSeek</td><td>Fine-grained experts plus always-on shared experts. DeepSeek-V3: 671B total, 37B active.</td></tr>
+      <tr><td>Qwen MoE</td><td>Alibaba's open MoE family, with small active counts relative to total size.</td></tr>
+      <tr><td>Frontier models</td><td>Widely reported to use MoE, though most labs do not confirm details.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="when-to-use">
+    <strong>Trend:</strong> more, smaller experts, plus shared experts for common knowledge.
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 10: CTA -->
+<!-- ============================================ -->
+<div class="slide">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 70%);"></div>
+
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <div style="margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+      <span class="mono" style="font-size:11px;color:#06B6D4;letter-spacing:1px;text-transform:uppercase;">Architecture Deep Dive</span>
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+    </div>
+
+    <h1 style="font-size:28px;margin-bottom:24px;line-height:1.3;">Scale knowledge,<br>not compute.<br><span class="cyan">That's the MoE bet.</span></h1>
+
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);margin-bottom:28px;max-width:360px;line-height:1.6;">
+      Would you trade extra memory and networking complexity for cheaper compute per token? Tell me where MoE wins or loses for you in the comments.
+    </p>
+
+    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:10px;padding:20px 28px;max-width:380px;">
+      <p style="font-size:15px;color:#F8FAFC;font-weight:500;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;">
+        Follow for more deep technical breakdowns
+      </p>
+      <p style="font-size:12px;color:rgba(248,250,252,0.55);font-family:'IBM Plex Mono',monospace;">
+        Architecture, training, and systems, explained from first principles.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

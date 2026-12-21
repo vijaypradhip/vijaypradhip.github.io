@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insights | Vijay Pradeep</title>
+  <meta name="description" content="Visual deep dives on production AI: governance, security, RAG, agents, MLOps, inference cost and how models work. By Vijay Pradeep, Applied AI Solution Architect.">
+  <meta property="og:title" content="Insights | Vijay Pradeep">
+  <meta property="og:description" content="Visual deep dives on building AI that survives production.">
+  <meta name="theme-color" content="#5b5bf0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%235b5bf0'/><stop offset='1' stop-color='%2313b5a3'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><text x='16' y='21.5' font-size='14' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>VP</text></svg>">
+  <script>
+    document.documentElement.classList.add('js');
+    try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">VP</span>Vijay Pradeep</a>
+    <div class="nav-links">
+      <a href="index.html#services">How I help</a>
+      <a href="index.html#industries">Industries</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="insights.html" class="active">Insights</a>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="index.html#contact">Let's talk</a>
+    </div>
+  </div>
+</nav>
+
+<header class="lib-hero">
+  <div class="hero-bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
+  <div class="wrap">
+    <span class="eyebrow reveal"><span class="pulse"></span>Published on LinkedIn</span>
+    <h1 class="reveal" style="--d:.06s">Insights on building AI that <span class="grad-text">survives production</span></h1>
+    <p class="lead reveal" style="--d:.12s">Visual deep dives from 16+ years of shipping AI in regulated industries: governance, security, RAG, agents, MLOps, inference cost and how models actually work.</p>
+    <div class="lib-stats reveal" style="--d:.18s" id="libStats"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="tool-row">
+      <label class="search" aria-label="Search insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search 76 decks: RAG, agents, cost, EU AI Act…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <div class="seg" role="group" aria-label="Series" id="series">
+        <button aria-pressed="true" data-v="">All</button>
+        <button aria-pressed="false" data-v="Production AI">Production AI</button>
+        <button aria-pressed="false" data-v="Tech Deep Dive">Tech Deep Dives</button>
+      </div>
+      <select class="select" id="sort" aria-label="Sort">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="series">Series order</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Topics"></div>
+  </div>
+</div>
+
+<main class="wrap" style="padding-bottom:96px">
+  <div class="results-bar"><span id="count"></span><button class="linkbtn" id="reset" hidden>Clear filters</button></div>
+  <div class="deck-grid wide" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Vijay Pradeep · Applied AI · Agentic AI · AIOps · AI Governance</span>
+    <div class="socials">
+      <a href="https://www.linkedin.com/in/vijaypradeep-ai" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11 21 14v7h-4v-6.2c0-1.48-.03-3.38-2.06-3.38-2.06 0-2.38 1.6-2.38 3.27V21H9z"/></svg></a>
+      <a href="mailto:kvijay.konduru@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+    </div>
+  </div>
+</footer>
+<a class="btn btn-primary btn-sm to-top" id="toTop" href="#" aria-label="Back to top">↑</a>
+
+<script src="insights/catalog.js"></script>
+<script src="insights/lib.js"></script>
+<script>
+(function () {
+  var I = window.Insights, root = document.documentElement, all = window.CATALOG || [];
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var dark = cur === 'dark' || (!cur && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {}
+  });
+  var nav = document.getElementById('nav'), prog = document.getElementById('progress'), toTop = document.getElementById('toTop');
+  addEventListener('scroll', function () {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+    nav.classList.toggle('scrolled', scrollY > 10); toTop.classList.toggle('show', scrollY > 900);
+  }, { passive: true });
+
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .08 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  // Stats
+  var slides = all.reduce(function (s, d) { return s + d.slides; }, 0);
+  document.getElementById('libStats').innerHTML =
+    '<span class="chip"><b>' + all.length + '</b> decks</span><span class="chip"><b>' + slides + '</b> slides</span>' +
+    '<span class="chip"><b>' + Object.keys(CATEGORIES).length + '</b> topics</span><span class="chip"><b>2</b> series</span>';
+  document.getElementById('q').placeholder = 'Search ' + all.length + ' decks: RAG, agents, cost, EU AI Act…';
+
+  // State (kept in the URL so filtered views can be shared)
+  var p = new URLSearchParams(location.search);
+  var state = { q: p.get('q') || '', cat: p.get('cat') || '', series: p.get('series') || '', sort: p.get('sort') || 'new' };
+
+  // Topic chips
+  var chips = document.getElementById('chips');
+  function chip(key, label, n, color) {
+    var b = document.createElement('button'); b.className = 'fchip'; b.dataset.v = key;
+    if (color) b.style.setProperty('--cat', color);
+    b.innerHTML = (color ? '<i></i>' : '') + I.esc(label) + ' <span>' + n + '</span>';
+    b.addEventListener('click', function () { state.cat = state.cat === key ? '' : key; render(true); });
+    chips.appendChild(b);
+  }
+  chip('', 'All topics', all.length);
+  Object.keys(CATEGORIES).forEach(function (c) { chip(c, CATEGORIES[c], all.filter(function (d) { return d.category === c; }).length, I.COLORS[c]); });
+
+  var q = document.getElementById('q'), sortSel = document.getElementById('sort');
+  q.value = state.q; sortSel.value = state.sort;
+  var t; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { state.q = q.value.trim(); render(); }, 120); });
+  sortSel.addEventListener('change', function () { state.sort = sortSel.value; render(true); });
+  document.querySelectorAll('#series button').forEach(function (b) {
+    b.addEventListener('click', function () { state.series = b.dataset.v; render(true); });
+  });
+  document.getElementById('reset').addEventListener('click', function () { state = { q: '', cat: '', series: '', sort: 'new' }; q.value = ''; sortSel.value = 'new'; render(true); });
+  addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; state.q = ''; render(); }
+  });
+
+  function hl(text, terms) {
+    var s = I.esc(text);
+    terms.forEach(function (w) { if (w.length > 1) s = s.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); });
+    return s;
+  }
+
+  var grid = document.getElementById('grid');
+  function render(scrollTop) {
+    var terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var list = all.filter(function (d) {
+      if (state.cat && d.category !== state.cat) return false;
+      if (state.series && d.series !== state.series) return false;
+      var hay = (d.title + ' ' + d.summary + ' ' + I.catName(d.category) + ' ' + I.seriesLabel(d)).toLowerCase();
+      return terms.every(function (w) { return new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay); });
+    });
+    list.sort(function (a, b) {
+      if (state.sort === 'old') return a.date.localeCompare(b.date) || a.num - b.num;
+      if (state.sort === 'series') return a.series.localeCompare(b.series) || a.num - b.num;
+      return b.date.localeCompare(a.date) || b.num - a.num;
+    });
+
+    grid.innerHTML = '';
+    list.forEach(function (d, i) {
+      var c = I.card(d, { reveal: true });
+      c.style.setProperty('--d', (i % 4) * .05 + 's');
+      if (terms.length) {
+        c.querySelector('h3').innerHTML = hl(d.title, terms);
+        c.querySelector('.deck-body p').innerHTML = hl(d.summary, terms);
+      }
+      grid.appendChild(c); io.observe(c);
+    });
+    if (!list.length) grid.innerHTML = '<div class="no-results"><h3>No decks match</h3><p>Try a broader search or clear the filters.</p></div>';
+
+    document.getElementById('count').innerHTML = '<b>' + list.length + '</b> of ' + all.length + ' decks' + (state.cat ? ' in <b>' + I.esc(I.catName(state.cat)) + '</b>' : '');
+    document.getElementById('reset').hidden = !(state.q || state.cat || state.series || state.sort !== 'new');
+    chips.querySelectorAll('.fchip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === state.cat); });
+    document.querySelectorAll('#series button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === state.series); });
+
+    var u = new URLSearchParams();
+    ['q', 'cat', 'series'].forEach(function (k) { if (state[k]) u.set(k, state[k]); });
+    if (state.sort !== 'new') u.set('sort', state.sort);
+    history.replaceState(null, '', u.toString() ? '?' + u : location.pathname);
+    if (scrollTop && scrollY > 300) scrollTo({ top: document.querySelector('.toolbar').offsetTop - 68, behavior: 'smooth' });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

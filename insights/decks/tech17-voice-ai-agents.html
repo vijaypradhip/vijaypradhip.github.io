@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice AI Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#0E141C;
+    --accent:#10B981;
+    --accent-dim:rgba(16,185,129,0.14);
+    --accent-line:rgba(16,185,129,0.35);
+    --text:#E9EDF2;
+    --text-dim:#8B96A5;
+    --text-faint:#5B6572;
+    --card:#121821;
+    --card-border:#1E2732;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070a;}
+  .sheet{display:flex;flex-direction:column;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(16,185,129,0.10) 0%, transparent 45%),
+      radial-gradient(circle at 8% 95%, rgba(16,185,129,0.06) 0%, transparent 40%),
+      var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+  }
+  h1,h2,h3,.font-head{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .content{position:relative;z-index:2;padding:40px 40px 0 40px;}
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:14px 40px 20px 40px;
+    z-index:3;
+  }
+  .footer-line{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(16,185,129,0) 100%);
+    margin-bottom:12px;
+  }
+  .footer-row{display:flex;justify-content:space-between;align-items:center;}
+  .footer-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+  .footer-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .dotgrid{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+    z-index:1;
+  }
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border:1px solid var(--accent-line);
+    padding:4px 10px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+  }
+  .h2{font-size:27px;margin-top:16px;color:#fff;line-height:1.25;}
+  .sub{font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    line-height:1.7;
+    white-space:pre;
+    color:var(--text-dim);
+  }
+  .k{color:#10B981;} .s{color:#F59E0B;} .c{color:#5B6572;} .b{color:#60A5FA;}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- SLIDE 1 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:90px;">
+    <div class="tag">VOICE AI · 01/10</div>
+    <h1 style="font-size:40px;line-height:1.12;margin-top:26px;color:#fff;">Voice AI Agents</h1>
+    <div style="width:64px;height:3px;background:var(--accent);margin:22px 0;"></div>
+    <p style="font-weight:500;font-size:22px;color:#fff;line-height:1.4;max-width:440px;font-family:'Space Grotesk',sans-serif;">The <span style="color:var(--accent);">Real-Time Pipeline</span> Behind Talking AI</p>
+    <p style="font-weight:400;font-size:16px;color:var(--text-dim);line-height:1.5;max-width:420px;margin-top:12px;">Why a voice agent is a latency problem first, and a model problem second.</p>
+    <div style="position:relative;height:150px;margin-top:50px;">
+      <svg width="460" height="150" viewBox="0 0 460 150">
+        <g stroke="#10B981" stroke-width="3" stroke-linecap="round">
+          <path d="M10,66 V84"/><path d="M30,60 V90"/><path d="M50,45 V105"/><path d="M70,30 V120"/><path d="M90,50 V100"/><path d="M110,20 V130"/><path d="M130,40 V110"/><path d="M150,58 V92"/><path d="M170,66 V84"/>
+        </g>
+        <path d="M190,75 H250" stroke="#3B4553" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <rect x="250" y="45" width="90" height="60" rx="10" fill="#0E1A15" stroke="#10B981" stroke-width="1.5"/>
+        <text x="295" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">AGENT</text>
+        <path d="M340,75 H390" stroke="#3B4553" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <g stroke="#60A5FA" stroke-width="3" stroke-linecap="round">
+          <path d="M400,62 V88"/><path d="M416,48 V102"/><path d="M432,58 V92"/><path d="M448,68 V82"/>
+        </g>
+        <text x="90" y="148" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">user speaks</text>
+        <text x="405" y="148" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">agent replies</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">WHY VOICE IS HARD</div>
+    <h2 class="h2">Humans Notice Every Pause</h2>
+    <p class="sub">In conversation, people expect a reply within a few hundred milliseconds. Silence beyond about a second feels broken.</p>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:22px;">HOW A PAUSE FEELS · APPROXIMATE</div>
+    <div style="display:flex;margin-top:10px;height:40px;border-radius:8px;overflow:hidden;width:460px;">
+      <div style="width:120px;background:rgba(16,185,129,0.85);"></div>
+      <div style="width:150px;background:rgba(245,158,11,0.8);"></div>
+      <div style="width:190px;background:rgba(239,68,68,0.75);"></div>
+    </div>
+    <div style="display:flex;width:460px;margin-top:8px;">
+      <div class="mono" style="width:120px;font-size:11px;color:var(--accent);line-height:1.5;">~200 ms<br>natural</div>
+      <div class="mono" style="width:150px;font-size:11px;color:#F59E0B;line-height:1.5;">~500 ms<br>noticeable lag</div>
+      <div class="mono" style="width:190px;font-size:11px;color:#EF4444;line-height:1.5;">1 s+<br>feels broken</div>
+    </div>
+
+    <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:13px 16px;font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:#fff;font-weight:500;">Chat tolerates waiting.</span> A typing indicator buys seconds. Voice has no equivalent.</div>
+      <div class="card" style="padding:13px 16px;font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:#fff;font-weight:500;">Several models in series.</span> Each stage adds delay before the user hears anything.</div>
+      <div class="card" style="padding:13px 16px;font-size:13.5px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:500;">Timing is part of the answer.</span> A correct reply that arrives late still fails.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">THE CASCADED PIPELINE</div>
+    <h2 class="h2">Six Stages, One Conversation</h2>
+    <p class="sub">The classic design chains separate components. Audio becomes text, text becomes a reply, the reply becomes audio.</p>
+    <svg width="460" height="190" viewBox="0 0 460 190" style="margin-top:20px;display:block;">
+      <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+      <rect x="0" y="6" width="120" height="56" rx="8" fill="#121821" stroke="#1E2732"/><text x="60" y="31" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#E9EDF2">Mic</text><text x="60" y="49" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">audio in</text><rect x="170" y="6" width="120" height="56" rx="8" fill="#0E1A15" stroke="#10B981"/><text x="230" y="31" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#10B981">VAD</text><text x="230" y="49" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">is it speech?</text><rect x="340" y="6" width="120" height="56" rx="8" fill="#121821" stroke="#1E2732"/><text x="400" y="31" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#E9EDF2">ASR</text><text x="400" y="49" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">speech-to-text</text>
+      <path d="M120,34 H168" stroke="#10B981" stroke-width="1.5" marker-end="url(#a3)"/>
+      <path d="M290,34 H338" stroke="#10B981" stroke-width="1.5" marker-end="url(#a3)"/>
+      <path d="M400,62 V118" stroke="#10B981" stroke-width="1.5" marker-end="url(#a3)"/>
+      <path d="M338,146 H292" stroke="#10B981" stroke-width="1.5" marker-end="url(#a3)"/>
+      <path d="M168,146 H122" stroke="#10B981" stroke-width="1.5" marker-end="url(#a3)"/>
+      <rect x="340" y="120" width="120" height="56" rx="8" fill="#0E1A15" stroke="#10B981"/><text x="400" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#10B981">LLM</text><text x="400" y="163" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">reply tokens</text><rect x="170" y="120" width="120" height="56" rx="8" fill="#121821" stroke="#1E2732"/><text x="230" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#E9EDF2">TTS</text><text x="230" y="163" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">text-to-speech</text><rect x="0" y="120" width="120" height="56" rx="8" fill="#121821" stroke="#1E2732"/><text x="60" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#E9EDF2">Speaker</text><text x="60" y="163" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">audio out</text>
+      <text x="230" y="95" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">listening</text>
+      <text x="230" y="188" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#5B6572">speaking</text>
+    </svg>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> <span style="color:#fff;font-weight:500;">VAD</span> detects when someone is talking.</div>
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> <span style="color:#fff;font-weight:500;">ASR</span> transcribes; the <span style="color:#fff;font-weight:500;">LLM</span> decides what to say.</div>
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> <span style="color:#fff;font-weight:500;">TTS</span> turns the reply back into a voice.</div>
+      <div style="font-size:13.5px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> Each stage can be swapped, tuned, and inspected on its own.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LATENCY BUDGET</div>
+    <h2 class="h2">Where the Time Goes</h2>
+    <p class="sub">Delay accumulates across stages before the first sound plays.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;width:460px;">
+      <div class="lbl" style="color:var(--text-faint);">END OF SPEECH → FIRST AUDIO</div>
+      <div class="lbl" style="color:#F59E0B;border:1px solid rgba(245,158,11,0.4);padding:2px 8px;border-radius:4px;">ILLUSTRATIVE</div>
+    </div>
+    <div style="display:flex;margin-top:12px;height:44px;border-radius:8px;overflow:hidden;width:460px;">
+      <div class="mono" style="width:47px;background:#60A5FA;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#0B0F15;font-weight:500;">80</span></div><div class="mono" style="width:118px;background:#F59E0B;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#0B0F15;font-weight:500;">200</span></div><div class="mono" style="width:206px;background:#10B981;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#0B0F15;font-weight:500;">350</span></div><div class="mono" style="width:88px;background:#A78BFA;display:flex;align-items:center;justify-content:center;"><span style="font-size:11px;color:#0B0F15;font-weight:500;">150</span></div>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:8px;text-align:right;width:460px;">example total ≈ 780 ms</div>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:11px;width:460px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:3px;background:#60A5FA;display:inline-block;flex:none;"></span><span style="font-size:13.5px;color:#fff;font-weight:500;width:130px;">Network</span><span style="font-size:12.5px;color:var(--text-dim);flex:1;">audio there and back</span><span class="mono" style="font-size:12px;color:var(--text-dim);">80 ms</span></div><div style="display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:3px;background:#F59E0B;display:inline-block;flex:none;"></span><span style="font-size:13.5px;color:#fff;font-weight:500;width:130px;">ASR</span><span style="font-size:12.5px;color:var(--text-dim);flex:1;">final transcript</span><span class="mono" style="font-size:12px;color:var(--text-dim);">200 ms</span></div><div style="display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:3px;background:#10B981;display:inline-block;flex:none;"></span><span style="font-size:13.5px;color:#fff;font-weight:500;width:130px;">LLM first token</span><span style="font-size:12.5px;color:var(--text-dim);flex:1;">starts replying</span><span class="mono" style="font-size:12px;color:var(--text-dim);">350 ms</span></div><div style="display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:3px;background:#A78BFA;display:inline-block;flex:none;"></span><span style="font-size:13.5px;color:#fff;font-weight:500;width:130px;">TTS first audio</span><span style="font-size:12.5px;color:var(--text-dim);flex:1;">first playable chunk</span><span class="mono" style="font-size:12px;color:var(--text-dim);">150 ms</span></div>
+    </div>
+    <div class="card" style="margin-top:20px;padding:15px 18px;border-color:var(--accent-line);">
+      <div style="font-weight:700;font-size:15px;color:var(--accent);font-family:'Space Grotesk',sans-serif;">Optimize time-to-first-audio</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-top:5px;line-height:1.5;">Not total response time. The user only waits until the voice starts.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">STREAMING EVERYTHING</div>
+    <h2 class="h2">Overlap the Stages</h2>
+    <p class="sub">Do not wait for each stage to finish. Pass partial results downstream as they appear.</p>
+
+    <div class="lbl" style="color:#EF4444;margin-top:18px;">SEQUENTIAL · EACH STAGE WAITS</div>
+    <svg width="460" height="104" viewBox="0 0 460 104" style="margin-top:6px;display:block;">
+      <rect width="460" height="104" rx="10" fill="#0E141C" stroke="#1E2732"/>
+      <rect x="12" y="12" width="110" height="22" rx="4" fill="#F59E0B" fill-opacity="0.85"/><text x="67.0" y="27" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">ASR</text><rect x="122" y="40" width="150" height="22" rx="4" fill="#10B981" fill-opacity="0.85"/><text x="197.0" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">LLM</text><rect x="272" y="68" width="170" height="22" rx="4" fill="#A78BFA" fill-opacity="0.85"/><text x="357.0" y="83" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">TTS</text>
+      <path d="M272,8 V98" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="280" y="26" font-family="IBM Plex Mono" font-size="11" fill="#EF4444">first audio</text>
+    </svg>
+
+    <div class="lbl" style="color:var(--accent);margin-top:16px;">STREAMING · STAGES OVERLAP</div>
+    <svg width="460" height="104" viewBox="0 0 460 104" style="margin-top:6px;display:block;">
+      <rect width="460" height="104" rx="10" fill="#0E141C" stroke="#1E2732"/>
+      <rect x="12" y="12" width="110" height="22" rx="4" fill="#F59E0B" fill-opacity="0.85"/><text x="67.0" y="27" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">ASR</text><rect x="62" y="40" width="170" height="22" rx="4" fill="#10B981" fill-opacity="0.85"/><text x="147.0" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">LLM</text><rect x="142" y="68" width="170" height="22" rx="4" fill="#A78BFA" fill-opacity="0.85"/><text x="227.0" y="83" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#0B0F15">TTS</text>
+      <path d="M142,8 V98" stroke="#10B981" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="150" y="26" font-family="IBM Plex Mono" font-size="11" fill="#10B981">first audio</text>
+    </svg>
+    <div class="mono" style="font-size:11px;color:var(--text-faint);margin-top:6px;">ILLUSTRATIVE · not to scale</div>
+
+    <div style="margin-top:12px;display:flex;flex-direction:column;gap:7px;">
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#F59E0B;">▸</span> <span style="color:#fff;font-weight:500;">Streaming ASR</span> emits partial transcripts while the user speaks.</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:var(--accent);">▸</span> <span style="color:#fff;font-weight:500;">LLM token streaming</span> sends words as they are generated.</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#A78BFA;">▸</span> <span style="color:#fff;font-weight:500;">TTS starts on the first sentence chunk</span>, not the full reply.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">TURN-TAKING</div>
+    <h2 class="h2">Who Speaks, and When</h2>
+    <p class="sub">Natural conversation needs the agent to know when to listen, reply, and stop.</p>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-weight:700;font-size:16px;color:var(--accent);font-family:'Space Grotesk',sans-serif;">Voice activity detection</div><div class="mono" style="font-size:11px;color:var(--text-faint);">VAD</div></div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;line-height:1.5;">Separates speech from silence and background noise.</div>
+      </div>
+      <div class="card" style="padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-weight:700;font-size:16px;color:#F59E0B;font-family:'Space Grotesk',sans-serif;">Endpointing</div><div class="mono" style="font-size:11px;color:var(--text-faint);">has the user finished?</div></div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;line-height:1.5;">Too eager cuts people off mid-thought. Too patient adds dead air.</div>
+      </div>
+      <div class="card" style="padding:12px 16px;border-color:var(--accent-line);">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-weight:700;font-size:16px;color:#60A5FA;font-family:'Space Grotesk',sans-serif;">Barge-in</div><div class="mono" style="font-size:11px;color:var(--text-faint);">interruptions</div></div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;line-height:1.5;">When the user talks over the agent, stop TTS instantly.</div>
+      </div>
+    </div>
+    <div class="lbl" style="color:var(--text-faint);margin-top:16px;">ON BARGE-IN · TRUNCATE CONTEXT</div>
+    <div class="card" style="margin-top:8px;padding:13px 16px;">
+      <div style="font-size:13px;line-height:1.6;"><span style="color:var(--accent);">Your appointment is on Tuesday</span> <span style="color:#EF4444;font-weight:700;">✕</span> <span style="color:var(--text-faint);text-decoration:line-through;">at 3pm, and please arrive early</span></div>
+      <div style="font-size:12.5px;color:var(--text-dim);margin-top:6px;line-height:1.5;">Keep only what was actually spoken in the history, so the model does not assume the user heard the rest.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">SPEECH-TO-SPEECH</div>
+    <h2 class="h2">Skip the Text Step</h2>
+    <p class="sub">Native audio-in, audio-out models process speech directly instead of converting through text.</p>
+
+    <div class="lbl" style="color:var(--text-faint);margin-top:18px;">CASCADED</div>
+    <svg width="460" height="34" viewBox="0 0 460 34" style="margin-top:6px;display:block;">
+      <rect x="0" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="31.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">audio</text><rect x="80" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="111.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">ASR</text><rect x="160" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="191.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">LLM</text><rect x="240" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="271.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">TTS</text><rect x="320" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="351.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">audio</text>
+      <g stroke="#3B4553" stroke-width="1.5"><path d="M63,15 H78"/><path d="M143,15 H158"/><path d="M223,15 H238"/><path d="M303,15 H318"/></g>
+    </svg>
+    <div class="lbl" style="color:var(--accent);margin-top:14px;">SPEECH-TO-SPEECH</div>
+    <svg width="460" height="34" viewBox="0 0 460 34" style="margin-top:6px;display:block;">
+      <rect x="0" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="31.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">audio</text><rect x="100" y="0" width="150" height="30" rx="6" fill="#0E1A15" stroke="#10B981"/><text x="175.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#10B981">native audio model</text><rect x="290" y="0" width="62" height="30" rx="6" fill="#121821" stroke="#1E2732"/><text x="321.0" y="19" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">audio</text>
+      <g stroke="#10B981" stroke-width="1.5"><path d="M63,15 H98"/><path d="M251,15 H288"/></g>
+    </svg>
+
+    <div style="display:flex;gap:12px;margin-top:20px;">
+      <div class="card" style="flex:1;padding:14px 15px;border-color:var(--accent-line);">
+        <div class="lbl" style="color:var(--accent);">GAINS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Tone and emotion</span> carry through, not just words.</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Lower latency</span> with fewer hops between stages.</div>
+      </div>
+      <div class="card" style="flex:1;padding:14px 15px;border-color:rgba(239,68,68,0.3);">
+        <div class="lbl" style="color:#EF4444;">TRADEOFFS</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Less control</span> over voice, wording, and pacing.</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span style="color:#fff;font-weight:500;">Harder to inspect and guard</span> with no text checkpoint.</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-faint);margin-top:14px;line-height:1.5;">Many teams still pick cascaded when they need transcripts and strict control.</p>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">TRANSPORT &amp; INFRA</div>
+    <h2 class="h2">Getting Audio Where It Goes</h2>
+    <p class="sub">The network path matters as much as the models.</p>
+    <svg width="460" height="160" viewBox="0 0 460 160" style="margin-top:20px;display:block;">
+      <defs><marker id="a8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/></marker></defs>
+      <rect x="0" y="14" width="110" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="55" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Browser/app</text>
+      <rect x="0" y="100" width="110" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="55" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Phone call</text>
+      <path d="M110,37 L212,70" stroke="#10B981" stroke-width="1.5" marker-end="url(#a8)"/>
+      <path d="M110,123 L212,90" stroke="#10B981" stroke-width="1.5" marker-end="url(#a8)"/>
+      <text x="118" y="30" font-family="IBM Plex Mono" font-size="11" fill="#60A5FA">WebRTC</text>
+      <text x="118" y="148" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">SIP/PSTN</text>
+      <rect x="214" y="0" width="246" height="160" rx="12" fill="#0E141C" stroke="#10B981" stroke-dasharray="4 4"/>
+      <text x="230" y="22" font-family="IBM Plex Mono" font-size="11" fill="#10B981">EDGE REGION · near users</text>
+      <rect x="232" y="44" width="210" height="46" rx="8" fill="#0E1A15" stroke="#10B981"/>
+      <text x="337" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#10B981">Media server</text>
+      <rect x="232" y="102" width="210" height="46" rx="8" fill="#121821" stroke="#1E2732"/>
+      <text x="337" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#E9EDF2">Voice agent pipeline</text>
+      <path d="M337,90 V100" stroke="#10B981" stroke-width="1.5"/>
+    </svg>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:9px;">
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#60A5FA;font-weight:700;">WebRTC</span> — built for real-time media in browsers and apps, with low-latency transport over UDP.</div>
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;"><span style="color:#F59E0B;font-weight:700;">SIP / PSTN</span> — telephony via a carrier. Phone audio is typically narrowband, which affects ASR accuracy.</div>
+      <div class="card" style="padding:11px 16px;font-size:13px;color:var(--text-dim);line-height:1.5;border-color:var(--accent-line);"><span style="color:var(--accent);font-weight:700;">Edge regions</span> — run close to users; distance adds round-trip delay.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">PRODUCTION CHECKLIST</div>
+    <h2 class="h2">Before You Ship</h2>
+    <p class="sub">Demos hide the hard parts. Real calls do not.</p>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:9px;">
+      <div class="card" style="padding:11px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">✓</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Function calling mid-call</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Tools run while the user waits. Cover the gap with filler speech.</div></div></div><div class="card" style="padding:11px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">✓</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Guardrails on spoken output</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Check replies before they are voiced; speech cannot be unsaid.</div></div></div><div class="card" style="padding:11px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">✓</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">PII in transcripts</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Redact or restrict stored transcripts and recordings.</div></div></div><div class="card" style="padding:11px 16px;display:flex;align-items:flex-start;gap:12px;"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">✓</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Accents and noise</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Test across speakers, microphones, and noisy environments.</div></div></div><div class="card" style="padding:11px 16px;display:flex;align-items:flex-start;gap:12px;border-color:var(--accent-line);"><div class="mono" style="color:var(--accent);font-size:13px;line-height:1.4;">✓</div><div style="flex:1;"><div style="font-weight:700;font-size:14px;">Eval with real call recordings</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:2px;line-height:1.45;">Replay real calls, not only scripted test prompts.</div></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:120px;">
+    <div class="tag">TAKEAWAY</div>
+    <h2 style="font-size:32px;margin-top:20px;color:#fff;line-height:1.3;max-width:440px;">
+      In voice AI, latency <span style="color:var(--accent);">IS</span> the user experience
+    </h2>
+    <p style="font-size:15px;color:var(--text-dim);margin-top:20px;line-height:1.6;max-width:420px;">
+      Stream every stage, handle interruptions gracefully, and measure time-to-first-audio on real calls.
+    </p>
+    <div class="card" style="margin-top:36px;padding:22px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#fff;">Follow for more AI architecture breakdowns</div>
+        <div style="font-size:12.5px;color:var(--text-faint);margin-top:4px;">Voice AI · agents · production AI systems</div>
+      </div>
+      <div class="mono" style="font-size:20px;color:var(--accent);">→</div>
+    </div>
+    <div style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="tag">#VoiceAI</span>
+      <span class="tag">#AIAgents</span>
+      <span class="tag">#AIArchitecture</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

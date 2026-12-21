@@ -1,0 +1,692 @@
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .carousel-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+    padding: 40px 20px;
+    background: #1a1a2e;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    color: #E2E8F0;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #06B6D4;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(226,232,240,0.35);
+    font-weight: 400;
+  }
+
+  .slide-inner {
+    padding: 44px 36px 48px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 20px;
+  }
+
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #06B6D4;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .body-text {
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(226,232,240,0.75);
+  }
+
+  .code-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .cyan { color: #06B6D4; }
+  .dim { color: rgba(226,232,240,0.45); }
+
+  /* Cover slide */
+  .cover-title {
+    font-size: 34px;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .cover-subtitle {
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(226,232,240,0.7);
+    margin-bottom: auto;
+  }
+  .author-block {
+    border-top: 1px solid rgba(226,232,240,0.1);
+    padding-top: 18px;
+    margin-top: 20px;
+  }
+  .author-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+  .author-role {
+    font-size: 13px;
+    color: rgba(226,232,240,0.5);
+    margin-top: 2px;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-size: 26px;
+    color: #fff;
+    margin-bottom: 18px;
+  }
+
+  /* Pipeline diagram */
+  .pipeline-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .pipeline-node {
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.3);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #06B6D4;
+    white-space: nowrap;
+  }
+  .pipeline-node.heal-node {
+    background: rgba(6,182,212,0.2);
+    border-color: #06B6D4;
+    color: #fff;
+  }
+  .pipeline-arrow {
+    color: rgba(6,182,212,0.4);
+    font-size: 14px;
+  }
+
+  /* Cycle visual */
+  .cycle-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(239,68,68,0.08);
+    border-left: 2px solid rgba(239,68,68,0.4);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 8px;
+  }
+  .cycle-step .step-icon {
+    font-size: 18px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .cycle-step .step-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: rgba(226,232,240,0.7);
+  }
+  .cycle-arrow-down {
+    text-align: center;
+    color: rgba(239,68,68,0.3);
+    font-size: 14px;
+    margin: 2px 0;
+  }
+
+  /* Drift chart */
+  .drift-chart {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .threshold-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+  .threshold-row.warning {
+    background: rgba(251,191,36,0.1);
+    border-left: 3px solid #FBB024;
+  }
+  .threshold-row.critical {
+    background: rgba(239,68,68,0.1);
+    border-left: 3px solid #EF4444;
+  }
+
+  /* Decision tree */
+  .decision-node {
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .decision-node.root {
+    background: rgba(6,182,212,0.15);
+    border: 1px solid rgba(6,182,212,0.3);
+    text-align: center;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .decision-branch {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(226,232,240,0.04);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border-left: 2px solid rgba(6,182,212,0.3);
+  }
+  .branch-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #06B6D4;
+    min-width: 110px;
+  }
+  .branch-desc {
+    font-size: 13px;
+    color: rgba(226,232,240,0.65);
+  }
+
+  /* Healing actions */
+  .heal-action {
+    display: flex;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(226,232,240,0.03);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .heal-trigger {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #06B6D4;
+    min-width: 105px;
+    padding-top: 2px;
+  }
+  .heal-response {
+    font-size: 13px;
+    color: rgba(226,232,240,0.7);
+    line-height: 1.5;
+    border-left: 1px solid rgba(6,182,212,0.2);
+    padding-left: 14px;
+  }
+  .heal-arrow {
+    color: rgba(6,182,212,0.4);
+    font-size: 16px;
+    min-width: 20px;
+    text-align: center;
+    padding-top: 1px;
+  }
+
+  /* Shadow deploy */
+  .shadow-box {
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: rgba(6,182,212,0.04);
+  }
+  .shadow-box.production {
+    border-color: rgba(226,232,240,0.15);
+    background: rgba(226,232,240,0.03);
+  }
+  .shadow-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .compare-arrow {
+    text-align: center;
+    font-size: 20px;
+    color: rgba(6,182,212,0.3);
+    margin: 6px 0;
+  }
+  .outcome-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .outcome {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .outcome.promote {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: #22C55E;
+  }
+  .outcome.escalate {
+    background: rgba(251,191,36,0.1);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: #FBB024;
+  }
+
+  /* Metrics */
+  .metric-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: rgba(226,232,240,0.03);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .metric-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(226,232,240,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    min-width: 110px;
+  }
+  .metric-before {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: rgba(239,68,68,0.7);
+    min-width: 72px;
+    text-align: right;
+  }
+  .metric-arrow-icon {
+    color: rgba(6,182,212,0.5);
+    font-size: 18px;
+    min-width: 28px;
+    text-align: center;
+  }
+  .metric-after {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #22C55E;
+  }
+  .metric-change {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #22C55E;
+    margin-left: auto;
+  }
+  .metric-bar-bg {
+    height: 4px;
+    background: rgba(239,68,68,0.2);
+    border-radius: 2px;
+    margin: 6px 18px 0 128px;
+  }
+  .metric-bar-fill {
+    height: 4px;
+    background: #22C55E;
+    border-radius: 2px;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-size: 22px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: auto;
+  }
+  .cta-quote .highlight {
+    color: #06B6D4;
+  }
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background: #06B6D4;
+    color: #0B0F15;
+    border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    align-self: flex-start;
+  }
+</style>
+
+<div class="carousel-container">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="tag">MLOPS INNOVATION</div>
+      <h1 class="cover-title">Our ML Pipeline<br>Fixes Itself at 3 AM</h1>
+      <p class="cover-subtitle">How we built a self-healing system that reduced incidents by 73%.</p>
+      <div class="author-block">
+        <div class="author-name">Vijay Pradeep</div>
+        <div class="author-role">Senior AI Architect</div>
+      </div>
+    </div>
+    <span class="slide-counter">1 / 9</span>
+  </div>
+
+  <!-- SLIDE 2: THE PROBLEM -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">THE PROBLEM</div>
+      <h2 class="section-title">2 AM Pages.<br>Every. Week.</h2>
+      <p class="body-text" style="margin-bottom:18px;">A model drifts. Predictions degrade. The on-call engineer scrambles. We were spending <span class="cyan">40% of ML engineering time</span> on firefighting.</p>
+      <div style="margin-top:4px;">
+        <div class="cycle-step">
+          <span class="step-icon">&#x1F6A8;</span>
+          <span class="step-text">Alert fires at 2 AM</span>
+        </div>
+        <div class="cycle-arrow-down">&#x25BC;</div>
+        <div class="cycle-step">
+          <span class="step-icon">&#x1F634;</span>
+          <span class="step-text">Engineer wakes up</span>
+        </div>
+        <div class="cycle-arrow-down">&#x25BC;</div>
+        <div class="cycle-step">
+          <span class="step-icon">&#x1F50D;</span>
+          <span class="step-text">Investigate root cause</span>
+        </div>
+        <div class="cycle-arrow-down">&#x25BC;</div>
+        <div class="cycle-step">
+          <span class="step-icon">&#x1F527;</span>
+          <span class="step-text">Apply hotfix manually</span>
+        </div>
+        <div class="cycle-arrow-down">&#x25BC;</div>
+        <div class="cycle-step">
+          <span class="step-icon">&#x1F501;</span>
+          <span class="step-text">Repeat next week</span>
+        </div>
+      </div>
+    </div>
+    <span class="slide-counter">2 / 9</span>
+  </div>
+
+  <!-- SLIDE 3: ARCHITECTURE OVERVIEW -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">ARCHITECTURE</div>
+      <h2 class="section-title">Self-Healing Pipeline</h2>
+      <p class="body-text" style="margin-bottom:20px;">Four automated layers wrap around the serving infrastructure.</p>
+      <div style="margin-top:auto; margin-bottom:auto;">
+        <div class="pipeline-row">
+          <span class="pipeline-node">Data Ingestion</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node">Feature Store</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node">Model Serving</span>
+        </div>
+        <div style="text-align:center; color:rgba(6,182,212,0.3); font-size:20px; margin:8px 0;">&#x25BC;</div>
+        <div class="pipeline-row">
+          <span class="pipeline-node heal-node">Monitor</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node heal-node">Detect</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node heal-node">Diagnose</span>
+        </div>
+        <div style="text-align:center; color:rgba(6,182,212,0.3); font-size:20px; margin:8px 0;">&#x25BC;</div>
+        <div class="pipeline-row">
+          <span class="pipeline-node heal-node">Heal</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node heal-node">Verify</span>
+          <span class="pipeline-arrow">&#x25B6;</span>
+          <span class="pipeline-node" style="border-color:rgba(34,197,94,0.4); color:#22C55E; background:rgba(34,197,94,0.08);">Production</span>
+        </div>
+      </div>
+      <p class="body-text" style="margin-top:18px; font-size:13px;">The healing loop runs autonomously. Humans are alerted only when automated recovery fails.</p>
+    </div>
+    <span class="slide-counter">3 / 9</span>
+  </div>
+
+  <!-- SLIDE 4: LAYER 1 - DETECT -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">LAYER 1</div>
+      <h2 class="section-title">Detect</h2>
+      <p class="body-text" style="margin-bottom:16px;">Automated drift detection using <span class="cyan">PSI</span> (Population Stability Index) and <span class="cyan">KS tests</span>. Runs every 15 minutes against production traffic.</p>
+      <div class="drift-chart">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(226,232,240,0.5); margin-bottom:14px; font-weight:500;">DRIFT THRESHOLDS</div>
+        <div class="threshold-row" style="background:rgba(34,197,94,0.08); border-left:3px solid #22C55E;">
+          <span class="code-text" style="color:#22C55E; min-width:120px;">PSI &lt; 0.1</span>
+          <span class="body-text" style="font-size:13px;">No drift detected</span>
+        </div>
+        <div class="threshold-row" style="background:rgba(251,191,36,0.08); border-left:3px solid #FBB024;">
+          <span class="code-text" style="color:#FBB024; min-width:120px;">PSI 0.1 - 0.2</span>
+          <span class="body-text" style="font-size:13px;">Monitor closely</span>
+        </div>
+        <div class="threshold-row warning">
+          <span class="code-text" style="color:#FBB024; min-width:120px;">PSI &gt; 0.2</span>
+          <span class="body-text" style="font-size:13px; font-weight:500; color:#FBB024;">WARNING triggered</span>
+        </div>
+        <div class="threshold-row critical">
+          <span class="code-text" style="color:#EF4444; min-width:120px;">PSI &gt; 0.4</span>
+          <span class="body-text" style="font-size:13px; font-weight:500; color:#EF4444;">CRITICAL - healing starts</span>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <svg viewBox="0 0 468 80" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+          <line x1="0" y1="72" x2="468" y2="72" stroke="rgba(226,232,240,0.1)" stroke-width="1"/>
+          <line x1="0" y1="40" x2="468" y2="40" stroke="rgba(251,191,36,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="0" y1="16" x2="468" y2="16" stroke="rgba(239,68,68,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+          <text x="470" y="44" fill="rgba(251,191,36,0.4)" font-size="8" font-family="IBM Plex Mono" text-anchor="end">0.2</text>
+          <text x="470" y="20" fill="rgba(239,68,68,0.4)" font-size="8" font-family="IBM Plex Mono" text-anchor="end">0.4</text>
+          <polyline points="0,68 40,66 80,64 120,62 160,58 200,52 240,44 280,38 320,30 360,22 400,14 440,10" fill="none" stroke="#06B6D4" stroke-width="2"/>
+          <circle cx="280" cy="38" r="4" fill="#FBB024"/>
+          <circle cx="400" cy="14" r="4" fill="#EF4444"/>
+        </svg>
+      </div>
+    </div>
+    <span class="slide-counter">4 / 9</span>
+  </div>
+
+  <!-- SLIDE 5: LAYER 2 - DIAGNOSE -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">LAYER 2</div>
+      <h2 class="section-title">Diagnose</h2>
+      <p class="body-text" style="margin-bottom:18px;">When drift is detected, automated root cause analysis classifies the type. Each type requires a different healing strategy.</p>
+      <div class="decision-node root" style="margin-bottom:14px;">DRIFT DETECTED &mdash; CLASSIFY TYPE</div>
+      <div class="decision-branch">
+        <span class="branch-label">Data Drift</span>
+        <span class="branch-desc">Input distribution shifted. Source data changed upstream.</span>
+      </div>
+      <div class="decision-branch">
+        <span class="branch-label">Feature Drift</span>
+        <span class="branch-desc">Engineered features no longer match training distribution.</span>
+      </div>
+      <div class="decision-branch">
+        <span class="branch-label">Concept Drift</span>
+        <span class="branch-desc">The relationship between features and target has changed.</span>
+      </div>
+      <div class="decision-branch">
+        <span class="branch-label">Label Drift</span>
+        <span class="branch-desc">Ground truth distribution shifted. Target variable evolved.</span>
+      </div>
+      <p class="body-text" style="margin-top:auto; font-size:13px;">Classification accuracy: <span class="cyan">91%</span> on historical incidents.</p>
+    </div>
+    <span class="slide-counter">5 / 9</span>
+  </div>
+
+  <!-- SLIDE 6: LAYER 3 - HEAL -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">LAYER 3</div>
+      <h2 class="section-title">Heal</h2>
+      <p class="body-text" style="margin-bottom:18px;">Each diagnosis triggers a specific automated response. No human intervention required.</p>
+      <div class="heal-action">
+        <span class="heal-trigger">Data Drift</span>
+        <span class="heal-arrow">&#x25B6;</span>
+        <span class="heal-response">Retrigger feature pipeline with fresh upstream data. Validate feature distributions before serving.</span>
+      </div>
+      <div class="heal-action">
+        <span class="heal-trigger">Feature Drift</span>
+        <span class="heal-arrow">&#x25B6;</span>
+        <span class="heal-response">Rollback to last stable feature set. Re-evaluate feature importance scores.</span>
+      </div>
+      <div class="heal-action">
+        <span class="heal-trigger">Concept Drift</span>
+        <span class="heal-arrow">&#x25B6;</span>
+        <span class="heal-response">Trigger full retraining with latest labeled data. Use incremental learning if available.</span>
+      </div>
+      <div class="heal-action">
+        <span class="heal-trigger">Label Drift</span>
+        <span class="heal-arrow">&#x25B6;</span>
+        <span class="heal-response">Recalibrate prediction thresholds. Alert data team for label review.</span>
+      </div>
+      <p class="body-text" style="margin-top:auto; font-size:13px;">Average healing time: <span class="cyan">18 minutes</span> from detection to candidate model.</p>
+    </div>
+    <span class="slide-counter">6 / 9</span>
+  </div>
+
+  <!-- SLIDE 7: LAYER 4 - VERIFY -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">LAYER 4</div>
+      <h2 class="section-title">Verify</h2>
+      <p class="body-text" style="margin-bottom:18px;">Shadow deployment validates the healed model before it touches production traffic.</p>
+      <div class="shadow-box production">
+        <div class="shadow-label" style="color:rgba(226,232,240,0.5);">PRODUCTION MODEL</div>
+        <div class="code-text" style="color:rgba(226,232,240,0.6); font-size:12px;">Serving live traffic &mdash; unchanged</div>
+      </div>
+      <div class="compare-arrow">&#x21F5;</div>
+      <div class="shadow-box">
+        <div class="shadow-label cyan">SHADOW MODEL (HEALED)</div>
+        <div class="code-text" style="color:rgba(226,232,240,0.6); font-size:12px;">Receives same inputs &mdash; predictions compared for 2 hours</div>
+      </div>
+      <div style="text-align:center; margin:12px 0 8px;">
+        <span class="code-text dim" style="font-size:11px;">AFTER 2-HOUR EVALUATION</span>
+      </div>
+      <div class="outcome-row">
+        <div class="outcome promote">
+          <div style="font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:12px; margin-bottom:4px;">PERFORMANCE UP</div>
+          <div style="font-size:11px; opacity:0.8;">Auto-promote to production</div>
+        </div>
+        <div class="outcome escalate">
+          <div style="font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:12px; margin-bottom:4px;">NO IMPROVEMENT</div>
+          <div style="font-size:11px; opacity:0.8;">Alert human engineer</div>
+        </div>
+      </div>
+      <p class="body-text" style="margin-top:auto; font-size:13px;">Auto-promotion success rate: <span class="cyan">84%</span> of healing events.</p>
+    </div>
+    <span class="slide-counter">7 / 9</span>
+  </div>
+
+  <!-- SLIDE 8: RESULTS -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="label" style="margin-bottom:14px;">RESULTS</div>
+      <h2 class="section-title">Before vs After</h2>
+      <p class="body-text" style="margin-bottom:20px;">Six months of production data after deploying the self-healing pipeline.</p>
+      <div class="metric-card">
+        <span class="metric-label">Incidents<br>/month</span>
+        <span class="metric-before">12</span>
+        <span class="metric-arrow-icon">&#x25B6;</span>
+        <span class="metric-after">3</span>
+        <span class="metric-change">-73%</span>
+      </div>
+      <div class="metric-bar-bg" style="margin-left:128px;"><div class="metric-bar-fill" style="width:27%;"></div></div>
+      <div style="height:8px;"></div>
+      <div class="metric-card">
+        <span class="metric-label">MTTR</span>
+        <span class="metric-before">4.5 hrs</span>
+        <span class="metric-arrow-icon">&#x25B6;</span>
+        <span class="metric-after">22 min</span>
+        <span class="metric-change">-92%</span>
+      </div>
+      <div class="metric-bar-bg" style="margin-left:128px;"><div class="metric-bar-fill" style="width:8%;"></div></div>
+      <div style="height:8px;"></div>
+      <div class="metric-card">
+        <span class="metric-label">Eng. time on<br>firefighting</span>
+        <span class="metric-before">40%</span>
+        <span class="metric-arrow-icon">&#x25B6;</span>
+        <span class="metric-after">12%</span>
+        <span class="metric-change">-70%</span>
+      </div>
+      <div class="metric-bar-bg" style="margin-left:128px;"><div class="metric-bar-fill" style="width:30%;"></div></div>
+      <p class="body-text" style="margin-top:auto; font-size:13px;">ROI payback period: <span class="cyan">11 weeks</span> from initial deployment.</p>
+    </div>
+    <span class="slide-counter">8 / 9</span>
+  </div>
+
+  <!-- SLIDE 9: CTA -->
+  <div class="slide">
+    <div class="slide-inner">
+      <div class="tag">TAKEAWAY</div>
+      <p class="cta-quote">The best ML pipelines don't just serve models.<br><br>They <span class="highlight">watch</span>, <span class="highlight">diagnose</span>, and <span class="highlight">heal</span> themselves.</p>
+      <div class="author-block" style="margin-top:0;">
+        <div class="author-name">Vijay Pradeep</div>
+        <div class="author-role" style="margin-bottom:20px;">Senior AI Architect</div>
+        <a class="follow-btn" href="#">+ Follow for more MLOps insights</a>
+      </div>
+    </div>
+    <span class="slide-counter">9 / 9</span>
+  </div>
+
+</div>

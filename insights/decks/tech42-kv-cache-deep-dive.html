@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The KV Cache — The Hidden Memory Bill of Every LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Shared additions ===== */
+  .fcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .flabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); white-space: nowrap; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .stack .diagram-box { white-space: normal; padding: 7px 8px; font-size: 11px; }
+  .stack .diagram-arrow-down { font-size: 12px; padding: 1px 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F59E0B; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 4px; padding: 3px 8px; }
+  .bigstat { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #F59E0B; line-height: 1.05; }
+  .bigstat small { font-size: 18px; }
+
+  /* ===== KV cache additions ===== */
+  .codeblock { font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.75; color: #F8FAFC; background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 12px 14px; white-space: pre; overflow: hidden; }
+  .codeblock .amber { color: #F59E0B; }
+  .codeblock .cm { color: rgba(248,250,252,0.45); }
+  .b { color: #F8FAFC; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="tag" style="margin-bottom:18px;">INFERENCE DEEP DIVE</div>
+  <h1 class="title-main" style="font-size:46px;">The KV Cache</h1>
+  <p class="title-sub">The hidden memory bill of every LLM, and how <span class="amber mono">MHA, MQA, GQA</span> and <span class="amber mono">MLA</span> shrink it.</p>
+  <svg viewBox="0 0 440 118" width="440" height="118" style="margin-bottom:22px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="0" y="80" width="30" height="12" rx="3"/>
+      <rect x="44" y="72" width="30" height="20" rx="3"/>
+      <rect x="88" y="64" width="30" height="28" rx="3"/>
+      <rect x="132" y="56" width="30" height="36" rx="3"/>
+      <rect x="176" y="48" width="30" height="44" rx="3"/>
+      <rect x="220" y="40" width="30" height="52" rx="3"/>
+      <rect x="264" y="32" width="30" height="60" rx="3"/>
+      <rect x="308" y="24" width="30" height="68" rx="3"/>
+      <rect x="352" y="16" width="30" height="76" rx="3"/>
+    </g>
+    <rect x="396" y="8" width="30" height="84" rx="3" fill="#F59E0B" stroke="#F59E0B"/>
+    <text x="0" y="110" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">sequence length →</text>
+    <text x="250" y="110" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.45)">illustrative, not measured</text>
+  </svg>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">K + V</div><div class="title-stat-label">Stored per layer</div></div>
+    <div class="title-stat"><div class="title-stat-num">Linear</div><div class="title-stat-label">Grows with length</div></div>
+    <div class="title-stat"><div class="title-stat-num">4</div><div class="title-stat-label">Attention designs</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — WHY THE CACHE EXISTS ===================== -->
+<div class="slide">
+  <div class="tag">Why The Cache Exists</div>
+  <h2>Don't Recompute the Past</h2>
+  <p style="margin-bottom:12px;">Generation is <b class="b">one token at a time</b>. Without caching, every step recomputes keys and values for the whole prefix. Cache <b class="b">K and V once</b>, then reuse them.</p>
+  <svg viewBox="0 0 460 222" width="460" height="222" style="display:block;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC">WITHOUT CACHE: recompute the whole prefix</text>
+    <text x="0" y="43" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">step 4</text>
+    <g fill="#F59E0B" stroke="#F59E0B">
+      <rect x="70" y="28" width="30" height="22" rx="3"/><rect x="106" y="28" width="30" height="22" rx="3"/><rect x="142" y="28" width="30" height="22" rx="3"/><rect x="178" y="28" width="30" height="22" rx="3"/>
+    </g>
+    <text x="270" y="43" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">4 K/V pairs computed</text>
+    <text x="0" y="73" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">step 5</text>
+    <g fill="#F59E0B" stroke="#F59E0B">
+      <rect x="70" y="58" width="30" height="22" rx="3"/><rect x="106" y="58" width="30" height="22" rx="3"/><rect x="142" y="58" width="30" height="22" rx="3"/><rect x="178" y="58" width="30" height="22" rx="3"/><rect x="214" y="58" width="30" height="22" rx="3"/>
+    </g>
+    <text x="270" y="73" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">5 K/V pairs computed</text>
+
+    <text x="0" y="116" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">WITH CACHE: store K/V once, reuse</text>
+    <text x="0" y="145" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">step 4</text>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="70" y="130" width="30" height="22" rx="3"/><rect x="106" y="130" width="30" height="22" rx="3"/><rect x="142" y="130" width="30" height="22" rx="3"/>
+    </g>
+    <rect x="178" y="130" width="30" height="22" rx="3" fill="#F59E0B" stroke="#F59E0B"/>
+    <text x="270" y="145" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">1 computed, 3 reused</text>
+    <text x="0" y="175" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">step 5</text>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="70" y="160" width="30" height="22" rx="3"/><rect x="106" y="160" width="30" height="22" rx="3"/><rect x="142" y="160" width="30" height="22" rx="3"/><rect x="178" y="160" width="30" height="22" rx="3"/>
+    </g>
+    <rect x="214" y="160" width="30" height="22" rx="3" fill="#F59E0B" stroke="#F59E0B"/>
+    <text x="270" y="175" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">1 computed, 4 reused</text>
+
+    <rect x="0" y="204" width="12" height="12" rx="2" fill="#F59E0B"/>
+    <text x="18" y="214" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">computed now</text>
+    <rect x="150" y="204" width="12" height="12" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)"/>
+    <text x="168" y="214" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">read from cache</text>
+  </svg>
+  <p class="note" style="margin-bottom:10px;">Conceptual sketch. Each box = K and V for one token.</p>
+  <div class="panel">
+    <div class="panel-title">The trade</div>
+    <p>The cache trades <b class="b">memory for compute</b>. Past keys and values never change, so storing them is safe, but the store grows with every token.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — PREFILL VS DECODE ===================== -->
+<div class="slide">
+  <div class="tag">Prefill vs Decode</div>
+  <h2>Two Phases, Two Bottlenecks</h2>
+  <svg viewBox="0 0 460 126" width="460" height="126" style="display:block;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">PREFILL</text>
+    <g fill="#F59E0B" stroke="#F59E0B">
+      <rect x="0" y="26" width="30" height="26" rx="3"/><rect x="36" y="26" width="30" height="26" rx="3"/><rect x="72" y="26" width="30" height="26" rx="3"/>
+      <rect x="108" y="26" width="30" height="26" rx="3"/><rect x="144" y="26" width="30" height="26" rx="3"/><rect x="180" y="26" width="30" height="26" rx="3"/>
+    </g>
+    <text x="0" y="72" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.7)">whole prompt, in parallel</text>
+    <text x="0" y="88" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">fills the cache</text>
+    <line x1="230" y1="8" x2="230" y2="94" stroke="rgba(248,250,252,0.12)"/>
+    <text x="250" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC">DECODE</text>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="250" y="26" width="24" height="26" rx="3"/><rect x="278" y="26" width="24" height="26" rx="3"/><rect x="306" y="26" width="24" height="26" rx="3"/>
+      <rect x="334" y="26" width="24" height="26" rx="3"/><rect x="362" y="26" width="24" height="26" rx="3"/>
+    </g>
+    <rect x="400" y="26" width="24" height="26" rx="3" fill="#F59E0B" stroke="#F59E0B"/>
+    <text x="250" y="72" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.7)">1 new token per step</text>
+    <text x="250" y="88" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">reads the whole cache</text>
+    <rect x="0" y="108" width="12" height="12" rx="2" fill="#F59E0B"/>
+    <text x="18" y="118" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">computed now</text>
+    <rect x="150" y="108" width="12" height="12" rx="2" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)"/>
+    <text x="168" y="118" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">cached K/V</text>
+  </svg>
+  <p class="note" style="margin-bottom:14px;">Conceptual sketch, not to scale.</p>
+  <div class="cols" style="margin-bottom:12px;">
+    <div class="col panel">
+      <div class="panel-title">Prefill</div>
+      <p>Processes the prompt <b class="b">in parallel</b> with large matrix multiplies. The GPU's math units stay busy: <b class="b">compute-bound</b>. You feel it as time to first token.</p>
+    </div>
+    <div class="col panel">
+      <div class="panel-title">Decode</div>
+      <p>Adds <b class="b">one token per step</b>, but each step reads the weights and the entire cache: <b class="b">memory-bound</b>. You feel it as tokens per second.</p>
+    </div>
+  </div>
+  <div class="formula" style="font-size:12px;">The cache is written in prefill, <span class="amber">read on every decode step</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — THE MEMORY FORMULA ===================== -->
+<div class="slide">
+  <div class="tag">The Memory Formula</div>
+  <h2>How Big Is the Cache?</h2>
+<div class="codeblock"><span class="amber">KV bytes</span> ≈ 2             <span class="cm"># one K and one V</span>
+  × layers           <span class="cm"># each layer has its own</span>
+  × kv_heads         <span class="cm"># heads that store K/V</span>
+  × head_dim         <span class="cm"># values per head</span>
+  × seq_len          <span class="cm"># prompt + generated</span>
+  × batch            <span class="cm"># concurrent sequences</span>
+  × bytes_per_value  <span class="cm"># 2 = FP16, 1 = FP8</span></div>
+  <p style="margin:14px 0 12px;">Two terms are <b class="b">linear and unforgiving</b>: double the sequence length or the batch and the cache doubles. Note <span class="mono amber" style="font-size:12px;">kv_heads</span>, not query heads, sets the size. That is what MQA, GQA and MLA attack.</p>
+  <div class="panel">
+    <div class="panel-title">Worked example (illustrative config)</div>
+    <p>32 layers, 8 kv_heads, head_dim 128, FP16: 2 × 32 × 8 × 128 × 2 = <b class="b">131,072 bytes</b>, or 128 KiB per token. At 8,192 tokens that is <b class="b">1 GiB per sequence</b>.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — MHA TO MQA ===================== -->
+<div class="slide">
+  <div class="tag">MHA → MQA</div>
+  <h2>Share One K/V Across All Heads</h2>
+  <p style="margin-bottom:12px;"><b class="b">Multi-head attention</b> keeps a K/V set for every head. <b class="b">Multi-query attention</b> shares a single K/V across all query heads.</p>
+  <svg viewBox="0 0 460 172" width="460" height="172" style="display:block;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC">MHA: K/V per head</text>
+    <text x="250" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">MQA: one shared K/V</text>
+    <g fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.4)">
+      <rect x="0" y="26" width="44" height="26" rx="4"/><rect x="52" y="26" width="44" height="26" rx="4"/><rect x="104" y="26" width="44" height="26" rx="4"/><rect x="156" y="26" width="44" height="26" rx="4"/>
+      <rect x="250" y="26" width="44" height="26" rx="4"/><rect x="302" y="26" width="44" height="26" rx="4"/><rect x="354" y="26" width="44" height="26" rx="4"/><rect x="406" y="26" width="44" height="26" rx="4"/>
+    </g>
+    <g font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC" text-anchor="middle">
+      <text x="22" y="43">Q1</text><text x="74" y="43">Q2</text><text x="126" y="43">Q3</text><text x="178" y="43">Q4</text>
+      <text x="272" y="43">Q1</text><text x="324" y="43">Q2</text><text x="376" y="43">Q3</text><text x="428" y="43">Q4</text>
+    </g>
+    <g stroke="rgba(245,158,11,0.5)" stroke-width="1.5">
+      <line x1="22" y1="52" x2="22" y2="100"/><line x1="74" y1="52" x2="74" y2="100"/><line x1="126" y1="52" x2="126" y2="100"/><line x1="178" y1="52" x2="178" y2="100"/>
+      <line x1="272" y1="52" x2="325" y2="100"/><line x1="324" y1="52" x2="340" y2="100"/><line x1="376" y1="52" x2="360" y2="100"/><line x1="428" y1="52" x2="375" y2="100"/>
+    </g>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.5)">
+      <rect x="0" y="100" width="44" height="26" rx="4"/><rect x="52" y="100" width="44" height="26" rx="4"/><rect x="104" y="100" width="44" height="26" rx="4"/><rect x="156" y="100" width="44" height="26" rx="4"/>
+    </g>
+    <rect x="310" y="100" width="80" height="26" rx="4" fill="#F59E0B" stroke="#F59E0B"/>
+    <g font-family="IBM Plex Mono" font-size="11" text-anchor="middle">
+      <text x="22" y="117" fill="#F8FAFC">KV</text><text x="74" y="117" fill="#F8FAFC">KV</text><text x="126" y="117" fill="#F8FAFC">KV</text><text x="178" y="117" fill="#F8FAFC">KV</text>
+      <text x="350" y="117" fill="#0B0F15">shared KV</text>
+    </g>
+    <line x1="230" y1="8" x2="230" y2="150" stroke="rgba(248,250,252,0.12)"/>
+    <text x="0" y="150" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.7)">4 K/V sets cached</text>
+    <text x="250" y="150" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.7)">1 K/V set cached</text>
+    <text x="0" y="167" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.45)">illustrative, 4 query heads</text>
+  </svg>
+  <div class="cols">
+    <div class="col panel"><div class="panel-title">Upside</div><p>kv_heads drops to 1, so the cache is about <b class="b">n_heads times smaller</b>, and decode reads far less memory.</p></div>
+    <div class="col panel"><div class="panel-title">Risk</div><p>One shared K/V gives the model less capacity, so <b class="b">some quality loss</b> is possible.</p></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — GQA ===================== -->
+<div class="slide">
+  <div class="tag">GQA</div>
+  <h2>Grouped-Query Attention: The Middle Ground</h2>
+  <p style="margin-bottom:10px;">Groups of query heads <b class="b">share one K/V</b>. With g groups, kv_heads = g, somewhere between MQA (1) and MHA (n).</p>
+  <svg viewBox="0 0 460 172" width="460" height="172" style="display:block;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+    <g font-family="IBM Plex Mono" font-size="11" text-anchor="middle">
+      <text x="65" y="14" fill="#F8FAFC">MHA</text>
+      <text x="230" y="14" fill="#F59E0B">GQA</text>
+      <text x="395" y="14" fill="#F8FAFC">MQA</text>
+    </g>
+    <g fill="rgba(248,250,252,0.06)" stroke="rgba(248,250,252,0.4)">
+      <rect x="0" y="28" width="28" height="22" rx="4"/><rect x="34" y="28" width="28" height="22" rx="4"/><rect x="68" y="28" width="28" height="22" rx="4"/><rect x="102" y="28" width="28" height="22" rx="4"/>
+      <rect x="165" y="28" width="28" height="22" rx="4"/><rect x="199" y="28" width="28" height="22" rx="4"/><rect x="233" y="28" width="28" height="22" rx="4"/><rect x="267" y="28" width="28" height="22" rx="4"/>
+      <rect x="330" y="28" width="28" height="22" rx="4"/><rect x="364" y="28" width="28" height="22" rx="4"/><rect x="398" y="28" width="28" height="22" rx="4"/><rect x="432" y="28" width="28" height="22" rx="4"/>
+    </g>
+    <g stroke="rgba(245,158,11,0.5)" stroke-width="1.5">
+      <line x1="14" y1="50" x2="14" y2="104"/><line x1="48" y1="50" x2="48" y2="104"/><line x1="82" y1="50" x2="82" y2="104"/><line x1="116" y1="50" x2="116" y2="104"/>
+      <line x1="179" y1="50" x2="196" y2="104"/><line x1="213" y1="50" x2="196" y2="104"/><line x1="247" y1="50" x2="264" y2="104"/><line x1="281" y1="50" x2="264" y2="104"/>
+      <line x1="344" y1="50" x2="395" y2="104"/><line x1="378" y1="50" x2="395" y2="104"/><line x1="412" y1="50" x2="395" y2="104"/><line x1="446" y1="50" x2="395" y2="104"/>
+    </g>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.5)">
+      <rect x="0" y="104" width="28" height="22" rx="4"/><rect x="34" y="104" width="28" height="22" rx="4"/><rect x="68" y="104" width="28" height="22" rx="4"/><rect x="102" y="104" width="28" height="22" rx="4"/>
+    </g>
+    <g fill="rgba(245,158,11,0.45)" stroke="#F59E0B">
+      <rect x="165" y="104" width="62" height="22" rx="4"/><rect x="233" y="104" width="62" height="22" rx="4"/>
+    </g>
+    <rect x="360" y="104" width="70" height="22" rx="4" fill="#F59E0B" stroke="#F59E0B"/>
+    <g font-family="IBM Plex Mono" font-size="11" text-anchor="middle" fill="rgba(248,250,252,0.7)">
+      <text x="65" y="148">kv_heads = n</text><text x="230" y="148">kv_heads = g</text><text x="395" y="148">kv_heads = 1</text>
+    </g>
+    <g font-family="IBM Plex Mono" font-size="11" text-anchor="middle" fill="rgba(248,250,252,0.45)">
+      <text x="65" y="165">largest cache</text><text x="230" y="165">in between</text><text x="395" y="165">smallest cache</text>
+    </g>
+  </svg>
+  <p class="note" style="margin-bottom:10px;">Illustrative: 4 query heads, boxes below = stored K/V.</p>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key" style="width:84px;">Why</div><p>Keeps most of MHA's quality while cutting the cache by a factor of <b>n / g</b>.</p></div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key" style="width:84px;">Seen in</div><p>The common choice in many open models, such as <b>Llama 3</b> and <b>Mistral 7B</b>.</p></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — MLA ===================== -->
+<div class="slide">
+  <div class="tag">MLA</div>
+  <h2>Multi-Head Latent Attention: Cache a Compressed Latent</h2>
+  <p style="margin-bottom:12px;">Introduced in <b class="b">DeepSeek-V2</b>. Instead of storing full K and V, MLA stores a <b class="b">small latent vector</b> and expands it back when needed.</p>
+  <div class="pipe" style="margin-bottom:6px;">
+    <div class="diagram-box">Hidden<br>state</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box">Down-<br>project</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent">Latent<br>(cached)</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box">Up-project<br>to K, V</div>
+  </div>
+  <p class="note" style="text-align:center;margin-bottom:14px;">Only the latent is kept in the cache</p>
+  <div class="meter-row" style="margin-bottom:10px;">
+    <div class="meter-top"><span>MHA · full K/V per head</span><span>largest</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:100%;"></div></div>
+  </div>
+  <div class="meter-row" style="margin-bottom:10px;">
+    <div class="meter-top"><span>GQA · shared K/V per group</span><span>smaller</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:35%;"></div></div>
+  </div>
+  <div class="meter-row" style="margin-bottom:6px;">
+    <div class="meter-top"><span class="amber">MLA · compressed latent</span><span class="amber">small</span></div>
+    <div class="meter-track"><div class="meter-fill" style="width:14%;"></div></div>
+  </div>
+  <p class="note" style="margin-bottom:12px;">Illustrative relative sizes, not measurements.</p>
+  <div class="panel">
+    <div class="panel-title">The trade</div>
+    <p>Cache size falls <b class="b">substantially</b>, at the cost of extra up-projection compute and a more intricate design (including how positions are encoded).</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — SERVING TRICKS ===================== -->
+<div class="slide">
+  <div class="tag">Serving Tricks</div>
+  <h2>Four Ways to Tame the Cache</h2>
+  <svg viewBox="0 0 460 62" width="460" height="62" style="display:block;margin-bottom:4px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="12" font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC">Cache split into fixed-size pages</text>
+    <g stroke="rgba(245,158,11,0.5)">
+      <rect x="0" y="22" width="30" height="20" rx="3" fill="#F59E0B"/><rect x="36" y="22" width="30" height="20" rx="3" fill="rgba(245,158,11,0.18)"/>
+      <rect x="72" y="22" width="30" height="20" rx="3" fill="#F59E0B"/><rect x="108" y="22" width="30" height="20" rx="3" fill="rgba(245,158,11,0.18)"/>
+      <rect x="144" y="22" width="30" height="20" rx="3" fill="rgba(245,158,11,0.18)"/><rect x="180" y="22" width="30" height="20" rx="3" fill="#F59E0B"/>
+      <rect x="216" y="22" width="30" height="20" rx="3" fill="rgba(245,158,11,0.18)"/><rect x="252" y="22" width="30" height="20" rx="3" fill="rgba(248,250,252,0.04)" stroke-dasharray="3 3"/>
+      <rect x="288" y="22" width="30" height="20" rx="3" fill="rgba(248,250,252,0.04)" stroke-dasharray="3 3"/><rect x="324" y="22" width="30" height="20" rx="3" fill="rgba(248,250,252,0.04)" stroke-dasharray="3 3"/>
+    </g>
+    <text x="364" y="36" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.55)">free pages</text>
+    <text x="0" y="58" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.45)">illustrative: two sequences, pages need not be contiguous</text>
+  </svg>
+  <div class="card-grid" style="margin-top:10px;">
+    <div class="panel"><div class="panel-title">PagedAttention</div><p>Allocate the cache in <b class="b">pages</b>, not one big block per request. Less fragmentation, less wasted memory.</p></div>
+    <div class="panel"><div class="panel-title">Prefix caching</div><p><b class="b">Reuse</b> the stored K/V of a shared system prompt across requests instead of recomputing it.</p></div>
+    <div class="panel"><div class="panel-title">KV quantization</div><p>Store K/V in lower precision, e.g. <b class="b">FP8</b>. Fewer bytes per value; verify quality on your tasks.</p></div>
+    <div class="panel"><div class="panel-title">CPU offload</div><p>Move cold cache to <b class="b">CPU memory</b> and bring it back when needed. Frees GPU memory, adds transfer latency.</p></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — ARCHITECTS ===================== -->
+<div class="slide">
+  <div class="tag">For Architects</div>
+  <h2>What This Means for Your Design</h2>
+  <div class="step-row"><span class="num-badge">1</span><div class="step-text"><div class="step-title">The cache limits concurrency</div><p>Long context × many users: often the cache, not the weights, decides how many requests fit.</p></div></div>
+  <div class="step-row"><span class="num-badge">2</span><div class="step-text"><div class="step-title">Pick GQA or MLA for long context</div><p>Fewer stored K/V per token means more sequences per GPU.</p></div></div>
+  <div class="step-row"><span class="num-badge">3</span><div class="step-text"><div class="step-title">Put stable prefixes first</div><p>System prompt and fixed context at the start let prefix caching reuse them.</p></div></div>
+  <div class="step-row"><span class="num-badge">4</span><div class="step-text"><div class="step-title">Budget GPU memory for the cache</div><p>Weights, activations and cache all compete for the same memory.</p></div></div>
+  <div class="formula" style="font-size:12px;margin-top:4px;">sequences ≈ <span class="amber">(GPU memory − weights − overhead)</span> ÷ cache per sequence</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote" style="font-size:28px;">Model weights are a fixed cost. <span class="amber">The KV cache is the meter that keeps running.</span></div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Why: cache K/V so decode never recomputes the past</li>
+    <li>Cost: grows linearly with length and batch</li>
+    <li>Levers: GQA, MLA, paging, prefix caching, FP8</li>
+  </ul>
+  <div class="follow-box">
+    <p>Sizing GPUs for long-context serving?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

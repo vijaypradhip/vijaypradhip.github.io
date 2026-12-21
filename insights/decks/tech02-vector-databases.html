@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vector Databases Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --bg2:#0E141C;
+    --accent:#10B981;
+    --accent-dim:rgba(16,185,129,0.14);
+    --accent-line:rgba(16,185,129,0.35);
+    --text:#E9EDF2;
+    --text-dim:#8B96A5;
+    --text-faint:#5B6572;
+    --card:#121821;
+    --card-border:#1E2732;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070a;}
+  .sheet{display:flex;flex-direction:column;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(16,185,129,0.10) 0%, transparent 45%),
+      radial-gradient(circle at 8% 95%, rgba(16,185,129,0.06) 0%, transparent 40%),
+      var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+  }
+  h1,h2,h3,.font-head{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:2.5px;
+    color:var(--accent);
+    text-transform:uppercase;
+    font-weight:400;
+  }
+  .content{position:relative;z-index:2;padding:40px 40px 0 40px;}
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:14px 40px 20px 40px;
+  }
+  .footer-line{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(16,185,129,0) 100%);
+    margin-bottom:12px;
+  }
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .footer-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+  .footer-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .dotgrid{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:22px 22px;
+    z-index:1;
+  }
+  /* ---- generic pieces ---- */
+  .tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:1px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border:1px solid var(--accent-line);
+    padding:4px 10px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+  }
+  .arrow-down{
+    width:1px;height:18px;
+    background:linear-gradient(var(--text-faint), transparent);
+    margin:0 auto;
+    position:relative;
+  }
+  .arrow-down::after{
+    content:'';
+    position:absolute;bottom:0;left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:4px solid transparent;
+    border-right:4px solid transparent;
+    border-top:6px solid var(--text-faint);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:100px;">
+    <div class="tag">AI INFRASTRUCTURE · 01/10</div>
+    <h1 style="font-size:44px;line-height:1.12;margin-top:26px;color:#fff;">
+      Vector Databases<br>Explained
+    </h1>
+    <div style="width:64px;height:3px;background:var(--accent);margin:22px 0;"></div>
+    <p style="font-family:'DM Sans';font-weight:500;font-size:19px;color:var(--text-dim);line-height:1.5;max-width:420px;">
+      Why every AI app needs one — and the backbone behind modern semantic search.
+    </p>
+
+    <!-- abstract vector visual -->
+    <div style="position:relative;height:230px;margin-top:56px;">
+      <svg width="100%" height="230" viewBox="0 0 460 230">
+        <g opacity="0.9">
+          <circle cx="90" cy="70" r="5" fill="#10B981"/>
+          <circle cx="130" cy="45" r="4" fill="#10B981" opacity="0.7"/>
+          <circle cx="150" cy="95" r="4.5" fill="#10B981" opacity="0.8"/>
+          <circle cx="340" cy="150" r="5" fill="#10B981"/>
+          <circle cx="380" cy="120" r="4" fill="#10B981" opacity="0.6"/>
+          <circle cx="310" cy="185" r="4.5" fill="#10B981" opacity="0.75"/>
+          <circle cx="220" cy="30" r="3.5" fill="#3B4553"/>
+          <circle cx="60" cy="160" r="3.5" fill="#3B4553"/>
+          <circle cx="400" cy="55" r="3.5" fill="#3B4553"/>
+          <circle cx="250" cy="200" r="3.5" fill="#3B4553"/>
+          <line x1="90" y1="70" x2="130" y2="45" stroke="#10B981" stroke-width="1" opacity="0.35"/>
+          <line x1="130" y1="45" x2="150" y2="95" stroke="#10B981" stroke-width="1" opacity="0.35"/>
+          <line x1="90" y1="70" x2="150" y2="95" stroke="#10B981" stroke-width="1" opacity="0.35"/>
+          <line x1="340" y1="150" x2="380" y2="120" stroke="#10B981" stroke-width="1" opacity="0.35"/>
+          <line x1="340" y1="150" x2="310" y2="185" stroke="#10B981" stroke-width="1" opacity="0.35"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — EMBEDDINGS ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">CONCEPT</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">What Are Embeddings?</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;max-width:440px;">
+      Text, images, and audio get converted into dense numerical vectors — arrays of hundreds or thousands of numbers that capture meaning.
+    </p>
+
+    <div class="card" style="margin-top:22px;padding:16px 18px;">
+      <div class="mono" style="font-size:11px;color:var(--text-faint);margin-bottom:8px;">INPUT → VECTOR</div>
+      <div class="mono" style="font-size:12px;color:var(--accent);line-height:1.9;">
+        "golden retriever" → [0.12, -0.44, 0.91, ... 0.08]<br>
+        "labrador puppy"   → [0.15, -0.41, 0.88, ... 0.11]<br>
+        "stock market"     → [-0.72, 0.33, -0.05, ... 0.56]
+      </div>
+    </div>
+
+    <div style="margin-top:26px;text-align:center;">
+      <div class="mono" style="font-size:11px;color:var(--text-faint);letter-spacing:1px;margin-bottom:14px;">
+        SIMILAR THINGS LAND CLOSE TOGETHER
+      </div>
+      <svg width="440" height="230" viewBox="0 0 440 230">
+        <rect x="0" y="0" width="440" height="230" rx="10" fill="#0E141C" stroke="#1E2732"/>
+        <!-- cluster 1: dogs -->
+        <circle cx="110" cy="70" r="6" fill="#10B981"/>
+        <circle cx="140" cy="55" r="6" fill="#10B981"/>
+        <circle cx="130" cy="95" r="6" fill="#10B981"/>
+        <circle cx="95" cy="100" r="6" fill="#10B981"/>
+        <ellipse cx="120" cy="80" rx="60" ry="48" fill="none" stroke="#10B981" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+        <text x="120" y="140" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">animals</text>
+
+        <!-- cluster 2: finance -->
+        <circle cx="320" cy="150" r="6" fill="#3B82F6"/>
+        <circle cx="350" cy="135" r="6" fill="#3B82F6"/>
+        <circle cx="345" cy="170" r="6" fill="#3B82F6"/>
+        <circle cx="300" cy="165" r="6" fill="#3B82F6"/>
+        <ellipse cx="328" cy="155" rx="58" ry="45" fill="none" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>
+        <text x="328" y="210" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8B96A5">finance</text>
+
+        <!-- outlier -->
+        <circle cx="245" cy="35" r="5" fill="#5B6572"/>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — WHY NOT TRADITIONAL DBs ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">THE PROBLEM</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">Why Not Traditional DBs?</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;max-width:440px;">
+      SQL was built to find exact matches. AI needs to find things that mean the same thing.
+    </p>
+
+    <div style="display:flex;gap:16px;margin-top:28px;">
+      <div class="card" style="flex:1;padding:20px;">
+        <div class="mono" style="font-size:11px;color:#EF4444;letter-spacing:1px;">SQL · EXACT MATCH</div>
+        <div class="mono" style="font-size:12px;color:var(--text-dim);margin-top:14px;line-height:1.8;">
+          WHERE title =<br>'running shoes'
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--card-border);">
+          <div style="font-size:12.5px;color:var(--text-faint);">Misses:</div>
+          <div style="font-size:12.5px;color:#E9EDF2;margin-top:4px;">"jogging sneakers"</div>
+          <div style="font-size:12.5px;color:#E9EDF2;">"trail runners"</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;padding:20px;border-color:var(--accent-line);">
+        <div class="mono" style="font-size:11px;color:var(--accent);letter-spacing:1px;">VECTOR · SIMILARITY</div>
+        <div class="mono" style="font-size:12px;color:var(--text-dim);margin-top:14px;line-height:1.8;">
+          nearest_neighbors(<br>embed('running<br>shoes'))
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--card-border);">
+          <div style="font-size:12.5px;color:var(--text-faint);">Finds:</div>
+          <div style="font-size:12.5px;color:var(--accent);margin-top:4px;">✓ "jogging sneakers"</div>
+          <div style="font-size:12.5px;color:var(--accent);">✓ "trail runners"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;padding:16px 18px;">
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.6;">
+        <span style="color:#fff;font-weight:700;">Bottom line:</span> relational DBs match syntax. Vector DBs match <span style="color:var(--accent);">meaning</span> — essential for search, recommendations, and RAG.
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — HOW VECTOR SEARCH WORKS ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">MECHANICS</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">How Vector Search Works</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      Four steps from a user's question to ranked results.
+    </p>
+
+    <div style="margin-top:26px;">
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:14px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">01</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Query</div>
+          <div style="font-size:12px;color:var(--text-faint);">"best noise cancelling headphones"</div>
+        </div>
+      </div>
+      <div class="arrow-down"></div>
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:14px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">02</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Embed</div>
+          <div style="font-size:12px;color:var(--text-faint);">query → dense vector [0.21, -0.5, ...]</div>
+        </div>
+      </div>
+      <div class="arrow-down"></div>
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:14px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">03</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">ANN Search</div>
+          <div style="font-size:12px;color:var(--text-faint);">approximate nearest neighbor scan of the index</div>
+        </div>
+      </div>
+      <div class="arrow-down"></div>
+      <div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:14px;border-color:var(--accent-line);">
+        <div class="mono" style="color:var(--accent);font-size:13px;">04</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;">Top-K Results</div>
+          <div style="font-size:12px;color:var(--text-faint);">ranked by cosine similarity</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;text-align:center;">
+      <span class="mono" style="font-size:11.5px;color:var(--text-faint);">cos(θ) = (A · B) / (‖A‖ ‖B‖)</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — INDEXING ALGORITHMS ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">UNDER THE HOOD</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">Indexing Algorithms</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      Scanning every vector doesn't scale. These structures trade accuracy for speed.
+    </p>
+
+    <div style="margin-top:24px;display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:15px;color:var(--accent);">HNSW</div>
+          <div class="mono" style="font-size:10.5px;color:var(--text-faint);">graph-based</div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">Layered proximity graphs. Best recall, higher memory.</div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">SPEED ▓▓▓▓▓▓▓▓░░</span>
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">MEM ▓▓▓▓▓▓▓░░░</span>
+        </div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:15px;color:#3B82F6;">IVF</div>
+          <div class="mono" style="font-size:10.5px;color:var(--text-faint);">cluster-based</div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">Partitions vectors into clusters, searches nearby ones only.</div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">SPEED ▓▓▓▓▓▓░░░░</span>
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">MEM ▓▓▓▓▓░░░░░</span>
+        </div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div style="font-weight:700;font-size:15px;color:#F59E0B;">PQ</div>
+          <div class="mono" style="font-size:10.5px;color:var(--text-faint);">compression</div>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">Product quantization compresses vectors — huge memory savings.</div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">SPEED ▓▓▓▓▓▓▓░░░</span>
+          <span class="mono" style="font-size:10px;color:var(--text-faint);">MEM ▓▓░░░░░░░░</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — THE BIG PLAYERS ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LANDSCAPE</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">The Big Players</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      Five tools cover most production vector search needs.
+    </p>
+
+    <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Pinecone</div>
+          <div style="font-size:11.5px;color:var(--text-faint);">fully managed, serverless</div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--accent);">SaaS-only</span>
+      </div>
+      <div class="card" style="padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Weaviate</div>
+          <div style="font-size:11.5px;color:var(--text-faint);">hybrid search, GraphQL API</div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--accent);">Open source</span>
+      </div>
+      <div class="card" style="padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Qdrant</div>
+          <div style="font-size:11.5px;color:var(--text-faint);">Rust-based, fast filtering</div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--accent);">Open source</span>
+      </div>
+      <div class="card" style="padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Chroma</div>
+          <div style="font-size:11.5px;color:var(--text-faint);">lightweight, dev-first</div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--accent);">Open source</span>
+      </div>
+      <div class="card" style="padding:13px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">pgvector</div>
+          <div style="font-size:11.5px;color:var(--text-faint);">Postgres extension, no new infra</div>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--accent);">Postgres</span>
+      </div>
+    </div>
+    <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--text-faint);">
+      Already on Postgres? Start with pgvector before adding a new system.
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — RAG ARCHITECTURE ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">APPLICATION</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">RAG Architecture</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      Retrieval-Augmented Generation grounds LLM answers in your own data.
+    </p>
+
+    <div style="margin-top:20px;">
+      <svg width="460" height="380" viewBox="0 0 460 380">
+        <!-- ingest row -->
+        <g font-family="IBM Plex Mono" font-size="10.5" fill="#8B96A5">
+          <rect x="0" y="0" width="88" height="44" rx="6" fill="#121821" stroke="#1E2732"/>
+          <text x="44" y="26" text-anchor="middle" fill="#E9EDF2">Document</text>
+
+          <rect x="126" y="0" width="88" height="44" rx="6" fill="#121821" stroke="#1E2732"/>
+          <text x="170" y="26" text-anchor="middle" fill="#E9EDF2">Chunk</text>
+
+          <rect x="252" y="0" width="88" height="44" rx="6" fill="#121821" stroke="#1E2732"/>
+          <text x="296" y="26" text-anchor="middle" fill="#E9EDF2">Embed</text>
+
+          <rect x="378" y="0" width="82" height="44" rx="6" fill="#0E1A15" stroke="#10B981"/>
+          <text x="419" y="26" text-anchor="middle" fill="#10B981">Store</text>
+
+          <path d="M88,22 H126" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+          <path d="M214,22 H252" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+          <path d="M340,22 H378" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+        </g>
+
+        <!-- connector down to vector DB -->
+        <path d="M419,44 V95" stroke="#10B981" stroke-width="1.2" marker-end="url(#a2)"/>
+        <rect x="329" y="95" width="180" height="46" rx="8" fill="#0E1A15" stroke="#10B981"/>
+        <text x="419" y="123" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="#10B981">VECTOR DATABASE</text>
+
+        <!-- query path -->
+        <rect x="0" y="95" width="88" height="46" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="44" y="123" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" fill="#E9EDF2">User Query</text>
+        <path d="M88,118 H329" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+
+        <!-- retrieve -->
+        <path d="M419,141 V180" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+        <text x="440" y="163" font-family="IBM Plex Mono" font-size="10" fill="#8B96A5">retrieve</text>
+        <rect x="150" y="180" width="140" height="44" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="220" y="207" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">Retrieved Chunks</text>
+        <path d="M379,202 H290" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+
+        <!-- augment -->
+        <path d="M220,224 V260" stroke="#3B4553" stroke-width="1.2" marker-end="url(#a1)"/>
+        <rect x="140" y="260" width="160" height="44" rx="6" fill="#121821" stroke="#1E2732"/>
+        <text x="220" y="287" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#E9EDF2">Prompt + Context</text>
+
+        <path d="M220,304 V340" stroke="#10B981" stroke-width="1.2" marker-end="url(#a2)"/>
+        <rect x="130" y="340" width="180" height="40" rx="6" fill="#0E1A15" stroke="#10B981"/>
+        <text x="220" y="365" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="#10B981">LLM → Response</text>
+
+        <defs>
+          <marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#3B4553"/>
+          </marker>
+          <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#10B981"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — HYBRID SEARCH ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">BEST PRACTICE</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">Hybrid Search</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      Vectors capture meaning but can miss exact terms — SKUs, names, codes. Keyword search fills the gap.
+    </p>
+
+    <div style="display:flex;gap:16px;margin-top:24px;align-items:stretch;">
+      <div class="card" style="flex:1;padding:18px;text-align:center;">
+        <div class="mono" style="font-size:11px;color:var(--accent);">VECTOR</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;">semantic meaning</div>
+      </div>
+      <div style="display:flex;align-items:center;font-size:20px;color:var(--text-faint);">+</div>
+      <div class="card" style="flex:1;padding:18px;text-align:center;">
+        <div class="mono" style="font-size:11px;color:#3B82F6;">BM25</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:8px;">exact keyword match</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;">
+      <span style="font-size:18px;color:var(--text-faint);">↓</span>
+    </div>
+
+    <div class="card" style="padding:20px;border-color:var(--accent-line);">
+      <div class="mono" style="font-size:11px;color:var(--accent);letter-spacing:1px;">RECIPROCAL RANK FUSION</div>
+      <div class="mono" style="font-size:12px;color:var(--text-dim);margin-top:12px;">
+        score(d) = Σ  1 / (k + rank<sub>i</sub>(d))
+      </div>
+      <p style="font-size:12.5px;color:var(--text-faint);margin-top:12px;line-height:1.6;">
+        Merges rankings from both methods into one score — no need to tune weights manually.
+      </p>
+    </div>
+
+    <div style="margin-top:18px;font-size:12.5px;color:var(--text-dim);text-align:center;">
+      Result: better recall on rare terms + strong semantic relevance.
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — PRODUCTION GOTCHAS ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content">
+    <div class="tag">LESSONS LEARNED</div>
+    <h2 style="font-size:27px;margin-top:16px;color:#fff;line-height:1.25;">Production Gotchas</h2>
+    <p style="font-size:14.5px;color:var(--text-dim);margin-top:10px;line-height:1.6;">
+      What actually breaks vector search systems after launch.
+    </p>
+
+    <div style="margin-top:22px;display:flex;flex-direction:column;gap:11px;">
+      <div class="card" style="padding:14px 18px;display:flex;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">01</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">Embedding drift</div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">Change embedding models and old + new vectors stop comparing meaningfully.</div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;display:flex;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">02</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">Reindex costs</div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">Rebuilding HNSW at scale is slow and compute-heavy — plan for it.</div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;display:flex;gap:12px;border-color:var(--accent-line);">
+        <div class="mono" style="color:var(--accent);font-size:13px;">03</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">Chunking strategy &gt; DB choice</div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">Bad chunking ruins retrieval no matter which vector DB you pick.</div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;display:flex;gap:12px;">
+        <div class="mono" style="color:var(--accent);font-size:13px;">04</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px;">Metadata filtering</div>
+          <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">Pre-filtering (tenant, date, permissions) at query time is often harder than the ANN search itself.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide">
+  <div class="dotgrid"></div>
+  <div class="content" style="padding-top:120px;">
+    <div class="tag">TAKEAWAY</div>
+    <h2 style="font-size:32px;margin-top:20px;color:#fff;line-height:1.3;max-width:440px;">
+      The right vector DB depends on your <span style="color:var(--accent);">scale</span> —<br>not the hype.
+    </h2>
+    <p style="font-size:15px;color:var(--text-dim);margin-top:20px;line-height:1.6;max-width:420px;">
+      Start with pgvector or Chroma. Graduate to Pinecone, Weaviate, or Qdrant when scale and latency demand it.
+    </p>
+
+    <div class="card" style="margin-top:36px;padding:22px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:#fff;">Follow for more AI architecture breakdowns</div>
+        <div style="font-size:12.5px;color:var(--text-faint);margin-top:4px;">RAG · agents · production ML systems</div>
+      </div>
+      <div class="mono" style="font-size:20px;color:var(--accent);">→</div>
+    </div>
+
+    <div style="margin-top:40px;display:flex;gap:10px;">
+      <span class="tag">#VectorDatabases</span>
+      <span class="tag">#RAG</span>
+      <span class="tag">#AIArchitecture</span>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-row">
+      <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+      <span class="footer-num">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

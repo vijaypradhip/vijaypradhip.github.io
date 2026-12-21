@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Robotics Foundation Models — When AI Gets a Body</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ===== Bar chart ===== */
+  .barchart {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 190px;
+    margin: 18px 0 8px;
+    padding: 0 4px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #F8FAFC;
+    margin-bottom: 6px;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, rgba(245,158,11,0.35), rgba(245,158,11,0.1));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-bottom: none;
+  }
+  .bar-accent {
+    background: linear-gradient(180deg, #F59E0B, #B45309);
+    border: 1px solid #F59E0B;
+  }
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Progress / meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* Comparison table */
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  table.comp th {
+    text-align: left;
+    color: #F59E0B;
+    font-weight: 500;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(245,158,11,0.3);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+  table.comp td {
+    padding: 8px 6px;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+  table.comp tr:last-child td { border-bottom: none; }
+  table.comp td.name { color: #F8FAFC; font-weight: 500; }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Diffusion additions ===== */
+  .ng { display: grid; gap: 1px; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .ng i { display: block; }
+  .fcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .flabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); white-space: nowrap; }
+  .frow { display: flex; justify-content: space-between; align-items: flex-start; }
+  .arrow-row { display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
+  .arrow-fwd { background: rgba(248,250,252,0.04); color: rgba(248,250,252,0.7); border: 1px solid rgba(248,250,252,0.1); }
+  .arrow-rev { background: rgba(245,158,11,0.1); color: #F59E0B; border: 1px solid rgba(245,158,11,0.35); }
+  .op { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: rgba(245,158,11,0.7); align-self: center; padding-bottom: 18px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .unet { position: relative; width: 202px; height: 84px; margin: 0 auto; }
+  .ubar { position: absolute; width: 22px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); border-radius: 3px; }
+  .ubar-acc { background: rgba(245,158,11,0.4); border-color: #F59E0B; }
+  .uskip { position: absolute; height: 0; border-top: 1px dashed rgba(245,158,11,0.7); }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .stack .diagram-box { white-space: normal; padding: 7px 8px; font-size: 11px; }
+  .stack .diagram-arrow-down { font-size: 12px; padding: 1px 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .sq { background: rgba(245,158,11,0.18); border: 1px solid #F59E0B; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .title-stat-label { font-size: 11px; }
+
+  /* ===== Computer-use additions ===== */
+  .win { border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; overflow: hidden; background: #0f141c; position: relative; }
+  .win-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 9px; background: rgba(248,250,252,0.06); border-bottom: 1px solid rgba(248,250,252,0.08); }
+  .win-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(248,250,252,0.25); display: block; }
+  .win-url { margin-left: 8px; flex: 1; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); background: rgba(248,250,252,0.05); border-radius: 4px; padding: 2px 8px; white-space: nowrap; overflow: hidden; }
+  .win-body { padding: 12px 14px; position: relative; }
+  .fld { height: 22px; border: 1px solid rgba(248,250,252,0.18); border-radius: 4px; background: rgba(248,250,252,0.04); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.6); padding: 3px 8px; margin-bottom: 8px; position: relative; }
+  .btn { display: inline-block; height: 24px; line-height: 22px; padding: 0 16px; border-radius: 4px; background: rgba(245,158,11,0.2); border: 1px solid #F59E0B; color: #F59E0B; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; position: relative; }
+  .btn-ghost { background: transparent; border-color: rgba(248,250,252,0.25); color: rgba(248,250,252,0.6); margin-left: 8px; }
+  .mark { position: absolute; top: -9px; left: -9px; min-width: 16px; height: 16px; border-radius: 3px; background: #F59E0B; color: #0B0F15; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; line-height: 16px; text-align: center; padding: 0 3px; }
+  .cursor { position: absolute; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 14px solid #F8FAFC; transform: rotate(-30deg); filter: drop-shadow(0 0 2px rgba(0,0,0,0.8)); }
+  .ring { position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #F59E0B; background: rgba(245,158,11,0.15); }
+  .loop-grid { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; row-gap: 4px; }
+  .loop-grid .diagram-box { white-space: normal; padding: 10px 8px; line-height: 1.35; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F59E0B; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 4px; padding: 3px 8px; }
+  .pc li { font-size: 12.5px; line-height: 1.4; padding: 2px 0 2px 14px; position: relative; list-style: none; }
+  .pc li::before { position: absolute; left: 0; font-family: 'IBM Plex Mono', monospace; }
+  .pc .pro::before { content: '+'; color: #F59E0B; }
+  .pc .con::before { content: '–'; color: rgba(248,250,252,0.45); }
+  .pc { margin-top: 6px; }
+  .tri { display: flex; gap: 8px; }
+  .tri > div { flex: 1; border: 1px solid rgba(245,158,11,0.18); background: rgba(245,158,11,0.05); border-radius: 8px; padding: 10px 9px; }
+  .tri .tri-acc { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.12); }
+  .tri h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #F8FAFC; margin-bottom: 8px; }
+  .tri .lbl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.6px; text-transform: uppercase; color: #F59E0B; margin-top: 8px; margin-bottom: 2px; }
+  .tri p { font-size: 12px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="kicker">Embodied AI // 28</div>
+  <h1 class="title-main">Robotics<br>Foundation Models<br>— When AI Gets<br>a Body</h1>
+  <p class="title-sub">General models that <span class="amber mono">see, read an instruction</span> and output actions for a physical robot.</p>
+  <svg viewBox="0 0 420 130" width="420" height="130" style="margin-bottom:22px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <line x1="10" y1="118" x2="410" y2="118" stroke="rgba(248,250,252,0.25)" stroke-width="1.5"/>
+    <rect x="50" y="104" width="64" height="14" rx="3" fill="rgba(245,158,11,0.15)" stroke="#F59E0B" stroke-width="1.5"/>
+    <line x1="82" y1="104" x2="82" y2="76" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="82" cy="72" r="7" fill="#0B0F15" stroke="#F59E0B" stroke-width="2"/>
+    <line x1="82" y1="72" x2="150" y2="32" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="150" cy="32" r="7" fill="#0B0F15" stroke="#F59E0B" stroke-width="2"/>
+    <line x1="150" y1="32" x2="224" y2="60" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="224" cy="60" r="6" fill="#0B0F15" stroke="#F59E0B" stroke-width="2"/>
+    <path d="M224 60 L240 54 M224 60 L240 70" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <rect x="256" y="92" width="22" height="26" rx="3" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.6)" stroke-width="1.5"/>
+    <path d="M232 62 C250 66 262 76 267 90" stroke="rgba(248,250,252,0.5)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+    <text x="300" y="72" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">"pick up the cup"</text>
+    <text x="300" y="90" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">→ joint motions</text>
+  </svg>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">Pixels</div><div class="title-stat-label">+ language in</div></div>
+    <div class="title-stat"><div class="title-stat-num">Actions</div><div class="title-stat-label">Out</div></div>
+    <div class="title-stat"><div class="title-stat-num">One</div><div class="title-stat-label">General model</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — OLD ROBOTICS ===================== -->
+<div class="slide">
+  <div class="tag">The Old Way</div>
+  <h2>Hand-Programmed for One Task, One Setting</h2>
+  <p style="margin-bottom:14px;">Classic industrial robots follow motions that engineers script and tune by hand, inside a carefully controlled cell.</p>
+  <div class="pipe" style="margin-bottom:12px;">
+    <div class="diagram-box" style="width:110px;">Scripted waypoints</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:110px;">Fixed fixtures</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:110px;">One task</div>
+  </div>
+  <p class="note" style="margin-bottom:12px; text-align:center;">Reliable while nothing changes</p>
+  <div class="row-item"><div class="row-key">One task</div><p>Each new product or motion usually means <b>new programming and tuning</b>.</p></div>
+  <div class="row-item"><div class="row-key">Controlled</div><p>Parts must arrive in <b>known positions</b> with predictable lighting and fixtures.</p></div>
+  <div class="row-item"><div class="row-key">Brittle</div><p>Move the object, change the lighting or swap the part, and the program can <b>fail</b>.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Great at repetition, weak at <span class="amber">variation</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — THE NEW IDEA ===================== -->
+<div class="slide">
+  <div class="tag">The New Idea</div>
+  <h2>One General Model Instead of Many Scripts</h2>
+  <p style="margin-bottom:14px;">Borrow the foundation-model recipe: pretrain broadly, then adapt. A single model maps what the robot sees and what it is told to what it should do.</p>
+  <div class="pipe" style="margin-bottom:14px;">
+    <div class="diagram-box" style="width:112px;">Camera images<br><span class="note">+ language instruction</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:112px;">One general model</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:112px;">Robot actions<br><span class="note">motor commands</span></div>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">What changes</div>
+    <p>A new task can be a <b style="color:#F8FAFC;font-weight:500;">new instruction or a small amount of fine-tuning</b>, rather than a fresh program written from zero.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">The bet</div>
+    <p>Broad pretraining may carry over to objects, scenes and phrasings the robot has not seen exactly before. How far that generalization goes is still an <span class="amber">open research question</span>.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — VLA ===================== -->
+<div class="slide">
+  <div class="tag">VLA Models</div>
+  <h2>Vision-Language-Action Models</h2>
+  <p style="margin-bottom:12px;">A vision-language backbone, plus a way to output actions.</p>
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+    <div style="width:104px; display:flex; flex-direction:column; gap:8px;">
+      <div class="diagram-box" style="white-space:normal; font-size:11px; padding:8px 4px;">Camera<br>image</div>
+      <div class="diagram-box" style="white-space:normal; font-size:11px; padding:8px 4px;">"pick up the<br>red cup"</div>
+    </div>
+    <div class="diagram-arrow">→</div>
+    <div style="width:140px;" class="stack">
+      <div class="diagram-box diagram-box-accent">VLA model</div>
+      <div class="diagram-arrow-down">↓</div>
+      <div class="diagram-box">Vision-language<br>backbone</div>
+      <div class="diagram-arrow-down">↓</div>
+      <div class="diagram-box diagram-box-accent">Action output</div>
+    </div>
+    <div class="diagram-arrow">→</div>
+    <div style="width:104px;">
+      <svg viewBox="0 0 104 96" width="104" height="96" xmlns="http://www.w3.org/2000/svg">
+        <line x1="6" y1="90" x2="98" y2="90" stroke="rgba(248,250,252,0.25)"/>
+        <rect x="14" y="80" width="26" height="10" rx="2" fill="rgba(245,158,11,0.15)" stroke="#F59E0B"/>
+        <line x1="27" y1="80" x2="27" y2="58" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        <line x1="27" y1="58" x2="58" y2="30" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        <line x1="58" y1="30" x2="84" y2="48" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="27" cy="58" r="4" fill="#0B0F15" stroke="#F59E0B" stroke-width="1.5"/>
+        <circle cx="58" cy="30" r="4" fill="#0B0F15" stroke="#F59E0B" stroke-width="1.5"/>
+        <path d="M84 48 L92 44 M84 48 L92 54" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round"/>
+        <path d="M30 14 C50 4 74 8 88 28" stroke="rgba(248,250,252,0.45)" stroke-width="1.3" stroke-dasharray="3 3" fill="none"/>
+        <text x="6" y="12" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.55)">motion</text>
+      </svg>
+    </div>
+  </div>
+  <div class="panel-title">Two ways to output actions</div>
+  <div class="cols" style="margin-bottom:12px;">
+    <div class="col panel"><div class="panel-title" style="text-transform:none;">Action tokens</div><p>Actions are <b style="color:#F8FAFC;font-weight:500;">discretized</b> into tokens and generated like text.</p></div>
+    <div class="col panel"><div class="panel-title" style="text-transform:none;">Continuous head</div><p>A dedicated head outputs <b style="color:#F8FAFC;font-weight:500;">smooth, continuous</b> action values.</p></div>
+  </div>
+  <div class="panel-title">Examples</div>
+  <div class="chips"><span class="chip">RT-2</span><span class="chip">OpenVLA</span><span class="chip">π0 (pi-zero)</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — DATA PROBLEM ===================== -->
+<div class="slide">
+  <div class="tag">The Data Problem</div>
+  <h2>There Is No Internet of Robot Actions</h2>
+  <p style="margin-bottom:12px;">Text and images are everywhere online. Recorded robot actions, paired with what the robot saw, are not. That scarcity is a central bottleneck.</p>
+  <div class="row-item"><div class="row-key" style="width:104px;">Teleoperation</div><p>A person <b>drives the robot</b> to demonstrate a task, and the sensor and action stream is recorded. High quality, but slow and costly to collect.</p></div>
+  <div class="row-item"><div class="row-key" style="width:104px;">Pooled datasets</div><p>Data from <b>many labs and robot types</b> combined into shared collections, such as Open X-Embodiment.</p></div>
+  <div class="row-item"><div class="row-key" style="width:104px;">Human video</div><p>Large amounts of video of people doing tasks. <b>Plentiful</b>, but it has no robot actions attached.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Quality is <span class="amber">scarce</span>, scale is <span class="amber">hard-won</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — SIM TO REAL ===================== -->
+<div class="slide">
+  <div class="tag">Simulation</div>
+  <h2>Sim-to-Real: Practice Before the Real World</h2>
+  <p style="margin-bottom:14px;">Simulators let a policy practice far faster and more safely than hardware. Then it must transfer to the real robot.</p>
+  <div class="pipe" style="margin-bottom:12px;">
+    <div class="diagram-box" style="width:112px;">Simulator<br><span class="note">randomized</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:112px;">Trained policy</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:112px;">Real robot<br><span class="note">transfer</span></div>
+  </div>
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="panel-title">Domain randomization</div>
+    <p>Vary lighting, textures, object shapes, friction and mass during training, so the real world looks like <b style="color:#F8FAFC;font-weight:500;">just another variation</b>.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">The reality gap</div>
+    <p>Simulated physics, contact and sensors never match reality exactly. Behaviour that works in sim can <b style="color:#F8FAFC;font-weight:500;">degrade on hardware</b>. Closing this gap is still an active challenge.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — WORLD MODELS ===================== -->
+<div class="slide">
+  <div class="tag">World Models</div>
+  <h2>Models That Predict What Happens Next</h2>
+  <p style="margin-bottom:14px;">A world model learns how a scene is likely to change after an action, a kind of learned intuition about physics.</p>
+  <div class="pipe" style="margin-bottom:14px;">
+    <div class="diagram-box" style="width:112px;">Current scene<br><span class="note">+ proposed action</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:112px;">World model</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:112px;">Predicted<br><span class="note">next scene</span></div>
+  </div>
+  <div class="panel-title">Two main uses</div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Planning</div><p>Imagine the outcomes of several candidate actions, then <b>choose the most promising</b> before moving.</p></div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Synthetic data</div><p>Generate extra <b>simulated experience</b> to supplement scarce real robot data.</p></div>
+  <div class="formula" style="margin-top:14px; font-size:12px;">Predictions can drift, so they <span class="amber">complement</span> real data, not replace it</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — WHY IT'S HARD ===================== -->
+<div class="slide">
+  <div class="tag">Reality Check</div>
+  <h2>Why It's Still Hard</h2>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Latency</div><p>Large models are slow, but robots need <b>fast, steady control loops</b>. Reasoning and reflexes run at different speeds.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Safety</div><p>A mistake near people has <b>physical consequences</b>. Guardrails and limits are essential.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Long horizon</div><p>Multi-step tasks let <b>small errors compound</b> over time.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Dexterity</div><p>Contact-rich work, such as handling soft or fiddly objects, <b>remains difficult</b>.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Embodiment</div><p>Different arms, grippers and bodies mean <b>skills may not transfer</b> cleanly between robots.</p></div>
+  <div class="formula" style="margin-top:12px; font-size:12px;">Promising progress, <span class="amber">not a solved problem</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — WHERE IT LANDS ===================== -->
+<div class="slide">
+  <div class="tag">Adoption</div>
+  <h2>Where It Is Landing First</h2>
+  <p style="margin-bottom:14px;">Early deployments favor settings that are structured, valuable and tolerant of a human in the loop.</p>
+  <div class="card-grid" style="margin-bottom:14px;">
+    <div class="panel"><div class="panel-title">Warehouses</div><p>Picking and sorting varied items in <b style="color:#F8FAFC;font-weight:500;">logistics</b> flows.</p></div>
+    <div class="panel"><div class="panel-title">Manufacturing</div><p>Flexible assembly and handling where <b style="color:#F8FAFC;font-weight:500;">variants</b> are common.</p></div>
+    <div class="panel"><div class="panel-title">Lab automation</div><p>Repetitive <b style="color:#F8FAFC;font-weight:500;">handling and prep</b> steps in controlled spaces.</p></div>
+    <div class="panel"><div class="panel-title">Humanoid pilots</div><p>Early <b style="color:#F8FAFC;font-weight:500;">trials</b> of general-purpose bodies in real workplaces.</p></div>
+  </div>
+  <p class="note" style="margin-bottom:12px;">Maturity varies widely by use case. Many efforts are still pilots.</p>
+  <div class="formula" style="font-size:12px;">Start narrow, <span class="amber">keep humans in the loop</span>, then widen</div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <svg viewBox="0 0 200 76" width="200" height="76" style="margin-bottom:22px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <line x1="6" y1="70" x2="194" y2="70" stroke="rgba(248,250,252,0.25)" stroke-width="1.5"/>
+    <rect x="24" y="60" width="40" height="10" rx="2" fill="rgba(245,158,11,0.15)" stroke="#F59E0B"/>
+    <line x1="44" y1="60" x2="44" y2="42" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+    <line x1="44" y1="42" x2="92" y2="14" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+    <line x1="92" y1="14" x2="138" y2="36" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="44" cy="42" r="4.5" fill="#0B0F15" stroke="#F59E0B" stroke-width="1.5"/>
+    <circle cx="92" cy="14" r="4.5" fill="#0B0F15" stroke="#F59E0B" stroke-width="1.5"/>
+    <path d="M138 36 L150 30 M138 36 L150 44" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">LLMs learned to <span class="amber">talk</span>. The next models are learning to <span class="amber">act</span>.</div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Model: vision, language and action in one</li>
+    <li>Data: teleoperation, pooled sets, human video</li>
+    <li>Practice: simulation and world models</li>
+    <li>Reality: latency, safety and dexterity still limit us</li>
+  </ul>
+  <div class="follow-box">
+    <p>Curious where embodied AI goes next?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

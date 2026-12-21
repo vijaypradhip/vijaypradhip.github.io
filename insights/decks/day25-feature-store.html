@@ -1,0 +1,871 @@
+<title>Day 25 — Feature Store Architecture: The Missing Piece in Your ML Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #06B6D4;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .killer-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(6,182,212,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .killer-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(6,182,212,0.06);
+    border-left: 3px solid rgba(6,182,212,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #06B6D4;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Problem bullets */
+  .problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .problem-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #EF4444;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .problem-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .problem-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Feature cards */
+  .feature-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .feature-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    margin-bottom: 6px;
+  }
+
+  .feature-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  /* Architecture dual columns */
+  .arch-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .arch-col {
+    flex: 1;
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .arch-col.offline {
+    background: rgba(6,182,212,0.08);
+    border: 1px solid rgba(6,182,212,0.2);
+  }
+
+  .arch-col.online {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+  }
+
+  .arch-col h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .arch-col.offline h3 { color: #06B6D4; }
+  .arch-col.online h3 { color: #10B981; }
+
+  .arch-col ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .arch-col ul li {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 3px 0;
+    color: rgba(248,250,252,0.65);
+  }
+
+  .arch-col ul li::before {
+    content: ">";
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(248,250,252,0.25);
+    margin-right: 6px;
+  }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+
+  .compare-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(6,182,212,0.2);
+  }
+
+  .compare-table td {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.65);
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+    line-height: 1.4;
+  }
+
+  .compare-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Tool cards */
+  .tool-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tool-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.25);
+    border-radius: 3px;
+    padding: 2px 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tool-card p {
+    font-size: 12.5px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  .tool-card strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* Anti-pattern cards */
+  .anti-card {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .anti-card .cross {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: rgba(239,68,68,0.5);
+    flex-shrink: 0;
+  }
+
+  .anti-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.4;
+  }
+
+  .anti-card strong {
+    color: #EF4444;
+    font-weight: 500;
+  }
+
+  /* Before/After */
+  .ba-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .ba-col {
+    flex: 1;
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .ba-col.before {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .ba-col.after {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+  }
+
+  .ba-col h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .ba-col.before h3 { color: #EF4444; }
+  .ba-col.after h3 { color: #10B981; }
+
+  .ba-col ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .ba-col ul li {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 3px 0;
+    color: rgba(248,250,252,0.65);
+  }
+
+  .ba-col ul li::before {
+    content: ">";
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(248,250,252,0.25);
+    margin-right: 6px;
+  }
+
+  /* Metrics dashboard */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .metric-card {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .metric-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #06B6D4;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.45);
+    line-height: 1.4;
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #06B6D4;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .check-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #06B6D4;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #06B6D4;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #06B6D4;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(6,182,212,0.3);
+    margin: 16px 0;
+  }
+
+  /* Dual-write connector */
+  .connector {
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .connector-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.5);
+    letter-spacing: 2px;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 9</div>
+  <div class="slide">
+    <div class="tag">INNOVATION / MLOPS</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <p style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(6,182,212,0.7); letter-spacing:1px; text-transform:uppercase; margin-bottom:16px;">Day 25 &middot; ML Infrastructure</p>
+      <h1 style="font-size:30px; margin-bottom:16px;">Feature Store:<br>The Missing Piece in<br>Your ML Pipeline</h1>
+      <div class="divider"></div>
+      <p style="font-size:15px; color:rgba(248,250,252,0.55); margin-top:12px;">Why your ML teams are duplicating work,<br>getting inconsistent results &mdash; and how<br>a feature store fixes it.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">THE PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">Feature Duplication Is<br>Killing Your ML Velocity</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="problem-item">
+        <div class="problem-icon">!</div>
+        <p><strong>5 teams computing patient risk scores</strong> &mdash; each with different logic, different data sources, different results.</p>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">!</div>
+        <p><strong>Training-serving skew</strong> &mdash; features computed differently in batch training vs. real-time inference. Silent model failures nobody catches.</p>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">!</div>
+        <p><strong>No feature discovery</strong> &mdash; data scientists rebuild features that already exist because nobody knows what's available.</p>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">!</div>
+        <p><strong>Pipeline sprawl</strong> &mdash; 47 redundant ETL jobs computing overlapping patient features across departments.</p>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>Training-serving skew is the #1 silent killer</strong> in healthcare ML. Your model trains on one version of "patient risk" and serves with another.</p>
+    </div>
+    <div class="slide-counter">02 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: WHAT IS A FEATURE STORE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">THE SOLUTION</div>
+    <h2 style="font-size:22px; margin-bottom:20px;">What Is a Feature Store?</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px;">
+      <div class="feature-card">
+        <h3>Central Repository</h3>
+        <p>A single source of truth for all ML features across your organization. Every team reads from the same store.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Compute Once, Reuse Everywhere</h3>
+        <p>Patient risk scores, medication adherence metrics, lab trend features &mdash; computed once, served to every model that needs them.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Training-Serving Consistency</h3>
+        <p>The exact same feature pipeline serves both training and inference. Zero skew. Zero surprises in production.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Feature Discovery &amp; Governance</h3>
+        <p>Searchable catalog with lineage, ownership, freshness SLAs, and access controls &mdash; critical for HIPAA-regulated data.</p>
+      </div>
+    </div>
+    <div class="slide-counter">03 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: ARCHITECTURE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">ARCHITECTURE</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Dual-Store Pattern</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Two stores, one consistent feature definition. The dual-write pattern keeps them in sync.</p>
+    <div class="arch-row" style="flex:1;">
+      <div class="arch-col offline">
+        <h3>Offline Store</h3>
+        <p style="font-size:11px; color:rgba(248,250,252,0.4); margin-bottom:8px;">Batch features from data warehouse</p>
+        <ul>
+          <li>Patient history summaries</li>
+          <li>Lab result trends (90-day)</li>
+          <li>Medication adherence scores</li>
+          <li>Historical diagnosis codes</li>
+          <li>Claims &amp; encounter patterns</li>
+        </ul>
+        <p style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(6,182,212,0.5); margin-top:10px;">LATENCY: MINUTES TO HOURS</p>
+      </div>
+      <div class="arch-col online">
+        <h3>Online Store</h3>
+        <p style="font-size:11px; color:rgba(248,250,252,0.4); margin-bottom:8px;">Real-time features from streaming</p>
+        <ul>
+          <li>Current vital signs</li>
+          <li>Active medications list</li>
+          <li>Recent lab results (24h)</li>
+          <li>Current bed/unit assignment</li>
+          <li>Real-time alert status</li>
+        </ul>
+        <p style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(16,185,129,0.5); margin-top:10px;">LATENCY: MILLISECONDS</p>
+      </div>
+    </div>
+    <div class="connector">
+      <span class="connector-line">&uarr; &mdash;&mdash; DUAL-WRITE SYNC &mdash;&mdash; &uarr;</span>
+    </div>
+    <div class="accent-box" style="margin-top:8px;">
+      <p><strong>Key:</strong> Both stores share the same feature definitions. Training reads from offline, serving reads from online. Same logic, different latency targets.</p>
+    </div>
+    <div class="slide-counter">04 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: REAL EXAMPLE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">CASE STUDY</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Patient Readmission<br>Prediction</h2>
+    <div class="metrics-grid" style="margin-bottom:16px;">
+      <div class="metric-card">
+        <div class="value">47</div>
+        <div class="label">Shared<br>Features</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">3</div>
+        <div class="label">Teams<br>Sharing</div>
+      </div>
+    </div>
+    <div class="ba-row" style="flex:1;">
+      <div class="ba-col before">
+        <h3>Before</h3>
+        <ul>
+          <li>Each team had own pipelines</li>
+          <li>3 versions of "risk score"</li>
+          <li>12 redundant ETL jobs</li>
+          <li>Training-serving skew</li>
+          <li>6-week feature onboarding</li>
+        </ul>
+      </div>
+      <div class="ba-col after">
+        <h3>After</h3>
+        <ul>
+          <li>Shared feature store</li>
+          <li>One computation, zero skew</li>
+          <li>4 ETL jobs total</li>
+          <li>Consistent across training/serving</li>
+          <li>2-day feature onboarding</li>
+        </ul>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Result:</strong> Feature onboarding dropped from 6 weeks to 2 days. Model accuracy improved 8% just by eliminating skew.</p>
+    </div>
+    <div class="slide-counter">05 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: BATCH VS REAL-TIME -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">FEATURE TYPES</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Batch vs Real-Time Features</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <table class="compare-table">
+        <tr>
+          <th></th>
+          <th>Batch</th>
+          <th>Real-Time</th>
+        </tr>
+        <tr>
+          <td style="color:#06B6D4; font-family:'IBM Plex Mono',monospace; font-size:11px;">Latency</td>
+          <td>Minutes to hours</td>
+          <td>Milliseconds</td>
+        </tr>
+        <tr>
+          <td style="color:#06B6D4; font-family:'IBM Plex Mono',monospace; font-size:11px;">Freshness</td>
+          <td>Hourly / daily</td>
+          <td>Near real-time</td>
+        </tr>
+        <tr>
+          <td style="color:#06B6D4; font-family:'IBM Plex Mono',monospace; font-size:11px;">Cost</td>
+          <td>Low (scheduled)</td>
+          <td>Higher (streaming)</td>
+        </tr>
+        <tr>
+          <td style="color:#06B6D4; font-family:'IBM Plex Mono',monospace; font-size:11px;">Infra</td>
+          <td>Spark / warehouse</td>
+          <td>Kafka / Flink</td>
+        </tr>
+        <tr>
+          <td style="color:#06B6D4; font-family:'IBM Plex Mono',monospace; font-size:11px; border-bottom:1px solid rgba(6,182,212,0.15);" colspan="3" ></td>
+        </tr>
+        <tr>
+          <td style="color:rgba(248,250,252,0.4); font-family:'IBM Plex Mono',monospace; font-size:10px;">Examples</td>
+          <td style="font-size:12px;">Patient demographics<br>Historical diagnoses<br>90-day lab trends<br>Claim history</td>
+          <td style="font-size:12px;">Current vitals<br>Medication interactions<br>Active alerts<br>Real-time bed status</td>
+        </tr>
+      </table>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Rule of thumb:</strong> Start with batch features. Add real-time only when the use case demands sub-second freshness &mdash; like sepsis detection or medication alerts.</p>
+    </div>
+    <div class="slide-counter">06 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: TOOLS LANDSCAPE -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">TOOLS LANDSCAPE</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Feature Store Options</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="tool-card">
+        <div class="tool-badge">OSS</div>
+        <div>
+          <p><strong>Feast</strong> &mdash; Open-source, lightweight, pluggable. Great for teams starting out. Supports offline + online stores. Community-driven.</p>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-badge">ENT</div>
+        <div>
+          <p><strong>Tecton</strong> &mdash; Managed, enterprise-grade. Built by ex-Uber Michelangelo team. Strong real-time support. Best for large-scale production.</p>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-badge">E2E</div>
+        <div>
+          <p><strong>Hopsworks</strong> &mdash; End-to-end ML platform with built-in feature store. Strong data governance. Good fit for regulated industries like healthcare.</p>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-badge">AWS</div>
+        <div>
+          <p><strong>SageMaker Feature Store</strong> &mdash; AWS-native, tight integration with SageMaker pipelines. Lowest friction if you're already on AWS.</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>For healthcare:</strong> Prioritize data governance, audit logging, and access controls. Hopsworks and Tecton lead here. Feast needs custom governance layers.</p>
+    </div>
+    <div class="slide-counter">07 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: ANTI-PATTERNS -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 9</div>
+  <div class="slide">
+    <div class="killer-tag">ANTI-PATTERNS</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">4 Ways Feature Stores<br>Go Wrong</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="anti-card">
+        <span class="cross">&#x2717;</span>
+        <p><strong>Treating it as a data warehouse.</strong> A feature store holds engineered, model-ready features &mdash; not raw EHR tables or unprocessed claims data.</p>
+      </div>
+      <div class="anti-card">
+        <span class="cross">&#x2717;</span>
+        <p><strong>Storing raw data instead of features.</strong> If it hasn't been transformed into a model input, it doesn't belong here. Keep raw data in the lake.</p>
+      </div>
+      <div class="anti-card">
+        <span class="cross">&#x2717;</span>
+        <p><strong>Ignoring freshness SLAs.</strong> A medication interaction feature that's 6 hours stale can cause real patient harm. Define and monitor freshness contracts.</p>
+      </div>
+      <div class="anti-card">
+        <span class="cross">&#x2717;</span>
+        <p><strong>No feature versioning.</strong> When a feature definition changes, old models break silently. Version every feature. Track lineage. Enable rollback.</p>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>The biggest mistake:</strong> Building a feature store without a clear owner. Assign a platform team. Treat it as infrastructure, not a side project.</p>
+    </div>
+    <div class="slide-counter">08 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 9</div>
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="cta-quote">
+        "A feature store isn't just infrastructure &mdash; it's the contract between your data teams and your models. Get it right, and everything downstream gets easier."
+      </div>
+      <div class="divider"></div>
+      <div style="margin-top:16px; margin-bottom:24px;">
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Compute once, serve everywhere</strong></p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Eliminate training-serving skew</strong></p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Version, govern, and discover features</strong></p>
+        </div>
+        <div class="check-item">
+          <div class="check-icon">&#x2713;</div>
+          <p><strong>Start batch, add real-time when needed</strong></p>
+        </div>
+      </div>
+      <div><span class="follow-btn">+ Follow for more MLOps</span></div>
+      <div class="author-line" style="margin-top:20px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    </div>
+    <div class="slide-counter">09 / 09</div>
+  </div>
+</div>

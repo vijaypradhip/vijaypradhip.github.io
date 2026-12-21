@@ -1,0 +1,810 @@
+<title>Day 29 — Jev vs LLMs: Typed Decisions vs Text Generation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  .author {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.15);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  .tag-jev { background: rgba(16,185,129,0.12); color: #10B981; }
+  .tag-llm { background: rgba(139,92,246,0.12); color: #8B5CF6; }
+  .tag-vs { background: rgba(245,158,11,0.12); color: #F59E0B; }
+
+  .jev { color: #10B981; }
+  .llm { color: #8B5CF6; }
+  .vs { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Split border for VS slides */
+  .split-border {
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, #10B981 50%, #8B5CF6 50%) 1;
+  }
+
+  .jev-border { border-top: 3px solid #10B981; }
+  .llm-border { border-top: 3px solid #8B5CF6; }
+  .vs-border { border-top: 3px solid #F59E0B; }
+
+  /* Flow arrows */
+  .flow-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .flow-box {
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .flow-arrow {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    color: rgba(248,250,252,0.25);
+    padding: 2px 0;
+  }
+
+  /* Comparison grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    align-content: center;
+  }
+
+  .compare-card {
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .compare-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #F8FAFC;
+  }
+
+  .compare-card p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Stat blocks */
+  .stat-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .stat-block {
+    flex: 1;
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    letter-spacing: 0.5px;
+  }
+
+  /* Use case list */
+  .use-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .use-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .use-item .icon {
+    flex-shrink: 0;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .use-item .text {
+    font-family: 'DM Sans', sans-serif;
+    color: rgba(248,250,252,0.8);
+    line-height: 1.4;
+  }
+
+  .use-item .output {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Stack diagram */
+  .stack-layer {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stack-layer .layer-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .stack-layer .layer-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(248,250,252,0.75);
+    line-height: 1.4;
+  }
+
+  /* Primitive cards */
+  .prim-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .prim-card {
+    flex: 1;
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .prim-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    color: #10B981;
+  }
+
+  .prim-card p {
+    font-size: 12px;
+    line-height: 1.45;
+    color: rgba(248,250,252,0.65);
+  }
+
+  .prim-card .example {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #10B981;
+    background: rgba(16,185,129,0.08);
+    padding: 4px 8px;
+    border-radius: 3px;
+    margin-top: auto;
+  }
+
+  /* JSON-like output block */
+  .json-block {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.08);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(248,250,252,0.6);
+  }
+
+  .json-block .key { color: #94A3B8; }
+  .json-block .str-jev { color: #10B981; }
+  .json-block .str-llm { color: #8B5CF6; }
+  .json-block .num { color: #F59E0B; }
+
+  /* Bar chart */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: rgba(248,250,252,0.04);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.9);
+    font-weight: 500;
+  }
+</style>
+
+<!-- ===== SLIDE 1: TITLE ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 1 of 10</span>
+  <div class="slide split-border">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="tag tag-jev">Jev</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;color:#F59E0B;">vs</span>
+        <span class="tag tag-llm">LLMs</span>
+      </div>
+      <h1 style="font-size:38px;">
+        <span class="jev">Typed Decisions</span><br>
+        vs<br>
+        <span class="llm">Text Generation</span>
+      </h1>
+      <p style="font-size:16px;max-width:400px;margin-top:4px;">
+        Not every AI task needs a language model.<br>
+        Some just need a fast, typed answer.
+      </p>
+      <div style="margin-top:24px;display:flex;gap:24px;">
+        <div>
+          <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);letter-spacing:0.5px;">JEV</div>
+          <div class="mono" style="font-size:13px;color:#10B981;margin-top:2px;">choice · score · yes/no</div>
+        </div>
+        <div>
+          <div class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);letter-spacing:0.5px;">LLM</div>
+          <div class="mono" style="font-size:13px;color:#8B5CF6;margin-top:2px;">text · reasoning · chat</div>
+        </div>
+      </div>
+    </div>
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">01 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 2: WHAT IS JEV ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 2 of 10</span>
+  <div class="slide jev-border">
+    <span class="tag tag-jev">What is Jev?</span>
+    <h2>The AI model that returns <span class="jev">typed decisions</span>, not text</h2>
+    <p style="margin-bottom:20px;">Jev is TypeSafe AI's System One model. You send it messy text + questions. It returns structured, calibrated values your code can branch on directly.</p>
+
+    <div class="prim-row" style="margin-bottom:16px;">
+      <div class="prim-card">
+        <h3>choice</h3>
+        <p>Pick one of up to 255 labelled options with calibrated probabilities</p>
+        <div class="example">topic: "billing" · 87%</div>
+      </div>
+      <div class="prim-card">
+        <h3>score</h3>
+        <p>Place input on a 2-10 level ordered scale with full distribution</p>
+        <div class="example">severity: 3.0 / 3</div>
+      </div>
+      <div class="prim-card">
+        <h3>noul</h3>
+        <p>Calibrated yes/no as a probability from 0 to 1</p>
+        <div class="example">escalate: yes · 0.92</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:24px;margin-top:auto;">
+      <div><span class="mono" style="font-size:22px;color:#10B981;font-weight:700;">70-500ms</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">latency</span></div>
+      <div><span class="mono" style="font-size:22px;color:#10B981;font-weight:700;">$0.42</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">/M input tokens</span></div>
+      <div><span class="mono" style="font-size:22px;color:#10B981;font-weight:700;">0</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">hallucinations</span></div>
+    </div>
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">02 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 3: WHAT ARE LLMs ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 3 of 10</span>
+  <div class="slide llm-border">
+    <span class="tag tag-llm">What are LLMs?</span>
+    <h2>General-purpose models that <span class="llm">generate text</span></h2>
+    <p style="margin-bottom:20px;">Large Language Models (GPT-4, Claude, Gemini) are trained on massive text corpora to generate, reason, and converse. They excel at open-ended tasks.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:14px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8B5CF6;font-weight:500;margin-bottom:6px;">Generation</div>
+        <p style="font-size:12px;line-height:1.45;">Write code, emails, reports, creative content, summaries</p>
+      </div>
+      <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:14px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8B5CF6;font-weight:500;margin-bottom:6px;">Reasoning</div>
+        <p style="font-size:12px;line-height:1.45;">Multi-step logic, analysis, problem solving, planning</p>
+      </div>
+      <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:14px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8B5CF6;font-weight:500;margin-bottom:6px;">Conversation</div>
+        <p style="font-size:12px;line-height:1.45;">Chat interfaces, assistants, interactive Q&A</p>
+      </div>
+      <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:14px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#8B5CF6;font-weight:500;margin-bottom:6px;">Tool Use</div>
+        <p style="font-size:12px;line-height:1.45;">Function calling, agents, multi-step workflows</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:24px;margin-top:auto;">
+      <div><span class="mono" style="font-size:22px;color:#8B5CF6;font-weight:700;">1-30s</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">latency</span></div>
+      <div><span class="mono" style="font-size:22px;color:#8B5CF6;font-weight:700;">$3-15</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">/M input tokens</span></div>
+      <div><span class="mono" style="font-size:22px;color:#8B5CF6;font-weight:700;">?</span><br><span class="mono" style="font-size:11px;color:rgba(248,250,252,0.4);">hallucination risk</span></div>
+    </div>
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">03 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 4: THE CORE DIFFERENCE ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 4 of 10</span>
+  <div class="slide split-border">
+    <span class="tag tag-vs">Core Difference</span>
+    <h2>Same input. <span class="vs">Fundamentally different</span> output.</h2>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+      <div class="flow-box" style="background:rgba(248,250,252,0.04);border:1px solid rgba(248,250,252,0.1);">
+        <span class="key">input:</span> <span style="color:rgba(248,250,252,0.7);">"Patient reports chest pain, shortness of breath, sweating. BP 180/110. History of diabetes."</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <div class="flow-arrow" style="color:#10B981;">&#x2193; Jev</div>
+          <div class="flow-box" style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);">
+            <div style="color:#10B981;margin-bottom:6px;font-weight:500;">Typed JSON</div>
+            <div><span class="key">urgency:</span> <span class="num">3/3</span></div>
+            <div><span class="key">route:</span> <span class="str-jev">"cardiac"</span></div>
+            <div><span class="key">escalate:</span> <span class="num">0.97</span></div>
+            <div style="margin-top:8px;font-size:11px;color:rgba(248,250,252,0.35);">87ms · $0.0001</div>
+          </div>
+        </div>
+        <div>
+          <div class="flow-arrow" style="color:#8B5CF6;">&#x2193; LLM</div>
+          <div class="flow-box" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);">
+            <div style="color:#8B5CF6;margin-bottom:6px;font-weight:500;">Free Text</div>
+            <div style="color:rgba(248,250,252,0.6);font-size:12px;line-height:1.5;">"Based on the symptoms presented, this patient shows signs consistent with acute coronary syndrome. I recommend immediate cardiac evaluation..."</div>
+            <div style="margin-top:8px;font-size:11px;color:rgba(248,250,252,0.35);">2.3s · $0.004</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:6px;padding:12px 16px;margin-top:4px;">
+        <p style="font-size:13px;color:#F59E0B;line-height:1.5;">
+          Jev gives your code a value to branch on.<br>
+          LLMs give a human something to read.
+        </p>
+      </div>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">04 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 5: SPEED ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 5 of 10</span>
+  <div class="slide vs-border">
+    <span class="tag tag-vs">Speed</span>
+    <h2>Jev is <span class="vs">40-200x faster</span> than an LLM</h2>
+    <p style="margin-bottom:24px;">When your software needs to make 10,000 decisions per minute, milliseconds matter.</p>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;">
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:12px;color:#10B981;">Jev · System One</span>
+          <span class="mono" style="font-size:12px;color:#10B981;">70-500ms</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:8%;background:linear-gradient(90deg,#10B981,#059669);"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">Claude Haiku</span>
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">500ms-2s</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:25%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">GPT-4o</span>
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">1-5s</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:55%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">Claude Opus</span>
+          <span class="mono" style="font-size:12px;color:#8B5CF6;">5-30s</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:95%;background:linear-gradient(90deg,#8B5CF6,#7C3AED);"></div>
+        </div>
+      </div>
+
+      <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:6px;padding:14px 16px;margin-top:8px;">
+        <p style="font-size:13px;color:rgba(248,250,252,0.7);line-height:1.5;">
+          <span class="jev" style="font-weight:600;">For decisions</span>, Jev completes before the LLM finishes its first token. No streaming needed — the answer is the entire response.
+        </p>
+      </div>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">05 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 6: COST ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 6 of 10</span>
+  <div class="slide vs-border">
+    <span class="tag tag-vs">Cost</span>
+    <h2>10-35x cheaper <span class="vs">per decision</span></h2>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;">
+      <div class="stat-row">
+        <div class="stat-block" style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);">
+          <div class="stat-value jev">$0.42</div>
+          <div class="stat-label">Jev / M input tokens</div>
+          <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.3);margin-top:4px;">output tokens free</div>
+        </div>
+        <div class="stat-block" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);">
+          <div class="stat-value llm">$3-15</div>
+          <div class="stat-label">LLM / M input tokens</div>
+          <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.3);margin-top:4px;">+ output tokens billed</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(248,250,252,0.03);border:1px solid rgba(248,250,252,0.08);border-radius:8px;padding:18px;">
+        <div class="mono" style="font-size:12px;color:rgba(248,250,252,0.5);margin-bottom:12px;">Scenario: 1M patient triage decisions / month</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:13px;color:#10B981;">Jev</span>
+          <span class="mono" style="font-size:20px;color:#10B981;font-weight:700;">$420</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="mono" style="font-size:13px;color:#8B5CF6;">GPT-4o</span>
+          <span class="mono" style="font-size:20px;color:#8B5CF6;font-weight:700;">$5,000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span class="mono" style="font-size:13px;color:#8B5CF6;">Claude Opus</span>
+          <span class="mono" style="font-size:20px;color:#8B5CF6;font-weight:700;">$15,000</span>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:rgba(248,250,252,0.5);text-align:center;margin-top:4px;">
+        LLMs generate hundreds of output tokens you then parse.<br>
+        Jev returns 3 typed fields. No parsing. No wasted tokens.
+      </p>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">06 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 7: HALLUCINATIONS ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 7 of 10</span>
+  <div class="slide vs-border">
+    <span class="tag tag-vs">Reliability</span>
+    <h2>Zero hallucinations <span class="vs">by construction</span></h2>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:8px;padding:18px;">
+          <div class="mono" style="font-size:13px;color:#10B981;font-weight:500;margin-bottom:10px;">Jev output</div>
+          <p style="font-size:13px;line-height:1.5;margin-bottom:12px;">Returns only values from your defined schema. Can't invent new categories, can't produce invalid types.</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(16,185,129,0.1);border-radius:4px;color:#10B981;">choice: only your labels</div>
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(16,185,129,0.1);border-radius:4px;color:#10B981;">score: bounded range</div>
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(16,185,129,0.1);border-radius:4px;color:#10B981;">noul: 0.0 to 1.0</div>
+          </div>
+        </div>
+        <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:18px;">
+          <div class="mono" style="font-size:13px;color:#8B5CF6;font-weight:500;margin-bottom:10px;">LLM output</div>
+          <p style="font-size:13px;line-height:1.5;margin-bottom:12px;">Free-form text. Even with structured output mode, the values inside the JSON can be fabricated.</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(239,68,68,0.1);border-radius:4px;color:#EF4444;">can invent categories</div>
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(239,68,68,0.1);border-radius:4px;color:#EF4444;">can fabricate citations</div>
+            <div class="mono" style="font-size:11px;padding:6px 10px;background:rgba(239,68,68,0.1);border-radius:4px;color:#EF4444;">confident when wrong</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:6px;padding:12px 16px;">
+        <p style="font-size:13px;color:#F59E0B;line-height:1.5;">
+          In healthcare, a hallucinated diagnosis is dangerous.<br>
+          A typed score within a bounded range is auditable.
+        </p>
+      </div>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">07 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 8: WHEN TO USE JEV ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 8 of 10</span>
+  <div class="slide jev-border">
+    <span class="tag tag-jev">When to Use</span>
+    <h2>Use <span class="jev">Jev</span> when you need a decision, not a paragraph</h2>
+
+    <div class="use-list">
+      <div class="use-item" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.1);">
+        <span class="icon jev">&#x2192;</span>
+        <div>
+          <span class="text">Route support tickets to the right team</span>
+          <span class="output str-jev">choice: "billing" · 87%</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.1);">
+        <span class="icon jev">&#x2192;</span>
+        <div>
+          <span class="text">Score patient urgency for triage</span>
+          <span class="output str-jev">score: 3.0 / 3 · critical</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.1);">
+        <span class="icon jev">&#x2192;</span>
+        <div>
+          <span class="text">Gate LLM tool calls for safety</span>
+          <span class="output str-jev">noul: allow · 0.03 (blocked)</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.1);">
+        <span class="icon jev">&#x2192;</span>
+        <div>
+          <span class="text">Classify content for moderation</span>
+          <span class="output str-jev">choice: "safe" · 94%</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.1);">
+        <span class="icon jev">&#x2192;</span>
+        <div>
+          <span class="text">Route LLM requests by complexity</span>
+          <span class="output str-jev">choice: "haiku" · 78%</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">08 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 9: WHEN TO USE LLMs ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 9 of 10</span>
+  <div class="slide llm-border">
+    <span class="tag tag-llm">When to Use</span>
+    <h2>Use <span class="llm">LLMs</span> when you need generation, reasoning, or conversation</h2>
+
+    <div class="use-list">
+      <div class="use-item" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.1);">
+        <span class="icon llm">&#x2192;</span>
+        <div>
+          <span class="text">Generate clinical report summaries</span>
+          <span class="output str-llm">output: 500-word structured summary</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.1);">
+        <span class="icon llm">&#x2192;</span>
+        <div>
+          <span class="text">Multi-step diagnostic reasoning</span>
+          <span class="output str-llm">output: chain-of-thought analysis</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.1);">
+        <span class="icon llm">&#x2192;</span>
+        <div>
+          <span class="text">Patient-facing chatbot conversations</span>
+          <span class="output str-llm">output: empathetic, contextual dialog</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.1);">
+        <span class="icon llm">&#x2192;</span>
+        <div>
+          <span class="text">Write and debug code, build agents</span>
+          <span class="output str-llm">output: executable code + explanations</span>
+        </div>
+      </div>
+      <div class="use-item" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.1);">
+        <span class="icon llm">&#x2192;</span>
+        <div>
+          <span class="text">Synthesize research across documents</span>
+          <span class="output str-llm">output: narrative analysis with citations</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">09 / 10</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 10: THE SMART STACK ===== -->
+<div class="slide-wrapper">
+  <span class="slide-label">Slide 10 of 10</span>
+  <div class="slide split-border">
+    <span class="tag tag-vs">The Smart Stack</span>
+    <h2>Use <span class="jev">Jev</span> + <span class="llm">LLMs</span> together</h2>
+    <p style="margin-bottom:20px;">The best architectures use both. Jev handles the high-volume decisions. LLMs handle the generation.</p>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;">
+      <div class="stack-layer" style="background:rgba(248,250,252,0.04);border:1px solid rgba(248,250,252,0.08);">
+        <span class="layer-label" style="color:rgba(248,250,252,0.5);">Input</span>
+        <span class="layer-desc">Patient message, support ticket, document, event</span>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="stack-layer" style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);">
+        <span class="layer-label jev">Jev</span>
+        <span class="layer-desc">Route, score, gate — <span class="mono" style="font-size:11px;">70ms · $0.0001</span></span>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <div style="background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.1);border-radius:6px;padding:10px;text-align:center;">
+          <div class="mono" style="font-size:11px;color:#10B981;">Auto-resolve</div>
+          <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.35);margin-top:2px;">60% of volume</div>
+        </div>
+        <div style="background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.1);border-radius:6px;padding:10px;text-align:center;">
+          <div class="mono" style="font-size:11px;color:#8B5CF6;">LLM (fast)</div>
+          <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.35);margin-top:2px;">30% of volume</div>
+        </div>
+        <div style="background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.1);border-radius:6px;padding:10px;text-align:center;">
+          <div class="mono" style="font-size:11px;color:#8B5CF6;">LLM (frontier)</div>
+          <div class="mono" style="font-size:10px;color:rgba(248,250,252,0.35);margin-top:2px;">10% of volume</div>
+        </div>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="stack-layer" style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);">
+        <span class="layer-label vs">Result</span>
+        <span class="layer-desc">Faster responses, 80% lower cost, zero type errors</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px;">
+      <p style="font-size:14px;color:#F59E0B;font-weight:500;">Stop using a $15/M token model to answer yes or no.</p>
+    </div>
+
+    <span class="author">Vijay Pradeep · Senior AI Architect</span>
+    <span class="slide-counter">10 / 10</span>
+  </div>
+</div>

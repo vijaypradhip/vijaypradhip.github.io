@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI's Physical Footprint — Chips, Power and the Data-Center Pushback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #10B981 0%, rgba(16,185,129,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #34D399;
+    border: 1px solid rgba(16,185,129,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(16,185,129,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #34D399; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #34D399; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #6EE7B7; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(52,211,153,0.7); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4); color: #6EE7B7;
+  }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6EE7B7; letter-spacing: 0.5px;
+  }
+
+  /* ---- slide-specific additions ---- */
+  .flow { display: flex; align-items: stretch; gap: 4px; }
+  .flow .step { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; background: rgba(248,250,252,0.04); border: 1px solid rgba(248,250,252,0.1); }
+  .flow .step.hl { background: rgba(16,185,129,0.18); border-color: #10B981; }
+  .flow .step b { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #F8FAFC; display: block; margin-bottom: 2px; }
+  .flow .step span { font-family: 'DM Sans', sans-serif; font-size: 11px; color: rgba(248,250,252,0.55); line-height: 1.25; display: block; }
+  .flow .fa { align-self: center; font-family: 'IBM Plex Mono', monospace; color: rgba(52,211,153,0.8); font-size: 13px; }
+
+  .vs { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid rgba(248,250,252,0.1); border-radius: 8px; overflow: hidden; }
+  .vs th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 10px; color: rgba(248,250,252,0.5); background: rgba(248,250,252,0.04); }
+  .vs th.acc { color: #34D399; background: rgba(16,185,129,0.12); }
+  .vs td { font-family: 'DM Sans', sans-serif; font-size: 12.5px; line-height: 1.35; color: rgba(248,250,252,0.78); padding: 9px 10px; border-top: 1px solid rgba(248,250,252,0.07); vertical-align: top; }
+  .vs td.k { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12.5px; color: #F8FAFC; width: 84px; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; }
+  .check .n { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5); color: #6EE7B7; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .check h4 { font-size: 14px; margin-bottom: 2px; }
+  .check p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .bar-track { height: 22px; border-radius: 6px; background: rgba(248,250,252,0.07); overflow: hidden; display: flex; }
+  .bar-track i { display: block; height: 100%; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.45); line-height: 1.5; }
+  .stat { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #34D399; line-height: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI INFRASTRUCTURE · NOV 2026</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">AI's Physical Footprint —<br>Chips, Power and the<br>Data-Center Pushback</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        AI runs on silicon, electricity, cooling and land. As demand grows, the physical side is becoming a design constraint, and a local political issue.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Power</span> · <span class="kw">Agents</span> · <span class="kw">Efficiency</span> · <span class="kw">Pushback</span> · <span class="kw">Actions</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — PHYSICAL INDUSTRY ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE SHIFT</div>
+      <h2>AI Is a Physical Industry</h2>
+      <p style="margin-bottom: 14px;">Behind every model call is hardware in a building, on a grid, in a place. Software choices now come with a physical bill.</p>
+      <div class="row" style="flex-wrap: wrap; margin-bottom: 14px;">
+        <div class="card" style="flex: 1 1 45%;"><div class="lbl acc" style="margin-bottom: 4px;">01 Chips</div><p>Accelerators and CPUs, built and supplied in limited volume.</p></div>
+        <div class="card" style="flex: 1 1 45%;"><div class="lbl acc" style="margin-bottom: 4px;">02 Power</div><p>Electricity to run them, and a grid connection to deliver it.</p></div>
+      </div>
+      <div class="row" style="flex-wrap: wrap; margin-bottom: 14px;">
+        <div class="card" style="flex: 1 1 45%;"><div class="lbl acc" style="margin-bottom: 4px;">03 Cooling</div><p>Nearly all that power ends up as heat to remove.</p></div>
+        <div class="card" style="flex: 1 1 45%;"><div class="lbl acc" style="margin-bottom: 4px;">04 Land</div><p>Sites, permits and neighbors who get a say.</p></div>
+      </div>
+      <div class="card" style="margin-bottom: 14px;"><div class="lbl acc" style="margin-bottom: 4px;">05 Water</div><p>Many cooling designs draw on local water supplies.</p></div>
+      <div class="card accent">
+        <h4>Why architects care</h4>
+        <p>Model size, context length, retries and agent loops all turn into watts, dollars and capacity. Design choices have a physical cost.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — POWER ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">POWER</div>
+      <h2>Servers Built for AI Draw a Big Share</h2>
+      <p style="margin-bottom: 14px;">Gartner projects AI-optimized servers will account for about 31% of global data-center electricity in 2026 (as reported).</p>
+      <div class="card accent" style="margin-bottom: 14px;">
+        <div class="lbl acc" style="margin-bottom: 10px;">Share of data-center electricity · 2026 · PROJECTION</div>
+        <div class="bar-track" style="height: 30px;"><i style="width: 31%; background: #10B981;"></i><i style="width: 69%; background: rgba(248,250,252,0.14);"></i></div>
+        <div style="display: flex; margin-top: 8px;">
+          <div style="width: 31%;"><span class="stat" style="font-size: 26px;">~31%</span><div class="lbl acc" style="margin-top: 4px;">AI-optimized</div></div>
+          <div style="width: 69%; text-align: right;"><span class="stat" style="font-size: 26px; color: rgba(248,250,252,0.55);">~69%</span><div class="lbl" style="margin-top: 4px;">All other servers, cooling, etc.</div></div>
+        </div>
+        <p style="font-size: 11px; margin-top: 10px; color: rgba(248,250,252,0.45);"><span class="mono" style="color:#34D399;">PROJECTION</span> &nbsp;Gartner estimate, as reported. Not a measurement.</p>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Read it carefully</h4><p>A projected share of electricity, not a forecast of total demand or of any one operator's load.</p></div>
+        <div class="card"><h4>Why it matters</h4><p>When a single server class takes a large slice of a facility's power, grid access can limit growth as much as chips do.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — AGENTS & HARDWARE MIX ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">AGENTS · HARDWARE</div>
+      <h2>Agents Change the Hardware Mix</h2>
+      <p style="margin-bottom: 12px;">AMD says agentic workloads are shifting data-center CPU:GPU ratios from about 1:4 toward 1:1 (vendor claim).</p>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 8px;">CPU : GPU ratio · AMD says</div>
+        <svg viewBox="0 0 440 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chat-style serving shows one CPU block to four GPU blocks; agentic workloads show one CPU block to one GPU block">
+          <text x="0" y="14" fill="rgba(248,250,252,0.5)" font-family="IBM Plex Mono, monospace" font-size="11">TODAY ~1:4</text>
+          <g>
+            <rect x="0" y="22" width="50" height="40" rx="5" fill="rgba(16,185,129,0.35)" stroke="#10B981"/>
+            <text x="25" y="46" fill="#F8FAFC" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">CPU</text>
+            <rect x="62" y="22" width="50" height="40" rx="5" fill="rgba(248,250,252,0.08)" stroke="rgba(248,250,252,0.25)"/>
+            <rect x="118" y="22" width="50" height="40" rx="5" fill="rgba(248,250,252,0.08)" stroke="rgba(248,250,252,0.25)"/>
+            <rect x="174" y="22" width="50" height="40" rx="5" fill="rgba(248,250,252,0.08)" stroke="rgba(248,250,252,0.25)"/>
+            <rect x="230" y="22" width="50" height="40" rx="5" fill="rgba(248,250,252,0.08)" stroke="rgba(248,250,252,0.25)"/>
+            <g fill="rgba(248,250,252,0.6)" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">
+              <text x="87" y="46">GPU</text><text x="143" y="46">GPU</text><text x="199" y="46">GPU</text><text x="255" y="46">GPU</text>
+            </g>
+          </g>
+          <text x="0" y="92" fill="#34D399" font-family="IBM Plex Mono, monospace" font-size="11">AGENTIC ~1:1 (toward)</text>
+          <g>
+            <rect x="0" y="100" width="50" height="40" rx="5" fill="rgba(16,185,129,0.35)" stroke="#10B981"/>
+            <text x="25" y="124" fill="#F8FAFC" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">CPU</text>
+            <rect x="62" y="100" width="50" height="40" rx="5" fill="rgba(248,250,252,0.08)" stroke="rgba(248,250,252,0.25)"/>
+            <text x="87" y="124" fill="rgba(248,250,252,0.6)" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">GPU</text>
+          </g>
+          <text x="300" y="125" fill="rgba(248,250,252,0.5)" font-family="DM Sans, sans-serif" font-size="11">more CPU per GPU</text>
+        </svg>
+      </div>
+      <div class="lbl acc" style="margin-bottom: 6px;">Why: what an agent does per step</div>
+      <div class="flow" style="margin-bottom: 12px;">
+        <div class="step hl"><b>Model call</b><span>GPU</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Run tools</b><span>CPU</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Run code</b><span>CPU</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Orchestrate</b><span>CPU</span></div>
+      </div>
+      <div class="card accent"><h4>Takeaway</h4><p>Agents run tools, code and orchestration on CPUs, so capacity planning is not only a GPU question. Vendor claim, not an independent measurement.</p></div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — EFFICIENCY PER WATT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">EFFICIENCY PER WATT</div>
+      <h2>4-Bit Inference: More Work per Joule</h2>
+      <p style="margin-bottom: 12px;">NVIDIA says its Rubin platform offers 50 PFLOPS of NVFP4 inference, about 5x Blackwell (vendor peak figures).</p>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 10px;">NVFP4 inference, relative · NVIDIA says</div>
+        <div class="lbl" style="margin-bottom: 4px;">Blackwell</div>
+        <div class="bar-track" style="margin-bottom: 10px;"><i style="width: 20%; background: rgba(248,250,252,0.4);"></i></div>
+        <div class="lbl acc" style="margin-bottom: 4px;">Rubin · 50 PFLOPS NVFP4 (peak)</div>
+        <div class="bar-track"><i style="width: 100%; background: #10B981;"></i></div>
+        <p style="font-size: 11px; margin-top: 8px; color: rgba(248,250,252,0.45);"><span class="mono" style="color:#34D399;">VENDOR PEAK</span> &nbsp;Not a measured, real-world result.</p>
+      </div>
+      <div class="code-box" style="margin-bottom: 12px;">
+        <span class="com">// 4-bit floating point, same model</span><br>
+        <span class="kw">fewer bits</span> → less memory moved<br>
+        <span class="kw">less memory moved</span> → <span class="ok">more tokens per joule</span>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Peak is not delivered</h4><p>Real throughput depends on the model, batch size, memory bandwidth and software stack.</p></div>
+        <div class="card accent"><h4>The real metric</h4><p>Raw FLOPS is a headline. Useful work per joule, and per dollar, is what you pay for.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — LOCAL PUSHBACK ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">THE LOCAL PUSHBACK</div>
+      <h2>Communities Are Voting on Data Centers</h2>
+      <p style="margin-bottom: 12px;">As reported, on 3 Nov 2026 voters in ten US states decided 41 local data-center measures, nearly all toward restrictions.</p>
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="card accent" style="flex: 1;"><div class="stat" style="font-size: 34px;">41</div><p style="margin-top: 4px;">local measures decided across ten US states (reported)</p></div>
+        <div class="card accent" style="flex: 1;"><div class="stat" style="font-size: 34px;">25+</div><p style="margin-top: 4px;">projects cancelled over local opposition (one report)</p></div>
+      </div>
+      <div class="lbl acc" style="margin-bottom: 6px;">What residents raise</div>
+      <div class="col" style="gap: 8px; margin-bottom: 12px;">
+        <div class="card"><h4>Power prices</h4><p>Worry that big new loads push up local electricity bills.</p></div>
+        <div class="card"><h4>Water</h4><p>Cooling can compete with homes and farms for supply.</p></div>
+        <div class="card"><h4>Land and noise</h4><p>Large sites, constant hum and changed neighborhoods.</p></div>
+      </div>
+      <div class="note">As reported, Nov 2026 · counts come from press reports and may be revised.</div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — WHY IT MATTERS TO SOFTWARE TEAMS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">SOFTWARE TEAMS</div>
+      <h2>Why This Reaches Your Roadmap</h2>
+      <p style="margin-bottom: 12px;">Physical limits do not stay in the data center. Capacity constraints and regional limits can surface in your product as three things.</p>
+      <div class="flow" style="margin-bottom: 14px;">
+        <div class="step hl"><b>Quotas</b><span>rate and capacity caps</span></div>
+        <div class="fa">+</div>
+        <div class="step hl"><b>Price</b><span>changes to rates</span></div>
+        <div class="fa">+</div>
+        <div class="step hl"><b>Latency</b><span>farther or busier regions</span></div>
+      </div>
+      <div class="col" style="gap: 8px; margin-bottom: 12px;">
+        <div class="card"><h4>Regional limits</h4><p>Not every region can add capacity at the same pace, so supply may differ by location.</p></div>
+        <div class="card"><h4>Single points of failure</h4><p>One region and one model is a risk when either is capped or repriced.</p></div>
+      </div>
+      <div class="card accent">
+        <h4>Plan for it</h4>
+        <p>Build for multi-region and multi-model from the start: abstract the provider, keep a fallback model, and test failover before you need it.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — EFFICIENCY AS LICENSE TO OPERATE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">EFFICIENCY</div>
+      <h2>Efficiency Is a License to Operate</h2>
+      <p style="margin-bottom: 12px;">When power and public goodwill are scarce, doing the same work with fewer resources is a requirement, not a nice-to-have.</p>
+      <div class="col" style="gap: 8px; margin-bottom: 12px;">
+        <div class="card"><h4>Smaller models where possible</h4><p>Use the smallest model that meets the quality bar for each task.</p></div>
+        <div class="card"><h4>Caching and batching</h4><p>Reuse repeated work and group requests to keep hardware busy.</p></div>
+        <div class="card"><h4>Quantization</h4><p>Lower-precision weights cut memory and energy, with quality checked per task.</p></div>
+        <div class="card"><h4>Route easy tasks to cheap models</h4><p>Send simple requests to a small model, escalate only when needed.</p></div>
+      </div>
+      <div class="code-box">
+        <span class="com">// the number to track</span><br>
+        <span class="kw">energy / task</span> · <span class="kw">cost / task</span> → <span class="ok">per outcome, not per call</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — ARCHITECT'S CHECKLIST ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">CHECKLIST</div>
+      <h2>The Architect's Checklist</h2>
+      <p style="margin-bottom: 14px;">Five habits that make a system cheaper, greener and more resilient.</p>
+      <div class="col" style="gap: 9px;">
+        <div class="card check"><div class="n">1</div><div><h4>Track cost and energy per request</h4><p>Log both next to latency, so trade-offs are visible.</p></div></div>
+        <div class="card check"><div class="n">2</div><div><h4>Set carbon and cost budgets</h4><p>Give each feature a ceiling and alert when it drifts.</p></div></div>
+        <div class="card check"><div class="n">3</div><div><h4>Prefer efficient regions</h4><p>Where latency allows, choose regions with cleaner or less constrained power.</p></div></div>
+        <div class="card check"><div class="n">4</div><div><h4>Right-size models</h4><p>Match model size to task difficulty, and re-test as options change.</p></div></div>
+        <div class="card check"><div class="n">5</div><div><h4>Avoid wasteful agent loops</h4><p>Cap steps, retries and tool calls, and stop runs that are not converging.</p></div></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(16,185,129,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">Every token has a power bill.</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #34D399; margin-top: 8px;">Design like it.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Power · Efficiency · Resilience</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(16,185,129,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #34D399;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top: 22px;">Figures as reported · vendor claims marked · Nov 2026</div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

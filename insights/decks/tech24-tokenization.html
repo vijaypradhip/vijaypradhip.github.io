@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenization — The Hidden Layer That Shapes Cost, Speed and Quality</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 56px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 14px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.78);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(6,182,212,0.1);
+    color: #06B6D4;
+    margin-bottom: 12px;
+  }
+
+  .cyan { color: #06B6D4; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+  }
+  .diagram-box-accent {
+    background: rgba(6,182,212,0.14);
+    border: 1px solid rgba(6,182,212,0.45);
+    color: #06B6D4;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(6,182,212,0.6);
+    text-align: center;
+    padding: 1px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.2;
+  }
+  .sub { font-size: 11px; opacity: 0.65; }
+
+  .benefits { list-style: none; margin-top: 10px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 3px 0 3px 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .benefits b { color: #06B6D4; font-weight: 500; }
+
+  .when-to-use {
+    margin-top: auto;
+    padding: 10px 14px;
+    background: rgba(6,182,212,0.05);
+    border-left: 2px solid rgba(6,182,212,0.4);
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(248,250,252,0.7);
+  }
+  .when-to-use strong {
+    color: #06B6D4;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .panel {
+    background: rgba(248,250,252,0.03);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  /* Grid cells */
+  .cell {
+    border-radius: 5px;
+    height: 36px;
+    background: rgba(248,250,252,0.05);
+    border: 1px solid rgba(248,250,252,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: rgba(248,250,252,0.3);
+  }
+  .cell.on {
+    background: rgba(6,182,212,0.55);
+    border-color: #06B6D4;
+    color: #0B0F15;
+    font-weight: 500;
+  }
+
+  /* Table */
+  .matrix-table { width: 100%; border-collapse: collapse; font-family: 'DM Sans', sans-serif; }
+  .matrix-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #06B6D4;
+    padding: 6px 6px;
+    text-align: left;
+    border-bottom: 1px solid rgba(6,182,212,0.3);
+  }
+  .matrix-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(248,250,252,0.75);
+    border-bottom: 1px solid rgba(248,250,252,0.07);
+    vertical-align: top;
+  }
+  .matrix-table tr:last-child td { border-bottom: none; }
+  .matrix-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F8FAFC;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Token chips (content-specific additions) */
+  .chip {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #F8FAFC;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid;
+    white-space: pre;
+    line-height: 1.2;
+  }
+  .c1 { background: rgba(6,182,212,0.22); border-color: #06B6D4; }
+  .c2 { background: rgba(167,139,250,0.2); border-color: #A78BFA; }
+  .c3 { background: rgba(251,191,36,0.18); border-color: #FBBF24; }
+  .c4 { background: rgba(244,114,182,0.18); border-color: #F472B6; }
+  .c5 { background: rgba(52,211,153,0.18); border-color: #34D399; }
+  .c6 { background: rgba(96,165,250,0.2); border-color: #60A5FA; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); }
+  .barrow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .barrow .nm { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 64px; color: #F8FAFC; }
+  .barrow .tr { flex: 1; height: 14px; background: rgba(248,250,252,0.04); border-radius: 3px; }
+  .barrow .fl { height: 100%; border-radius: 3px; }
+  .barrow .vl { font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 52px; color: rgba(248,250,252,0.7); text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- 01 -->
+<div class="slide">
+  <svg width="540" height="675" style="position:absolute;top:0;left:0;opacity:0.16;" viewBox="0 0 540 675">
+    <g stroke="#06B6D4" stroke-width="1" fill="none">
+      <line x1="60" y1="120" x2="190" y2="120"/><line x1="190" y1="120" x2="320" y2="120"/><line x1="320" y1="120" x2="450" y2="120"/>
+    </g>
+    <g fill="#06B6D4">
+      <circle cx="60" cy="120" r="5"/><circle cx="190" cy="120" r="5" opacity="0.6"/><circle cx="320" cy="120" r="5"/><circle cx="450" cy="120" r="5" opacity="0.6"/>
+    </g>
+  </svg>
+  <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(6,182,212,0.1) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <span class="tag" style="margin-bottom:20px;">Deep Technical Breakdown</span>
+    <h1 style="font-size:32px;margin-bottom:20px;">Tokenization — <span class="cyan">The Hidden Layer That Shapes Cost, Speed and Quality</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);max-width:390px;margin-bottom:24px;">
+      Before a model reads a single word, your text is chopped into pieces. Those pieces decide what you pay and how well it works.
+    </p>
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="label">One sentence, split into tokens (illustrative)</div>
+      <div class="chips" style="margin-top:8px;">
+        <span class="chip c1">Token</span><span class="chip c2">ization</span><span class="chip c3"> shapes</span><span class="chip c4"> cost</span><span class="chip c5">,</span><span class="chip c6"> speed</span><span class="chip c1"> and</span><span class="chip c2"> quality</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">BPE</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Vocabulary</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Cost</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Latency</span><span class="mono" style="font-size:11px;color:rgba(6,182,212,0.8);background:rgba(6,182,212,0.06);padding:4px 8px;border-radius:4px;border:1px solid rgba(6,182,212,0.15);">Multilingual</span></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 02 -->
+<div class="slide">
+  <span class="tag">01 · The Basics</span>
+  <h2>What a Token Actually Is</h2>
+  <p style="margin-bottom:14px;">Models don't see characters or words. They see <span class="cyan">integer IDs</span> drawn from a fixed vocabulary.</p>
+
+  <div class="diagram-box" style="padding:10px;margin-bottom:4px;font-size:14px;color:#F8FAFC;">Tokenization matters</div>
+  <div class="diagram-arrow-down" style="margin-bottom:4px;">↓ split into tokens</div>
+
+  <div class="panel" style="margin-bottom:4px;">
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <span class="chip c1">Token</span><span class="chip c2">ization</span><span class="chip c3"> matters</span>
+    </div>
+  </div>
+  <div class="diagram-arrow-down" style="margin-bottom:4px;">↓ look up each piece in the vocabulary</div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Token IDs (illustrative values)</div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <div class="diagram-box diagram-box-accent" style="flex:1;">4421</div><div class="diagram-box diagram-box-accent" style="flex:1;">2065</div><div class="diagram-box diagram-box-accent" style="flex:1;">8830</div>
+    </div>
+  </div>
+
+  <ul class="benefits">
+    <li><b>Vocabulary:</b> a fixed table, typically tens of thousands of entries</li>
+    <li><b>Embedding:</b> each ID indexes a learned vector the model computes on</li>
+    <li><b>Output:</b> the model predicts the next token ID, then it is decoded back to text</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Key idea:</strong> the token is the model's unit of reading, writing, context and billing.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 03 -->
+<div class="slide">
+  <span class="tag">02 · Why Subwords</span>
+  <h2>Why Subwords Won</h2>
+  <p style="margin-bottom:14px;">Two extremes both fail. Subwords <span class="cyan">balance sequence length against vocabulary size</span>.</p>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <div class="panel" style="flex:1;padding:10px;">
+      <div class="label">Character</div>
+      <p style="font-size:12px;line-height:1.4;margin-bottom:8px;">Tiny vocab, but <span class="cyan">sequences get very long</span>.</p>
+      <div class="note">vocab: tiny</div>
+      <div class="note">length: longest</div>
+      <div class="note">unknowns: none</div>
+    </div>
+    <div class="panel" style="flex:1;padding:10px;">
+      <div class="label">Word</div>
+      <p style="font-size:12px;line-height:1.4;margin-bottom:8px;">Short sequences, but <span class="cyan">huge vocab</span> and unseen words become unknown.</p>
+      <div class="note">vocab: huge</div>
+      <div class="note">length: shortest</div>
+      <div class="note">unknowns: many</div>
+    </div>
+    <div class="panel" style="flex:1;padding:10px;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.35);">
+      <div class="label">Subword</div>
+      <p style="font-size:12px;line-height:1.4;margin-bottom:8px;">Common words stay whole. <span class="cyan">Rare words split</span> into known pieces.</p>
+      <div class="note">vocab: moderate</div>
+      <div class="note">length: moderate</div>
+      <div class="note">unknowns: rare</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Same word, three views (illustrative)</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+      <span class="note" style="width:70px;">character</span>
+      <div class="chips" style="gap:3px;"><span class="chip c1" style="padding:3px 5px;font-size:12px;">u</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">n</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">h</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">a</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">p</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">p</span><span class="chip c1" style="padding:3px 5px;font-size:12px;">y</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+      <span class="note" style="width:70px;">word</span>
+      <div class="chips"><span class="chip c3" style="padding:3px 8px;font-size:12px;">unhappy</span><span class="note">or [UNK] if unseen</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+      <span class="note" style="width:70px;">subword</span>
+      <div class="chips"><span class="chip c2" style="padding:3px 8px;font-size:12px;">un</span><span class="chip c5" style="padding:3px 8px;font-size:12px;">happy</span></div>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Result:</strong> a vocabulary that is manageable, with sequences that are short enough to afford.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 04 -->
+<div class="slide">
+  <span class="tag">03 · BPE</span>
+  <h2>Byte Pair Encoding, Step by Step</h2>
+  <p style="margin-bottom:12px;">Start from characters (or bytes). Repeatedly <span class="cyan">merge the most frequent adjacent pair</span>. Each merge adds one vocabulary entry.</p>
+
+  <div class="panel" style="margin-bottom:10px;">
+    <div class="label">Toy corpus (word × count)</div>
+    <div class="mono" style="font-size:12px;color:#F8FAFC;line-height:1.7;">hug ×10 · pug ×5 · pun ×12 · bun ×4 · hugs ×5</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="mono cyan" style="font-size:12px;width:52px;">Merge 1</span>
+      <div class="diagram-box" style="padding:5px 10px;">u + g</div><span class="mono cyan">→</span><div class="diagram-box diagram-box-accent" style="padding:5px 10px;">ug</div><span class="note">seen 20×</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="mono cyan" style="font-size:12px;width:52px;">Merge 2</span>
+      <div class="diagram-box" style="padding:5px 10px;">u + n</div><span class="mono cyan">→</span><div class="diagram-box diagram-box-accent" style="padding:5px 10px;">un</div><span class="note">seen 16×</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="mono cyan" style="font-size:12px;width:52px;">Merge 3</span>
+      <div class="diagram-box" style="padding:5px 10px;">h + ug</div><span class="mono cyan">→</span><div class="diagram-box diagram-box-accent" style="padding:5px 10px;">hug</div><span class="note">seen 15×</span>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Vocabulary grows</div>
+    <div class="mono" style="font-size:12px;color:rgba(248,250,252,0.7);line-height:1.6;">base: b g h n p s u<br><span class="cyan">+ ug, un, hug</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Training vs use:</strong> merges are learned once from a corpus. At run time the same merge list is replayed in order on new text.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 05 -->
+<div class="slide">
+  <span class="tag">04 · Other Schemes</span>
+  <h2>Other Tokenization Schemes</h2>
+  <p style="margin-bottom:12px;">Same goal, different way of choosing the pieces.</p>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;padding:9px 11px;"><div class="cyan" style="font-size:12px;margin-bottom:3px;">WordPiece</div><div style="font-family:'DM Sans',sans-serif;font-size:12px;color:rgba(248,250,252,0.75);line-height:1.4;">Merges chosen by likelihood gain. Continuation pieces carry a ## prefix. Used by BERT.</div></div>
+    <div class="diagram-box" style="text-align:left;padding:9px 11px;"><div class="cyan" style="font-size:12px;margin-bottom:3px;">Unigram (SentencePiece)</div><div style="font-family:'DM Sans',sans-serif;font-size:12px;color:rgba(248,250,252,0.75);line-height:1.4;">Starts with a big candidate set and prunes it by probability. SentencePiece works on raw text, no pre-splitting.</div></div>
+    <div class="diagram-box diagram-box-accent" style="text-align:left;padding:9px 11px;"><div style="font-size:12px;margin-bottom:3px;">Byte-level BPE</div><div style="font-family:'DM Sans',sans-serif;font-size:12px;color:rgba(248,250,252,0.8);line-height:1.4;">Base alphabet is the 256 bytes, so any text can be encoded. <b style="font-weight:500;">No unknown tokens.</b> Used by GPT-2 onward.</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Typical vocabulary sizes (approximate)</div>
+    <div class="barrow"><span class="nm" style="width:74px;">BERT</span><div class="tr"><div class="fl" style="width:15%;background:rgba(6,182,212,0.5);"></div></div><span class="vl">~30K</span></div>
+    <div class="barrow"><span class="nm" style="width:74px;">GPT-2</span><div class="tr"><div class="fl" style="width:25%;background:rgba(6,182,212,0.6);"></div></div><span class="vl">~50K</span></div>
+    <div class="barrow"><span class="nm" style="width:74px;">Llama 3</span><div class="tr"><div class="fl" style="width:64%;background:rgba(6,182,212,0.8);"></div></div><span class="vl">~128K</span></div>
+    <div class="barrow"><span class="nm" style="width:74px;">Recent GPT</span><div class="tr"><div class="fl" style="width:100%;background:#06B6D4;"></div></div><span class="vl">~200K</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Trend:</strong> vocabularies have grown over time, giving better coverage of code and many languages.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 06 -->
+<div class="slide">
+  <span class="tag">05 · Cost &amp; Latency</span>
+  <h2>Tokens = Money and Latency</h2>
+  <p style="margin-bottom:12px;">Everything you pay for or wait on is counted in <span class="cyan">tokens</span>, not words.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Where tokens are counted</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+      <div class="diagram-box" style="flex:1;padding:8px 4px;">Input<br><span class="sub">prompt tokens</span></div><span class="mono cyan">→</span><div class="diagram-box diagram-box-accent" style="flex:1;padding:8px 4px;">Model<br><span class="sub">context window</span></div><span class="mono cyan">→</span><div class="diagram-box" style="flex:1;padding:8px 4px;">Output<br><span class="sub">one at a time</span></div>
+    </div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Billing:</b> APIs charge per token, usually with separate input and output rates</li>
+    <li><b>Context limits:</b> the window is measured in tokens, prompt plus response</li>
+    <li><b>Latency:</b> output tokens are generated sequentially, so longer answers take longer</li>
+  </ul>
+
+  <div class="panel" style="margin-bottom:12px;text-align:center;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#06B6D4;">~4 characters ≈ 1 token</div>
+    <div class="note" style="margin-top:2px;">rule of thumb for English text · approximate, varies by tokenizer</div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Back-of-envelope:</strong> cost ≈ input tokens × input rate + output tokens × output rate.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 07 -->
+<div class="slide">
+  <span class="tag">06 · Multilingual</span>
+  <h2>The Multilingual Tax</h2>
+  <p style="margin-bottom:12px;">The same sentence can need <span class="cyan">several times more tokens</span> in many non-English languages and scripts.</p>
+
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="label">Tokens for the same sentence · ILLUSTRATIVE</div>
+    <div class="barrow"><span class="nm">English</span><div class="tr"><div class="fl" style="width:20%;background:#06B6D4;"></div></div><span class="vl">1×</span></div>
+    <div class="barrow"><span class="nm">Hindi</span><div class="tr"><div class="fl" style="width:60%;background:rgba(6,182,212,0.7);"></div></div><span class="vl">~3×</span></div>
+    <div class="barrow"><span class="nm">Telugu</span><div class="tr"><div class="fl" style="width:100%;background:rgba(6,182,212,0.5);"></div></div><span class="vl">~5×</span></div>
+    <div class="note" style="margin-top:10px;">Ratios are made up to show the shape. Real values depend on the tokenizer and the text.</div>
+  </div>
+
+  <ul class="benefits" style="margin-top:0;margin-bottom:12px;">
+    <li><b>Higher cost:</b> more tokens for the same meaning means a bigger bill</li>
+    <li><b>Less usable context:</b> the window fills up sooner</li>
+    <li><b>Slower:</b> more tokens to read and to generate</li>
+    <li><b>Why:</b> vocabularies are learned mostly from text where English dominates</li>
+  </ul>
+
+  <div class="when-to-use">
+    <strong>Takeaway:</strong> two users sending the same request can cost very different amounts.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 08 -->
+<div class="slide">
+  <span class="tag">07 · Quirks</span>
+  <h2>Tokenizer Quirks</h2>
+  <p style="margin-bottom:12px;">Many odd model failures trace back to <span class="cyan">how the text was chopped</span>.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+    <div class="panel" style="padding:10px;">
+      <div class="label">Letter counting</div>
+      <div class="chips" style="margin:4px 0 6px;"><span class="chip c1" style="font-size:12px;">straw</span><span class="chip c2" style="font-size:12px;">berry</span></div>
+      <p style="font-size:12px;line-height:1.4;">Model sees chunks, not letters. Counting the r's in "strawberry" is hard. Split is illustrative.</p>
+    </div>
+    <div class="panel" style="padding:10px;">
+      <div class="label">Numbers</div>
+      <div class="chips" style="margin:4px 0 6px;"><span class="chip c3" style="font-size:12px;">123</span><span class="chip c4" style="font-size:12px;">45</span></div>
+      <p style="font-size:12px;line-height:1.4;">Digits get grouped into chunks, which can make arithmetic awkward. Split is illustrative.</p>
+    </div>
+    <div class="panel" style="padding:10px;">
+      <div class="label">Leading spaces</div>
+      <div class="chips" style="margin:4px 0 6px;"><span class="chip c5" style="font-size:12px;">hello</span><span class="chip c6" style="font-size:12px;"> hello</span></div>
+      <p style="font-size:12px;line-height:1.4;">"hello" and " hello" are usually different tokens with different IDs.</p>
+    </div>
+    <div class="panel" style="padding:10px;">
+      <div class="label">Code &amp; whitespace</div>
+      <div class="chips" style="margin:4px 0 6px;"><span class="chip c1" style="font-size:12px;">    </span><span class="chip c2" style="font-size:12px;">    </span><span class="chip c3" style="font-size:12px;">x</span></div>
+      <p style="font-size:12px;line-height:1.4;">Deep indentation and long identifiers can burn many tokens. Efficiency varies by tokenizer.</p>
+    </div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Remember:</strong> the model never sees your characters. It sees the token IDs your tokenizer produced.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 09 -->
+<div class="slide">
+  <span class="tag">08 · Practical Tips</span>
+  <h2>Practical Tips</h2>
+  <p style="margin-bottom:12px;">Small habits that keep <span class="cyan">cost and latency</span> under control.</p>
+
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">01</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Measure with the real tokenizer.</b> Word counts are a poor proxy.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">02</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Trim prompts.</b> Drop repeated boilerplate and unused context.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">03</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Prefer compact formats.</b> Test whether terse structures cost fewer tokens than verbose ones.</span></div>
+    <div class="diagram-box" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span class="cyan" style="font-size:12px;">04</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.8);line-height:1.4;"><b style="font-weight:500;color:#F8FAFC;">Budget for non-English users.</b> Expect more tokens per message.</span></div>
+    <div class="diagram-box diagram-box-accent" style="text-align:left;display:flex;gap:10px;align-items:flex-start;padding:9px 11px;"><span style="font-size:12px;">05</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:rgba(248,250,252,0.85);line-height:1.4;"><b style="font-weight:500;">Never mix tokenizers.</b> Use the model's own tokenizer in your cost estimator.</span></div>
+  </div>
+
+  <div class="when-to-use">
+    <strong>Habit:</strong> count tokens before you ship a prompt, the way you check a query plan before you ship a query.
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- 10 -->
+<div class="slide">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 70%);"></div>
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <div style="margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+      <span class="mono" style="font-size:11px;color:#06B6D4;letter-spacing:1px;text-transform:uppercase;">Tokenization Deep Dive</span>
+      <div style="width:40px;height:1px;background:rgba(6,182,212,0.3);"></div>
+    </div>
+    <h1 style="font-size:28px;margin-bottom:24px;line-height:1.3;">You don't pay per word.<br><span class="cyan">You pay per token.</span></h1>
+    <p style="font-size:14px;color:rgba(248,250,252,0.6);margin-bottom:28px;max-width:360px;line-height:1.6;">
+      Have you ever been surprised by a token count? Tell me in the comments.
+    </p>
+    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:10px;padding:20px 28px;max-width:380px;">
+      <p style="font-size:15px;color:#F8FAFC;font-weight:500;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;">Follow for more deep technical breakdowns</p>
+      <p style="font-size:12px;color:rgba(248,250,252,0.55);font-family:'IBM Plex Mono',monospace;">Architecture, training, and systems, explained from first principles.</p>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

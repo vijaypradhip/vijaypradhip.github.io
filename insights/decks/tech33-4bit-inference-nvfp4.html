@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The 4-Bit Era — NVFP4 and Low-Precision Inference</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 44px;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .slide-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 40px 16px;
+  }
+  .slide-footer::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, #F59E0B 40%, transparent 100%);
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  .slide-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .author {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.3px;
+  }
+  .slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.35);
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.12;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: #F59E0B;
+    margin-bottom: 14px;
+  }
+
+  .amber { color: #F59E0B; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* Diagram elements */
+  .diagram-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.85);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .diagram-box-accent {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #F59E0B;
+  }
+  .diagram-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: rgba(245,158,11,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diagram-arrow-down {
+    font-size: 14px;
+    color: rgba(245,158,11,0.45);
+    text-align: center;
+    padding: 2px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Benefits list */
+  .benefits { list-style: none; margin-top: 12px; }
+  .benefits li {
+    font-size: 13px;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .benefits li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== Slide 1: Title ===== */
+  .slide-title {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 85% 12%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(245,158,11,0.08) 0%, transparent 40%),
+      #0B0F15;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 18px;
+  }
+  .title-main {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+  .title-sub {
+    font-size: 15px;
+    color: rgba(248,250,252,0.6);
+    max-width: 420px;
+    margin-bottom: 34px;
+  }
+  .title-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 10px;
+  }
+  .title-stat {
+    border-left: 2px solid #F59E0B;
+    padding-left: 10px;
+  }
+  .title-stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #F8FAFC;
+  }
+  .title-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Meter rows */
+  .meter-row { margin-bottom: 14px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(248,250,252,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B45309, #F59E0B);
+    border-radius: 4px;
+  }
+
+  /* CTA slide */
+  .slide-cta {
+    justify-content: center;
+    align-items: flex-start;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,158,11,0.14) 0%, transparent 45%),
+      #0B0F15;
+  }
+  .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    color: #F8FAFC;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+  .cta-quote .amber { color: #F59E0B; }
+  .cta-divider {
+    width: 60px;
+    height: 3px;
+    background: #F59E0B;
+    margin-bottom: 26px;
+  }
+  .cta-list li { margin-bottom: 8px; }
+  .follow-box {
+    margin-top: 30px;
+    border: 1px solid rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.06);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .follow-box p { color: #F8FAFC; font-size: 13px; margin-bottom: 4px; }
+  .follow-box .mono { color: #F59E0B; font-size: 11px; }
+
+  /* Two-column layout helper */
+  .cols {
+    display: flex;
+    gap: 16px;
+  }
+  .col { flex: 1; }
+
+  .num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.4);
+    color: #F59E0B;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-text p { font-size: 12.5px; margin-top: 2px; }
+  .step-text .step-title { color: #F8FAFC; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+  /* ===== Shared additions ===== */
+  .fcol { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .flabel { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.55); white-space: nowrap; }
+  .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.5); line-height: 1.5; }
+  .formula { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F8FAFC; text-align: center; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: 8px; padding: 11px 8px; }
+  .formula .amber { color: #F59E0B; }
+  .panel { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; padding: 10px 12px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #F59E0B; margin-bottom: 5px; }
+  .panel p { font-size: 12.5px; line-height: 1.45; }
+  .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .stack .diagram-box { white-space: normal; padding: 7px 8px; font-size: 11px; }
+  .stack .diagram-arrow-down { font-size: 12px; padding: 1px 0; }
+  .pipe { display: flex; align-items: center; justify-content: space-between; }
+  .pipe .diagram-box { white-space: normal; padding: 8px 4px; font-size: 11px; line-height: 1.35; width: 78px; }
+  .pipe .diagram-arrow { font-size: 14px; width: 14px; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-item { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(248,250,252,0.07); align-items: flex-start; }
+  .row-item:last-child { border-bottom: none; }
+  .row-key { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: #F59E0B; width: 92px; flex-shrink: 0; padding-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .row-item p { font-size: 13px; line-height: 1.45; }
+  .row-item b { color: #F8FAFC; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #F59E0B; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 4px; padding: 3px 8px; }
+
+  /* ===== 4-bit additions ===== */
+  .bitrow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bitlabel { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; color: #F8FAFC; width: 48px; flex-shrink: 0; }
+  .bits { display: flex; gap: 3px; }
+  .bits i { display: block; width: 19px; height: 24px; border-radius: 3px; background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.45); }
+  .bits.hot i { background: #F59E0B; border-color: #F59E0B; }
+  .bitnum { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.6); margin-left: 4px; white-space: nowrap; }
+  .blk { display: flex; gap: 2px; justify-content: center; }
+  .blk i { display: block; width: 24px; height: 26px; border-radius: 3px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); }
+  .bigstat { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; color: #F59E0B; line-height: 1.05; }
+  .bigstat small { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SLIDE 1 — TITLE ===================== -->
+<div class="slide slide-title">
+  <div class="tag" style="margin-bottom:18px;">AI OPTIMIZATION · NOV 2026</div>
+  <h1 class="title-main" style="font-size:46px;">The 4-Bit Era</h1>
+  <p class="title-sub">How <span class="amber mono">NVFP4</span> and low-precision inference are changing AI costs.</p>
+  <svg viewBox="0 0 440 112" width="440" height="112" style="margin-bottom:22px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="22" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">FP16</text>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="50" y="8" width="19" height="22" rx="3"/><rect x="72" y="8" width="19" height="22" rx="3"/><rect x="94" y="8" width="19" height="22" rx="3"/><rect x="116" y="8" width="19" height="22" rx="3"/>
+      <rect x="138" y="8" width="19" height="22" rx="3"/><rect x="160" y="8" width="19" height="22" rx="3"/><rect x="182" y="8" width="19" height="22" rx="3"/><rect x="204" y="8" width="19" height="22" rx="3"/>
+      <rect x="226" y="8" width="19" height="22" rx="3"/><rect x="248" y="8" width="19" height="22" rx="3"/><rect x="270" y="8" width="19" height="22" rx="3"/><rect x="292" y="8" width="19" height="22" rx="3"/>
+      <rect x="314" y="8" width="19" height="22" rx="3"/><rect x="336" y="8" width="19" height="22" rx="3"/><rect x="358" y="8" width="19" height="22" rx="3"/><rect x="380" y="8" width="19" height="22" rx="3"/>
+    </g>
+    <text x="0" y="60" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">FP8</text>
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="50" y="46" width="19" height="22" rx="3"/><rect x="72" y="46" width="19" height="22" rx="3"/><rect x="94" y="46" width="19" height="22" rx="3"/><rect x="116" y="46" width="19" height="22" rx="3"/>
+      <rect x="138" y="46" width="19" height="22" rx="3"/><rect x="160" y="46" width="19" height="22" rx="3"/><rect x="182" y="46" width="19" height="22" rx="3"/><rect x="204" y="46" width="19" height="22" rx="3"/>
+    </g>
+    <text x="0" y="98" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">FP4</text>
+    <g fill="#F59E0B" stroke="#F59E0B">
+      <rect x="50" y="84" width="19" height="22" rx="3"/><rect x="72" y="84" width="19" height="22" rx="3"/><rect x="94" y="84" width="19" height="22" rx="3"/><rect x="116" y="84" width="19" height="22" rx="3"/>
+    </g>
+    <text x="150" y="100" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.6)">bits per value</text>
+  </svg>
+  <div class="title-stats">
+    <div class="title-stat"><div class="title-stat-num">16 → 4</div><div class="title-stat-label">Bits per weight</div></div>
+    <div class="title-stat"><div class="title-stat-num">Less</div><div class="title-stat-label">Memory traffic</div></div>
+    <div class="title-stat"><div class="title-stat-num">Test</div><div class="title-stat-label">Before you ship</div></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">01 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 2 — WHY PRECISION MATTERS ===================== -->
+<div class="slide">
+  <div class="tag">Why Precision Matters</div>
+  <h2>Fewer Bits Per Weight, Less Memory Traffic</h2>
+  <p style="margin-bottom:16px;">LLM inference is often <b style="color:#F8FAFC;font-weight:500;">memory-bandwidth-bound</b>: the GPU spends much of its time waiting for weights to arrive. Smaller numbers mean fewer bytes to move.</p>
+  <div class="bitrow"><div class="bitlabel">FP16</div><div class="bits"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="bitrow"><div class="bitlabel">FP8</div><div class="bits"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bitnum">half of FP16</div></div>
+  <div class="bitrow"><div class="bitlabel amber">FP4</div><div class="bits hot"><i></i><i></i><i></i><i></i></div><div class="bitnum">a quarter of FP16</div></div>
+  <p class="note" style="margin:2px 0 14px;">Each square = 1 bit of one stored value</p>
+  <div class="row-item"><div class="row-key">Memory</div><p>Weights take <b>fewer bytes</b>, so more of the model fits on each accelerator.</p></div>
+  <div class="row-item"><div class="row-key">Bandwidth</div><p>Fewer bytes per token step means <b>less data to stream</b> from memory.</p></div>
+  <div class="row-item"><div class="row-key">Cost</div><p>If a workload is bandwidth-bound, <b>cost per request</b> can fall. Gains depend on kernels and hardware.</p></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">02 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3 — INT4 VS FP4 ===================== -->
+<div class="slide">
+  <div class="tag">INT4 vs FP4</div>
+  <h2>Same 4 Bits, Different Spacing</h2>
+  <p style="margin-bottom:12px;">INT4 spaces its values <b style="color:#F8FAFC;font-weight:500;">evenly</b>. FP4 (E2M1) spends bits on an exponent, so values bunch up near zero and spread out further away: a <b style="color:#F8FAFC;font-weight:500;">wider dynamic range</b>.</p>
+  <svg viewBox="0 0 460 190" width="460" height="190" style="display:block;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="14" font-family="IBM Plex Mono" font-size="11" fill="#F8FAFC">INT4: evenly spaced</text>
+    <line x1="10" y1="52" x2="450" y2="52" stroke="rgba(248,250,252,0.3)" stroke-width="1.5"/>
+    <g fill="rgba(248,250,252,0.85)">
+      <circle cx="10" cy="52" r="5"/><circle cx="73" cy="52" r="5"/><circle cx="136" cy="52" r="5"/><circle cx="199" cy="52" r="5"/>
+      <circle cx="262" cy="52" r="5"/><circle cx="325" cy="52" r="5"/><circle cx="388" cy="52" r="5"/><circle cx="450" cy="52" r="5"/>
+    </g>
+    <text x="0" y="78" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">equal steps: same gap everywhere</text>
+    <text x="0" y="112" font-family="IBM Plex Mono" font-size="11" fill="#F59E0B">FP4 (E2M1): dense near zero, sparse far out</text>
+    <line x1="10" y1="148" x2="450" y2="148" stroke="rgba(248,250,252,0.3)" stroke-width="1.5"/>
+    <g fill="#F59E0B">
+      <circle cx="10" cy="148" r="5"/><circle cx="45" cy="148" r="5"/><circle cx="80" cy="148" r="5"/><circle cx="115" cy="148" r="5"/>
+      <circle cx="150" cy="148" r="5"/><circle cx="220" cy="148" r="5"/><circle cx="290" cy="148" r="5"/><circle cx="430" cy="148" r="5"/>
+    </g>
+    <text x="0" y="176" font-family="IBM Plex Mono" font-size="11" fill="rgba(248,250,252,0.5)">0 →  larger magnitudes (conceptual)</text>
+  </svg>
+  <p class="note" style="margin-bottom:12px;">Conceptual sketch, positive half only. Real formats apply scale factors.</p>
+  <div class="cols">
+    <div class="col panel"><div class="panel-title" style="text-transform:none;">INT4</div><p>Uniform grid. Simple, but <b style="color:#F8FAFC;font-weight:500;">large outliers</b> force a coarse step size.</p></div>
+    <div class="col panel"><div class="panel-title" style="text-transform:none;">FP4</div><p>Finer near zero, reach further out. <b style="color:#F8FAFC;font-weight:500;">Better fit</b> for bell-shaped weights.</p></div>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">03 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4 — BLOCK SCALING ===================== -->
+<div class="slide">
+  <div class="tag">Block Scaling</div>
+  <h2>Small Blocks, Shared Scales</h2>
+  <p style="margin-bottom:14px;">Four bits alone are too coarse. NVFP4 groups values into <b style="color:#F8FAFC;font-weight:500;">small blocks that share a scale factor</b>, plus a higher-level scale on top. This is what helps keep accuracy at 4 bits.</p>
+  <div class="stack" style="margin-bottom:6px;">
+    <div class="diagram-box">Higher-level scale (whole tensor)</div>
+    <div class="diagram-arrow-down">↓</div>
+    <div class="diagram-box diagram-box-accent">Block scale: FP8, one per 16 values</div>
+    <div class="diagram-arrow-down">↓</div>
+    <div class="blk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <p class="note" style="text-align:center;margin-bottom:14px;">16 four-bit values share one block scale</p>
+  <div class="formula" style="font-size:12px;margin-bottom:12px;">real value ≈ <span class="amber">4-bit value</span> × block scale × tensor scale</div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Local</div><p>Each block adapts to <b>its own range</b>, so one big value does not ruin the rest.</p></div>
+  <div class="row-item" style="padding:7px 0;"><div class="row-key">Overhead</div><p>Scales add <b>a little storage</b>, far less than the savings from 4-bit values.</p></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">04 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5 — ECOSYSTEM ===================== -->
+<div class="slide">
+  <div class="tag">Ecosystem</div>
+  <h2>The Software Stack Is Ready</h2>
+  <p style="margin-bottom:14px;">NVIDIA says the popular inference engines already run NVFP4 models, and ready-made checkpoints are published on Hugging Face.</p>
+  <div class="pipe" style="margin-bottom:14px;">
+    <div class="diagram-box" style="width:112px;">NVFP4<br><span class="note">checkpoint</span></div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box diagram-box-accent" style="width:112px;">Inference<br>engine</div>
+    <div class="diagram-arrow">→</div>
+    <div class="diagram-box" style="width:112px;">Served<br><span class="note">endpoint</span></div>
+  </div>
+  <div class="panel-title">Engines NVIDIA says run NVFP4</div>
+  <div class="chips" style="margin-bottom:16px;"><span class="chip">TensorRT-LLM</span><span class="chip">vLLM</span><span class="chip">SGLang</span></div>
+  <div class="panel-title">Where to find models</div>
+  <div class="chips" style="margin-bottom:16px;"><span class="chip">NVFP4 checkpoints on Hugging Face</span></div>
+  <div class="panel">
+    <div class="panel-title">Practical check</div>
+    <p>Support depends on <b style="color:#F8FAFC;font-weight:500;">engine version, model and GPU</b>. Confirm your exact combination before planning capacity.</p>
+  </div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">05 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6 — HARDWARE ROADMAP ===================== -->
+<div class="slide">
+  <div class="tag">Hardware Roadmap</div>
+  <h2>Rubin: Built for 4-Bit</h2>
+  <p style="margin-bottom:14px;">NVIDIA says its Rubin generation offers the following NVFP4 compute.</p>
+  <div class="meter-row" style="margin-bottom:16px;">
+    <div class="meter-top"><span>Blackwell · NVFP4 inference</span><span>1x baseline</span></div>
+    <div class="meter-track" style="height:14px;"><div class="meter-fill" style="width:20%;"></div></div>
+  </div>
+  <div class="meter-row" style="margin-bottom:18px;">
+    <div class="meter-top"><span class="amber">Rubin · NVFP4 inference</span><span class="amber">50 PFLOPS (5x)</span></div>
+    <div class="meter-track" style="height:14px;"><div class="meter-fill" style="width:100%;"></div></div>
+  </div>
+  <div class="card-grid" style="margin-bottom:14px;">
+    <div class="panel"><div class="panel-title">Inference</div><div class="bigstat" style="font-size:32px;">50<small> PFLOPS</small></div><p>NVFP4, 5x Blackwell per NVIDIA</p></div>
+    <div class="panel"><div class="panel-title">Training</div><div class="bigstat" style="font-size:32px;">35<small> PFLOPS</small></div><p>NVFP4 training per NVIDIA</p></div>
+  </div>
+  <div class="formula" style="font-size:12px;margin-bottom:10px;">Vendor peak figures, <span class="amber">not measured workloads</span></div>
+  <p class="note">As reported, Nov 2026 · vendor claims marked</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">06 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7 — REAL-WORLD SIGNAL ===================== -->
+<div class="slide">
+  <div class="tag">Real-World Signal</div>
+  <h2>Two Data Points Worth Noting</h2>
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="panel-title">Speedup (vendor blog)</div>
+    <div class="bigstat">up to 6.3x</div>
+    <p style="margin-top:4px;">Black Forest Labs reported this speedup for <b style="color:#F8FAFC;font-weight:500;">FLUX.2 on one B200</b>, using NVFP4 <b style="color:#F8FAFC;font-weight:500;">plus other optimizations</b>. It is not from 4-bit alone.</p>
+  </div>
+  <div class="panel" style="margin-bottom:12px;">
+    <div class="panel-title">Scale (reported)</div>
+    <div class="bigstat">~700 GB</div>
+    <p style="margin-top:4px;">Even in NVFP4, the open-weight <b style="color:#F8FAFC;font-weight:500;">Muse Spark Open</b> (~816B total, ~42B active parameters, MoE) reportedly needs roughly 700 GB of accelerator memory.</p>
+  </div>
+  <div class="formula" style="font-size:12px;margin-bottom:10px;">4-bit helps a lot, giant models are <span class="amber">still giant</span></div>
+  <p class="note">As reported, Nov 2026 · vendor claims marked</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">07 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8 — WHERE 4-BIT CAN HURT ===================== -->
+<div class="slide">
+  <div class="tag">Reality Check</div>
+  <h2>Where 4-Bit Can Hurt</h2>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Outliers</div><p>A few extreme activations or weights can be <b>poorly represented</b> at 4 bits.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Long reasoning</div><p>Small errors can <b>compound</b> across long chains of generated steps.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Math and code</div><p>Tasks with exact answers are <b>less forgiving</b> of numeric noise.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Small models</div><p>Fewer parameters, less redundancy: they may <b>lose more</b> from quantization.</p></div>
+  <div class="row-item" style="padding:8px 0;"><div class="row-key" style="width:104px;">Mixed precision</div><p>Keep <b>sensitive layers at higher precision</b> and quantize the rest.</p></div>
+  <div class="formula" style="margin-top:12px;font-size:12px;">Always evaluate on <span class="amber">your own tasks</span></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">08 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9 — ROLLOUT PLAYBOOK ===================== -->
+<div class="slide">
+  <div class="tag">Rollout Playbook</div>
+  <h2>Adopt 4-Bit Without Surprises</h2>
+  <div class="step-row"><span class="num-badge">1</span><div class="step-text"><div class="step-title">Baseline</div><p>Measure your current FP8 or BF16 quality, latency and cost.</p></div></div>
+  <div class="step-row"><span class="num-badge">2</span><div class="step-text"><div class="step-title">Quantize</div><p>Produce the 4-bit model, keeping sensitive layers higher if needed.</p></div></div>
+  <div class="step-row"><span class="num-badge">3</span><div class="step-text"><div class="step-title">Run your eval set</div><p>Use real prompts from your workload, not just public benchmarks.</p></div></div>
+  <div class="step-row"><span class="num-badge">4</span><div class="step-text"><div class="step-title">Compare</div><p>Quality, latency and cost per request, side by side with the baseline.</p></div></div>
+  <div class="step-row"><span class="num-badge">5</span><div class="step-text"><div class="step-title">Canary deploy</div><p>Send a small share of live traffic and keep a fast rollback.</p></div></div>
+  <div class="step-row"><span class="num-badge">6</span><div class="step-text"><div class="step-title">Monitor drift</div><p>Keep re-running evals as models, prompts and traffic change.</p></div></div>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">09 / 10</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10 — CTA ===================== -->
+<div class="slide slide-cta">
+  <svg viewBox="0 0 200 40" width="200" height="40" style="margin-bottom:22px;display:block;" xmlns="http://www.w3.org/2000/svg">
+    <g fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)">
+      <rect x="2" y="6" width="19" height="26" rx="3"/><rect x="24" y="6" width="19" height="26" rx="3"/><rect x="46" y="6" width="19" height="26" rx="3"/><rect x="68" y="6" width="19" height="26" rx="3"/>
+    </g>
+    <text x="100" y="24" font-family="IBM Plex Mono" font-size="12" fill="#F59E0B">4 bits</text>
+  </svg>
+  <div class="tag">Closing Thought</div>
+  <div class="cta-quote">The cheapest GPU upgrade is <span class="amber">fewer bits.</span></div>
+  <div class="cta-divider"></div>
+  <ul class="benefits cta-list">
+    <li>Why: less memory traffic per token</li>
+    <li>How: FP4 plus block scaling</li>
+    <li>Risk: outliers, reasoning, math and code</li>
+    <li>Rule: measure on your own tasks first</li>
+  </ul>
+  <div class="follow-box">
+    <p>Planning a move to low-precision inference?</p>
+    <p class="mono">Follow Vijay Pradeep for more deep dives on AI systems engineering.</p>
+  </div>
+  <p class="note" style="margin-top:14px;">Vendor claims marked · Nov 2026</p>
+  <div class="slide-footer">
+    <div class="slide-footer-inner">
+      <span class="author">Vijay Pradeep · Senior AI Architect</span>
+      <span class="slide-counter">10 / 10</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

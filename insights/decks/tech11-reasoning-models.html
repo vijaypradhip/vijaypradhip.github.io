@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reasoning Models &amp; Test-Time Compute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --accent:#8B5CF6;
+    --accent-soft:rgba(139,92,246,0.12);
+    --accent-line:rgba(139,92,246,0.35);
+    --text:#F4F3F8;
+    --text-dim:#9CA3AF;
+    --text-dimmer:#6B7280;
+    --panel:#12161F;
+    --panel-2:#161B26;
+    --border:#232838;
+    --good:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:0;background:#05070A;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(139,92,246,0.16) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, rgba(139,92,246,0.10) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .content{position:relative;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;min-height:0;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block;}
+  /* Footer */
+  .footer{
+    position:relative;
+    padding:14px 40px 22px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer .line{
+    position:absolute;
+    top:0;left:40px;right:40px;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(139,92,246,0.05) 100%);
+  }
+  .footer .author{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .footer .author b{color:var(--text);font-weight:500;}
+  .footer .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dimmer);
+  }
+  .footer .num em{color:var(--accent);font-style:normal;}
+
+  /* Generic bits */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:20px;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
+    color:#C4B5FD;
+    width:fit-content;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+  .tag.good{background:rgba(52,211,153,0.12);color:var(--good);border:1px solid rgba(52,211,153,0.3);}
+  .tag.warn{background:rgba(251,191,36,0.12);color:var(--warn);border:1px solid rgba(251,191,36,0.3);}
+  .tag.bad{background:rgba(248,113,113,0.12);color:var(--bad);border:1px solid rgba(248,113,113,0.3);}
+  .tag.accent{background:var(--accent-soft);color:#C4B5FD;border:1px solid var(--accent-line);}
+
+  
+  h2{font-size:27px;margin-bottom:10px;line-height:1.2;}
+  .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:18px;max-width:450px;}
+  .quote-line{font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);line-height:1.4;}
+  .quote-line span{color:var(--accent);}
+  .note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dimmer);letter-spacing:0.02em;}
+
+  /* S1 */
+  .s1 .content{justify-content:center;padding-top:0;}
+  .s1 .num-badge{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.1em;margin-bottom:22px;}
+  .s1 .divider{width:64px;height:3px;background:var(--accent);border-radius:2px;margin:0 0 26px 0;}
+  .s1 h1{font-size:42px;line-height:1.14;margin-bottom:18px;}
+  .s1 h1 span{color:var(--accent);}
+  .s1 .sub{font-size:16px;color:var(--text-dim);line-height:1.55;max-width:430px;margin-bottom:30px;}
+  .s1 .chiprow{display:flex;flex-wrap:wrap;gap:8px;}
+
+  /* S2 axes */
+  .axes{position:relative;height:250px;margin:0 0 16px 0;padding:0;}
+  .axes .ybar{position:absolute;left:34px;top:14px;bottom:34px;width:2px;background:var(--text-dimmer);}
+  .axes .xbar{position:absolute;left:34px;right:14px;bottom:34px;height:2px;background:var(--text-dimmer);}
+  .axes .ylab{position:absolute;left:8px;top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;writing-mode:vertical-rl;transform:rotate(180deg);height:190px;text-align:center;letter-spacing:0.05em;}
+  .axes .xlab{position:absolute;left:34px;right:14px;bottom:8px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;letter-spacing:0.05em;}
+  .axes .zone{position:absolute;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;width:178px;}
+  .axes .z1{left:50px;bottom:48px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text-dim);}
+  .axes .z2{left:50px;top:24px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--text);}
+  .axes .z3{right:24px;bottom:48px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text-dim);}
+  .axes .z4{right:24px;top:24px;background:rgba(139,92,246,0.22);border:1px solid var(--accent);color:var(--text);box-shadow:0 0 18px rgba(139,92,246,0.35);}
+  .axes .zone b{display:block;font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .twocol{display:flex;gap:12px;margin-bottom:14px;}
+  .twocol .card{flex:1;padding:14px 14px;}
+  .twocol h5{font-family:'Space Grotesk',sans-serif;font-size:14px;margin-bottom:4px;}
+  .twocol h5.a{color:var(--accent);}
+  .twocol p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+
+  /* S3 */
+  .cmp{display:flex;gap:12px;margin-bottom:14px;}
+  .cmp .card{flex:1;padding:14px;}
+  .cmp h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;margin-bottom:6px;color:var(--text-dimmer);}
+  .cmp .new h5{color:var(--accent);}
+  .cmp p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .cmp .new{border-color:var(--accent-line);background:var(--accent-soft);}
+  .cmp .new p{color:var(--text);}
+  .trace{padding:14px 16px;margin-bottom:14px;}
+  .trace .q{font-size:12.5px;color:var(--text);margin-bottom:10px;line-height:1.45;}
+  .trace .q b{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);margin-right:6px;font-weight:500;}
+  .trace .st{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .trace .st i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;flex-shrink:0;width:52px;}
+  .trace .st.fin{color:var(--text);}
+  .trace .st.fin i{color:var(--good);}
+
+  /* S4 */
+  .loop{display:flex;flex-direction:column;gap:0;margin-bottom:14px;}
+  .lstep{display:flex;gap:12px;align-items:center;padding:11px 14px;}
+  .lstep .dot{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#C4B5FD;}
+  .lstep h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .lstep p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .lcon{width:1px;height:10px;background:var(--border);margin-left:27px;}
+  .rewards{display:flex;gap:10px;margin-bottom:14px;}
+  .rewards .card{flex:1;padding:11px 12px;}
+  .rewards .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--good);margin-bottom:3px;}
+  .rewards p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .feedback{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;padding:9px 14px;border:1px dashed var(--accent-line);border-radius:10px;}
+
+  /* S5 */
+  .chart{padding:14px 12px 8px 12px;margin-bottom:12px;}
+  .chart svg{display:block;width:100%;height:auto;}
+  .takes{display:flex;gap:10px;}
+  .takes .card{flex:1;padding:11px 12px;}
+  .takes h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .takes p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S6 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .grid2 .card{padding:14px;display:flex;flex-direction:column;}
+  .grid2 .vis{height:54px;display:flex;align-items:center;gap:5px;margin-bottom:10px;}
+  .grid2 h5{font-family:'Space Grotesk',sans-serif;font-size:14px;margin-bottom:4px;}
+  .grid2 p{font-size:12px;color:var(--text-dim);line-height:1.45;}
+  .grid2 .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:6px;}
+  .vs{display:flex;flex-direction:column;gap:5px;}
+  .vs div{display:flex;gap:4px;align-items:center;}
+  .vs i{display:block;width:16px;height:7px;border-radius:3px;background:var(--border);}
+  .vs i.a{background:var(--accent);}
+  .vt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;}
+  .sq{width:18px;height:18px;border-radius:5px;background:var(--border);}
+  .sq.on{background:var(--accent);box-shadow:0 0 10px rgba(139,92,246,0.5);}
+  .sq.bad{background:rgba(248,113,113,0.35);border:1px solid var(--bad);}
+  .ln{width:14px;height:2px;background:var(--text-dimmer);}
+
+  /* S7 */
+  .cols{display:flex;gap:12px;margin-bottom:14px;}
+  .cols .card{flex:1;padding:16px 14px;}
+  .cols h5{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;margin-bottom:12px;}
+  .cols .g h5{color:var(--good);} .cols .o h5{color:var(--warn);}
+  .cols .g{border-color:rgba(52,211,153,0.3);} .cols .o{border-color:rgba(251,191,36,0.3);}
+  .cols ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .cols li{font-size:13px;color:var(--text);padding:9px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);line-height:1.3;}
+  .cols li span{display:block;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .cols .o li{color:var(--text-dim);}
+
+  /* S8 */
+  .tokbar{padding:14px 16px;margin-bottom:12px;}
+  .tokbar .row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .tokbar .lab{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);width:112px;flex-shrink:0;}
+  .tokbar .bar{height:20px;border-radius:5px;}
+  .tokbar .b1{width:34px;background:#4B5563;}
+  .tokbar .b2{width:100%;background:linear-gradient(90deg,var(--accent),#6D28D9);box-shadow:0 0 12px rgba(139,92,246,0.4);}
+  .tokbar .track{flex:1;}
+  .costs{display:flex;flex-direction:column;gap:9px;}
+  .costs .card{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;}
+  .costs .ic{width:26px;height:26px;border-radius:8px;flex-shrink:0;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);color:var(--warn);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .costs h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:2px;}
+  .costs p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S9 */
+  .route{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+  .route .rq{width:100%;text-align:center;padding:10px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;}
+  .route .vl{width:1px;height:10px;background:var(--accent-line);}
+  .route .rt{padding:9px 24px;border-radius:10px;background:var(--accent);color:#0B0F15;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;box-shadow:0 0 16px rgba(139,92,246,0.4);}
+  .route .br{display:flex;gap:12px;width:100%;margin-top:10px;}
+  .route .br .card{flex:1;padding:11px 12px;}
+  .route .br h5{font-family:'Space Grotesk',sans-serif;font-size:13px;margin-bottom:2px;}
+  .route .br .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:4px;}
+  .route .br p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+  .route .fast .lbl{color:var(--good);} .route .slow{border-color:var(--accent-line);background:var(--accent-soft);} .route .slow .lbl{color:#C4B5FD;}
+  .tips{display:flex;flex-direction:column;gap:8px;}
+  .tips .card{display:flex;gap:12px;align-items:center;padding:10px 14px;}
+  .tips .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);width:22px;flex-shrink:0;}
+  .tips h5{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin-bottom:1px;}
+  .tips p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* S10 */
+  .s10 .content{justify-content:center;align-items:flex-start;padding-top:0;}
+  .s10 .bigquote{font-family:'Space Grotesk',sans-serif;font-size:29px;line-height:1.32;font-weight:700;margin-bottom:22px;}
+  .s10 .bigquote span{color:var(--accent);}
+  .s10 .sub{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:430px;margin-bottom:26px;}
+  .s10 .recap{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;width:100%;}
+  .s10 .recap .item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim);}
+  .s10 .recap .chk{width:18px;height:18px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent);flex-shrink:0;}
+  .s10 .follow{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--accent-line);width:100%;}
+  .s10 .follow .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4C1D95);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;}
+  .s10 .follow h5{font-size:13px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .s10 .follow p{font-size:12px;color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <div class="content">
+    <div class="num-badge mono">SERIES · TECHNICAL DEEP DIVE 11</div>
+    <div class="divider"></div>
+    <h1>Reasoning Models — <span>When AI Learns to Think Longer</span></h1>
+    <p class="sub">Test-time compute turns "how big is the model?" into "how long does it think?" — and changes how we architect AI systems.</p>
+    <div class="chiprow">
+      <div class="pill">Chain-of-Thought</div>
+      <div class="pill">RL on verifiable rewards</div>
+      <div class="pill">Thinking budget</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>01</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <div class="content">
+    <div class="kicker">Two scaling axes</div>
+    <h2>Scale the Training. Or Scale the Thinking.</h2>
+    <p class="desc">For years progress came from one axis. Reasoning models add a second.</p>
+    <div class="card axes">
+      <div class="ybar"></div><div class="xbar"></div>
+      <div class="ylab">TEST-TIME COMPUTE →</div>
+      <div class="xlab">TRAIN-TIME COMPUTE →</div>
+      <div class="zone z1"><b>Small + quick</b>Small model, one fast pass</div>
+      <div class="zone z2"><b>Small + thinks</b>Modest model, long reasoning</div>
+      <div class="zone z3"><b>Big + quick</b>Large model, one fast pass</div>
+      <div class="zone z4"><b>Big + thinks</b>Frontier reasoning model</div>
+    </div>
+    <div class="twocol">
+      <div class="card"><h5>Train-time compute</h5><p>Bigger models, more data, longer training. Paid once, up front.</p></div>
+      <div class="card"><h5 class="a">Test-time compute</h5><p>More thinking per question. Paid on every request.</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>02</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <div class="content">
+    <div class="kicker">Chain-of-Thought</div>
+    <h2>"Let's think step by step."</h2>
+    <p class="desc">Writing out intermediate steps before answering improves multi-step problems.</p>
+    <div class="cmp">
+      <div class="card"><h5>PROMPTED CoT</h5><p>You ask for steps in the prompt. The model was not specifically trained to reason.</p></div>
+      <div class="card new"><h5>TRAINED REASONING</h5><p>The model reasons by default, trained to produce and refine long traces itself.</p></div>
+    </div>
+    <div class="card trace">
+      <div class="q"><b>Q</b>A train covers 60 km in 45 minutes. What is its speed in km/h?</div>
+      <div class="st"><i>step 1</i>45 min = 45 / 60 = 0.75 hours</div>
+      <div class="st"><i>step 2</i>speed = distance / time = 60 / 0.75</div>
+      <div class="st"><i>check</i>0.75 × 80 = 60 ✓</div>
+      <div class="st fin"><i>answer</i>80 km/h</div>
+    </div>
+    <p class="quote-line">Intermediate steps are <span>extra compute</span> spent on the problem.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>03</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <div class="content">
+    <div class="kicker">How they are trained</div>
+    <h2>Reinforcement Learning on Verifiable Rewards</h2>
+    <p class="desc">Where a correct answer can be checked automatically, the check becomes the training signal.</p>
+    <div class="loop">
+      <div class="card lstep"><div class="dot">1</div><div><h5>Model writes a long reasoning trace</h5><p>It samples a chain of thought, then a final answer.</p></div></div>
+      <div class="lcon"></div>
+      <div class="card lstep"><div class="dot">2</div><div><h5>A verifier checks the outcome</h5><p>Right or wrong, decided by a program, not an opinion.</p></div></div>
+      <div class="lcon"></div>
+      <div class="card lstep"><div class="dot">3</div><div><h5>Reward updates the policy</h5><p>Reasoning habits that lead to correct answers get reinforced.</p></div></div>
+    </div>
+    <div class="rewards">
+      <div class="card"><div class="lbl">MATH</div><p>Final answer matches the known solution.</p></div>
+      <div class="card"><div class="lbl">CODE</div><p>Generated code passes the unit tests.</p></div>
+    </div>
+    <div class="feedback">↻ repeat at scale → longer, more careful traces emerge</div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>04</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <div class="content">
+    <div class="kicker">Thinking budget</div>
+    <h2>More Tokens, Better Answers. Up to a Point.</h2>
+    <p class="desc">On hard problems accuracy tends to rise with reasoning length, then flatten.</p>
+    <div class="card chart">
+      <svg viewBox="0 0 440 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrative curve: accuracy rises with reasoning tokens then flattens">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity="0.30"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient></defs>
+        <line x1="50" y1="15" x2="50" y2="165" stroke="#6B7280" stroke-width="2"/>
+        <line x1="50" y1="165" x2="425" y2="165" stroke="#6B7280" stroke-width="2"/>
+        <line x1="50" y1="65" x2="425" y2="65" stroke="#232838" stroke-width="1" stroke-dasharray="4 4"/>
+        <path d="M50 160 C 110 90, 160 55, 250 42 S 380 30, 420 28 L420 165 L50 165 Z" fill="url(#g)"/>
+        <path d="M50 160 C 110 90, 160 55, 250 42 S 380 30, 420 28" fill="none" stroke="#8B5CF6" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="110" cy="100" r="5" fill="#0B0F15" stroke="#8B5CF6" stroke-width="3"/>
+        <circle cx="330" cy="34" r="5" fill="#0B0F15" stroke="#8B5CF6" stroke-width="3"/>
+        <text x="122" y="128" fill="#C4B5FD" font-size="12" font-family="IBM Plex Mono, monospace">steep gains</text>
+        <text x="236" y="86" fill="#9CA3AF" font-size="12" font-family="IBM Plex Mono, monospace">diminishing returns</text>
+        <text x="237" y="186" fill="#C4B5FD" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">REASONING TOKENS →</text>
+        <text x="14" y="90" fill="#C4B5FD" font-size="12" font-family="IBM Plex Mono, monospace" transform="rotate(-90 14 90)" text-anchor="middle">ACCURACY →</text>
+        <text x="425" y="209" fill="#6B7280" font-size="11" text-anchor="end" font-family="IBM Plex Mono, monospace">ILLUSTRATIVE — NOT MEASURED DATA</text>
+      </svg>
+    </div>
+    <div class="takes">
+      <div class="card"><h5>Hard problems benefit</h5><p>Math and multi-step logic gain the most.</p></div>
+      <div class="card"><h5>Easy ones don't</h5><p>Past a point, extra tokens just add cost.</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>05</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <div class="content">
+    <div class="kicker">Search strategies</div>
+    <h2>Four Ways to Spend Test-Time Compute</h2>
+    <p class="desc">Reasoning is not only longer traces — it can also be search over many.</p>
+    <div class="grid2">
+      <div class="card"><div class="n">01</div>
+        <div class="vis"><div class="vs"><div><i class="a"></i><i class="a"></i></div><div><i class="a"></i><i class="a"></i></div><div><i></i><i class="a"></i></div></div><span class="vt">&nbsp;→ majority</span></div>
+        <h5>Self-consistency</h5><p>Sample many reasoning paths, take the majority-vote answer.</p></div>
+      <div class="card"><div class="n">02</div>
+        <div class="vis"><div class="sq"></div><div class="sq on"></div><div class="sq"></div><div class="sq"></div><span class="vt">&nbsp;verifier</span></div>
+        <h5>Best-of-N + verifier</h5><p>Generate N candidates, let a verifier score and pick the best.</p></div>
+      <div class="card"><div class="n">03</div>
+        <div class="vis"><div class="sq on"></div><div class="ln"></div><div class="sq on"></div><div class="ln"></div><div class="sq bad"></div></div>
+        <h5>Tree search</h5><p>Branch at intermediate steps, expand promising paths, prune weak ones.</p></div>
+      <div class="card"><div class="n">04</div>
+        <div class="vis"><div class="sq on"></div><div class="sq on"></div><div class="sq bad"></div><span class="vt">&nbsp;↩ retry</span></div>
+        <h5>Self-reflection</h5><p>Spot an error mid-trace, backtrack, and try a different route.</p></div>
+    </div>
+    <p class="quote-line">Same model, <span>smarter use of compute</span>.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>06</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide s7">
+  <div class="content">
+    <div class="kicker">When to use them</div>
+    <h2>Right Tool, Right Task</h2>
+    <p class="desc">Reasoning pays off when the path to the answer has many steps.</p>
+    <div class="cols">
+      <div class="card g"><h5>GREAT FOR</h5>
+        <ul>
+          <li>Math<span>Proofs, word problems</span></li>
+          <li>Code<span>Debugging, algorithms</span></li>
+          <li>Multi-step planning<span>Dependencies, trade-offs</span></li>
+          <li>Analysis<span>Weighing evidence</span></li>
+        </ul></div>
+      <div class="card o"><h5>OVERKILL FOR</h5>
+        <ul>
+          <li>Classification<span>Label in one pass</span></li>
+          <li>Extraction<span>Pull fields from text</span></li>
+          <li>Simple Q&amp;A<span>Known facts</span></li>
+          <li>Chat<span>Latency matters most</span></li>
+        </ul></div>
+    </div>
+    <p class="quote-line">Don't hire a <span>mathematician</span> to sort your mail.</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>07</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide s8">
+  <div class="content">
+    <div class="kicker">The cost</div>
+    <h2>Thinking Isn't Free</h2>
+    <p class="desc">The reasoning you don't always see is the part you pay for.</p>
+    <div class="card tokbar">
+      <div class="row"><div class="lab">VISIBLE ANSWER</div><div class="track"><div class="bar b1"></div></div></div>
+      <div class="row"><div class="lab">REASONING</div><div class="track"><div class="bar b2"></div></div></div>
+      <div class="note">ILLUSTRATIVE — PROPORTIONS VARY BY TASK</div>
+    </div>
+    <div class="costs">
+      <div class="card"><div class="ic">$</div><div><h5>Reasoning tokens are billed output tokens</h5><p>Even when the trace is hidden or summarized.</p></div></div>
+      <div class="card"><div class="ic">s</div><div><h5>Latency of seconds to minutes</h5><p>Long traces must be generated before the answer lands.</p></div></div>
+      <div class="card"><div class="ic">!</div><div><h5>A cheap question can get expensive</h5><p>Short prompt, long hidden reasoning, big bill.</p></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>08</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide s9">
+  <div class="content">
+    <div class="kicker">Architecture tip</div>
+    <h2>Route, Cap, Cache</h2>
+    <p class="desc">Spend thinking only where it earns its keep.</p>
+    <div class="route">
+      <div class="card rq">Incoming request</div>
+      <div class="vl"></div>
+      <div class="rt">Router</div>
+      <div class="br">
+        <div class="card fast"><div class="lbl">EASY</div><h5>Fast model</h5><p>Low cost, low latency.</p></div>
+        <div class="card slow"><div class="lbl">HARD</div><h5>Reasoning model</h5><p>Slower, higher accuracy.</p></div>
+      </div>
+    </div>
+    <div class="tips">
+      <div class="card"><div class="n">01</div><div><h5>Route by difficulty</h5><p>Classifier, rules, or a small model decides the path.</p></div></div>
+      <div class="card"><div class="n">02</div><div><h5>Cap the thinking budget</h5><p>Set a token limit to bound cost and latency.</p></div></div>
+      <div class="card"><div class="n">03</div><div><h5>Cache results</h5><p>Repeated hard questions shouldn't be re-thought.</p></div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>09</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide s10">
+  <div class="content">
+    <div class="kicker">Takeaway</div>
+    <p class="bigquote">"Intelligence is no longer just <span>model size</span> — it's how long you let it <span>think</span>."</p>
+    <p class="sub">The new design question: how much thinking does each request deserve?</p>
+    <div class="recap">
+      <div class="item"><div class="chk">✓</div>Two axes: train-time and test-time compute</div>
+      <div class="item"><div class="chk">✓</div>RL on verifiable rewards teaches long reasoning</div>
+      <div class="item"><div class="chk">✓</div>Route, cap and cache to control cost and latency</div>
+    </div>
+    <div class="follow card">
+      <div class="av">VP</div>
+      <div class="txt"><h5>Vijay Pradeep</h5><p>Senior AI Architect — follow for the next deep dive</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>10</em> / 10</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

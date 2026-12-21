@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LLM Fine-Tuning Deep Dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F15;
+    --accent:#8B5CF6;
+    --accent-soft:rgba(139,92,246,0.12);
+    --accent-line:rgba(139,92,246,0.35);
+    --text:#F4F3F8;
+    --text-dim:#9CA3AF;
+    --text-dimmer:#6B7280;
+    --panel:#12161F;
+    --panel-2:#161B26;
+    --border:#232838;
+    --good:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#05070A;}
+  .deck{display:flex;flex-direction:column;align-items:center;gap:0;background:#05070A;}
+  .slide{
+    width:540px;
+    height:675px;
+    position:relative;
+    overflow:hidden;
+    box-sizing:border-box;
+    background:var(--bg);
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+  }
+  .slide::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(139,92,246,0.16) 0%, transparent 45%),
+      radial-gradient(circle at -10% 110%, rgba(139,92,246,0.10) 0%, transparent 45%);
+    pointer-events:none;
+  }
+  .content{position:relative;flex:1;padding:44px 40px 0 40px;display:flex;flex-direction:column;min-height:0;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);display:inline-block;}
+  /* Footer */
+  .footer{
+    position:relative;
+    padding:14px 40px 22px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer .line{
+    position:absolute;
+    top:0;left:40px;right:40px;
+    height:1px;
+    background:linear-gradient(90deg, var(--accent) 0%, rgba(139,92,246,0.05) 100%);
+  }
+  .footer .author{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.02em;
+  }
+  .footer .author b{color:var(--text);font-weight:500;}
+  .footer .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-dimmer);
+  }
+  .footer .num em{color:var(--accent);font-style:normal;}
+
+  /* Generic bits */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:20px;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
+    color:#C4B5FD;
+    width:fit-content;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+  .tag.good{background:rgba(52,211,153,0.12);color:var(--good);border:1px solid rgba(52,211,153,0.3);}
+  .tag.warn{background:rgba(251,191,36,0.12);color:var(--warn);border:1px solid rgba(251,191,36,0.3);}
+  .tag.bad{background:rgba(248,113,113,0.12);color:var(--bad);border:1px solid rgba(248,113,113,0.3);}
+  .tag.accent{background:var(--accent-soft);color:#C4B5FD;border:1px solid var(--accent-line);}
+
+  /* ============ SLIDE 1 - TITLE ============ */
+  .s1 .content{justify-content:center;padding-top:0;}
+  .s1 .num-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--accent);
+    letter-spacing:0.1em;
+    margin-bottom:22px;
+  }
+  .s1 h1{
+    font-size:44px;
+    line-height:1.14;
+    color:var(--text);
+    margin-bottom:18px;
+  }
+  .s1 h1 span{color:var(--accent);}
+  .s1 .sub{
+    font-size:16px;
+    color:var(--text-dim);
+    line-height:1.55;
+    max-width:430px;
+    margin-bottom:30px;
+  }
+  .s1 .chiprow{display:flex;flex-wrap:wrap;gap:8px;}
+  .s1 .divider{width:64px;height:3px;background:var(--accent);border-radius:2px;margin:0 0 26px 0;}
+  .s1 .stackviz{
+    position:absolute;
+    right:-40px;
+    bottom:90px;
+    width:230px;
+    height:230px;
+    opacity:0.55;
+  }
+
+  /* ============ SLIDE 2 - SPECTRUM ============ */
+  .s2 h2{font-size:27px;margin-bottom:10px;}
+  .s2 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:26px;max-width:440px;}
+  .spectrum-track{
+    position:relative;
+    height:8px;
+    border-radius:6px;
+    background:linear-gradient(90deg,#1E2532 0%, #3B2E5C 45%, var(--accent) 100%);
+    margin:50px 6px 0 6px;
+  }
+  .spectrum-points{position:relative;display:flex;justify-content:space-between;margin-top:-4px;padding:0 2px;}
+  .spectrum-pt{width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(139,92,246,0.15);}
+  .spectrum-labels{display:flex;justify-content:space-between;margin-top:16px;gap:10px;}
+  .spectrum-labels .col{width:31%;}
+  .spectrum-labels h4{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+  .spectrum-labels p{font-size:12px;color:var(--text-dim);line-height:1.5;}
+  .s2 .cardrow{display:flex;flex-direction:column;gap:12px;margin-top:30px;}
+  .s2 .row-card{display:flex;align-items:center;gap:14px;padding:14px 16px;}
+  .s2 .row-card .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--accent);
+    width:26px;
+    flex-shrink:0;
+  }
+  .s2 .row-card .body{flex:1;}
+  .s2 .row-card .body h5{font-family:'Space Grotesk',sans-serif;font-size:14.5px;font-weight:700;margin-bottom:3px;}
+  .s2 .row-card .body p{font-size:12px;color:var(--text-dim);line-height:1.4;}
+
+  /* ============ SLIDE 3 - FULL FT ============ */
+  .s3 h2{font-size:27px;margin-bottom:10px;}
+  .s3 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:22px;max-width:440px;}
+  .modeldiagram{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    padding:20px;
+    margin-bottom:20px;
+  }
+  .modeldiagram .layer{
+    height:26px;
+    border-radius:6px;
+    background:var(--accent);
+    box-shadow:0 0 14px rgba(139,92,246,0.35);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:#0B0F15;
+    font-weight:500;
+    letter-spacing:0.03em;
+  }
+  .statgrid{display:flex;gap:12px;margin-bottom:18px;}
+  .statgrid .stat{flex:1;padding:16px;text-align:center;}
+  .statgrid .stat .val{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--accent);}
+  .statgrid .stat .lbl{font-size:11px;color:var(--text-dim);margin-top:4px;}
+  .warnbox{
+    display:flex;
+    gap:12px;
+    padding:14px 16px;
+    border-radius:12px;
+    background:rgba(248,113,113,0.08);
+    border:1px solid rgba(248,113,113,0.28);
+  }
+  .warnbox .ico{
+    width:28px;height:28px;flex-shrink:0;border-radius:8px;
+    background:rgba(248,113,113,0.18);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--bad);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;
+  }
+  .warnbox .txt h5{font-size:13.5px;color:var(--bad);margin-bottom:3px;font-family:'Space Grotesk',sans-serif;}
+  .warnbox .txt p{font-size:12px;color:var(--text-dim);line-height:1.5;}
+
+  /* ============ SLIDE 4 - LoRA ============ */
+  .s4 h2{font-size:27px;margin-bottom:10px;}
+  .s4 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:22px;max-width:440px;}
+  .loradiagram{display:flex;align-items:center;justify-content:center;gap:18px;padding:26px 10px;margin-bottom:18px;}
+  .loradiagram .frozen{
+    width:110px;height:150px;border-radius:10px;
+    border:2px dashed #3A4152;
+    background:repeating-linear-gradient(45deg, #12161F, #12161F 6px, #161B26 6px, #161B26 12px);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  }
+  .loradiagram .frozen span{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dimmer);text-align:center;padding:0 8px;}
+  .loradiagram .frozen .snow{font-size:16px;}
+  .loradiagram .plus{font-family:'Space Grotesk',sans-serif;font-size:22px;color:var(--text-dimmer);}
+  .loradiagram .lorapair{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .loradiagram .matA,.loradiagram .matB{
+    background:var(--accent);
+    border-radius:6px;
+    box-shadow:0 0 14px rgba(139,92,246,0.4);
+  }
+  .loradiagram .matA{width:60px;height:16px;}
+  .loradiagram .matB{width:16px;height:60px;}
+  .loradiagram .ranklbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:#C4B5FD;margin-top:6px;}
+  .bigstat{
+    display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:16px;
+  }
+  .bigstat .num{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--accent);}
+  .bigstat .arrow{color:var(--text-dimmer);font-size:20px;}
+  .bigstat .num2{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--good);}
+  .bigstat .lbls{display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+  .quote-line{font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text);line-height:1.4;padding:0 4px;}
+  .quote-line span{color:var(--accent);}
+
+  /* ============ SLIDE 5 - QLoRA ============ */
+  .s5 h2{font-size:27px;margin-bottom:10px;}
+  .s5 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:22px;max-width:440px;}
+  .qlorasteps{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+  .qstep{display:flex;align-items:center;gap:14px;padding:13px 16px;}
+  .qstep .n{
+    width:24px;height:24px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--accent-line);
+    display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C4B5FD;flex-shrink:0;
+  }
+  .qstep .t h5{font-size:13.5px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .qstep .t p{font-size:11.5px;color:var(--text-dim);}
+  .gpucompare{display:flex;gap:14px;align-items:flex-end;padding:8px 4px 0 4px;}
+  .gpucompare .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .gpucompare .bar{width:100%;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;}
+  .gpucompare .bar.full{height:120px;background:linear-gradient(180deg,#3A3550,#232030);border:1px solid var(--border);border-bottom:none;}
+  .gpucompare .bar.q{height:42px;background:linear-gradient(180deg,var(--accent),#6D28D9);border-bottom:none;}
+  .gpucompare .bar span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);font-weight:500;}
+  .gpucompare .cap{font-size:11px;color:var(--text-dim);text-align:center;}
+  .gpucompare .cap b{color:var(--text);display:block;font-size:12px;margin-bottom:2px;}
+
+  /* ============ SLIDE 6 - RLHF ============ */
+  .s6 h2{font-size:26px;margin-bottom:10px;}
+  .s6 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:22px;max-width:440px;}
+  .rlhfflow{display:flex;flex-direction:column;gap:0;}
+  .rstage{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;}
+  .rstage .dot{
+    width:30px;height:30px;border-radius:9px;flex-shrink:0;
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#C4B5FD;
+  }
+  .rstage .body h5{font-size:14px;font-family:'Space Grotesk',sans-serif;margin-bottom:3px;}
+  .rstage .body p{font-size:11.5px;color:var(--text-dim);line-height:1.45;}
+  .rconnector{width:1px;height:14px;background:var(--border);margin-left:31px;}
+  .s6 .quote-line{margin-top:16px;}
+
+  /* ============ SLIDE 7 - DPO ============ */
+  .s7 h2{font-size:27px;margin-bottom:10px;}
+  .s7 .desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:20px;max-width:440px;}
+  .versus{display:flex;gap:12px;margin-bottom:18px;}
+  .versus .col{flex:1;padding:16px;}
+  .versus .col.old{opacity:0.6;}
+  .versus .col h5{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;margin-bottom:10px;}
+  .versus .col.old h5{color:var(--text-dimmer);}
+  .versus .col.new h5{color:var(--accent);}
+  .versus .steps{display:flex;flex-direction:column;gap:7px;}
+  .versus .steps div{
+    font-size:11px;padding:7px 9px;border-radius:7px;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
+  }
+  .versus .col.new .steps div{color:var(--text);border-color:var(--accent-line);}
+  .versus .steps .strike{text-decoration:line-through;color:var(--text-dimmer);}
+  .prefpair{display:flex;gap:10px;margin-bottom:18px;}
+  .prefpair .opt{flex:1;padding:13px 14px;display:flex;flex-direction:column;gap:6px;}
+  .prefpair .opt .lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dimmer);}
+  .prefpair .opt.win{border-color:var(--accent-line);background:var(--accent-soft);}
+  .prefpair .opt.win .lbl{color:var(--accent);}
+  .prefpair .opt p{font-size:11.5px;color:var(--text-dim);line-height:1.4;}
+  .prefpair .opt.win p{color:var(--text);}
+
+  /* ============ SLIDE 8 - MATRIX ============ */
+  .s8 .content{padding:44px 30px 0 30px;}
+  .s8 h2{font-size:24px;margin-bottom:4px;padding:0 10px;}
+  .s8 .desc{font-size:13px;color:var(--text-dim);margin-bottom:16px;padding:0 10px;}
+  table.matrix{width:100%;border-collapse:collapse;font-size:10.5px;}
+  table.matrix th{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    color:var(--accent);
+    text-align:left;
+    padding:8px 6px;
+    border-bottom:1px solid var(--accent-line);
+    letter-spacing:0.02em;
+  }
+  table.matrix td{
+    padding:9px 6px;
+    border-bottom:1px solid var(--border);
+    color:var(--text-dim);
+    vertical-align:middle;
+  }
+  table.matrix td.method{color:var(--text);font-weight:500;font-family:'Space Grotesk',sans-serif;font-size:12px;}
+  table.matrix tr:last-child td{border-bottom:none;}
+  .dotscale{display:flex;gap:3px;}
+  .dotscale i{width:7px;height:7px;border-radius:50%;background:var(--border);}
+  .dotscale i.on{background:var(--accent);}
+
+  /* ============ SLIDE 9 - DECISION ============ */
+  .s9 h2{font-size:26px;margin-bottom:8px;}
+  .s9 .desc{font-size:13.5px;color:var(--text-dim);line-height:1.5;margin-bottom:18px;max-width:440px;}
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;}
+  .fnode{
+    padding:11px 18px;border-radius:10px;text-align:center;
+    font-family:'Space Grotesk',sans-serif;font-size:12.5px;font-weight:700;
+    width:100%;
+  }
+  .fnode.q{background:var(--panel);border:1px solid var(--border);color:var(--text);}
+  .fnode.q .sub{display:block;font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:400;color:var(--text-dim);margin-top:2px;}
+  .fbranch{display:flex;gap:8px;width:100%;margin:6px 0;}
+  .fbranch .leaf{
+    flex:1;padding:9px 10px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent-line);
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#C4B5FD;text-align:center;line-height:1.4;
+  }
+  .fline{width:1px;height:10px;background:var(--border);}
+  .fresult{
+    margin-top:8px;width:100%;padding:12px 16px;border-radius:10px;
+    background:linear-gradient(90deg, var(--accent-soft), transparent);
+    border:1px solid var(--accent-line);border-left:3px solid var(--accent);
+    font-size:11px;color:var(--text-dim);
+  }
+  .fresult b{color:var(--text);font-family:'Space Grotesk',sans-serif;}
+
+  /* ============ SLIDE 10 - CTA ============ */
+  .s10 .content{justify-content:center;align-items:flex-start;padding-top:0;}
+  .s10 .bigquote{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:29px;
+    line-height:1.32;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:22px;
+  }
+  .s10 .bigquote span{color:var(--accent);}
+  .s10 .sub{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:420px;margin-bottom:30px;}
+  .s10 .recap{display:flex;flex-direction:column;gap:9px;margin-bottom:30px;width:100%;}
+  .s10 .recap .item{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text-dim);}
+  .s10 .recap .item .chk{
+    width:18px;height:18px;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent-line);
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--accent);flex-shrink:0;
+  }
+  .s10 .follow{
+    display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:14px;
+    background:var(--panel);border:1px solid var(--accent-line);width:100%;
+  }
+  .s10 .follow .av{
+    width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4C1D95);
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff;font-size:14px;flex-shrink:0;
+  }
+  .s10 .follow .txt h5{font-size:13px;font-family:'Space Grotesk',sans-serif;margin-bottom:2px;}
+  .s10 .follow .txt p{font-size:11.5px;color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide s1">
+  <div class="content">
+    <div class="num-badge mono">SERIES · TECHNICAL DEEP DIVE 03</div>
+    <div class="divider"></div>
+    <h1>LLM Fine-Tuning Deep Dive — <span>From LoRA to RLHF</span></h1>
+    <p class="sub">Five techniques, one decision: how to adapt a pretrained model to your task without burning your GPU budget or your alignment guarantees.</p>
+    <div class="chiprow">
+      <div class="pill">LoRA</div>
+      <div class="pill">QLoRA</div>
+      <div class="pill">RLHF</div>
+      <div class="pill">DPO</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>01</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: WHY FINE-TUNE -->
+<div class="slide s2">
+  <div class="content">
+    <div class="kicker">The spectrum</div>
+    <h2>Why Fine-Tune at All?</h2>
+    <p class="desc">Three ways to make an LLM do what you need — each trades cost for control differently.</p>
+
+    <div class="spectrum-track"></div>
+    <div class="spectrum-points">
+      <div class="spectrum-pt"></div>
+      <div class="spectrum-pt"></div>
+      <div class="spectrum-pt"></div>
+    </div>
+
+    <div class="cardrow">
+      <div class="card row-card">
+        <div class="idx mono">01</div>
+        <div class="body">
+          <h5>Prompting</h5>
+          <p>Zero training. Instructions &amp; examples in-context. Cheap, fast, ceiling is low for niche behavior.</p>
+        </div>
+      </div>
+      <div class="card row-card">
+        <div class="idx mono">02</div>
+        <div class="body">
+          <h5>Fine-Tuning</h5>
+          <p>Adjust weights on your data. Bakes in style, format &amp; domain knowledge permanently.</p>
+        </div>
+      </div>
+      <div class="card row-card">
+        <div class="idx mono">03</div>
+        <div class="body">
+          <h5>Pretraining</h5>
+          <p>Train from scratch on trillions of tokens. Full control, full cost — $M's and months.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>02</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: FULL FINE-TUNING -->
+<div class="slide s3">
+  <div class="content">
+    <div class="kicker">Method 01</div>
+    <h2>Full Fine-Tuning</h2>
+    <p class="desc">Every parameter in the network is updated via backprop. Maximum expressiveness, maximum resource bill.</p>
+
+    <div class="modeldiagram card">
+      <div class="layer" style="opacity:1">ATTENTION LAYERS — ALL UPDATED</div>
+      <div class="layer" style="opacity:0.85">FEED-FORWARD LAYERS — ALL UPDATED</div>
+      <div class="layer" style="opacity:0.7">EMBEDDING LAYER — ALL UPDATED</div>
+      <div class="layer" style="opacity:0.55">OUTPUT HEAD — ALL UPDATED</div>
+    </div>
+
+    <div class="statgrid">
+      <div class="card stat">
+        <div class="val">140GB+</div>
+        <div class="lbl">GPU RAM for a 70B model</div>
+      </div>
+      <div class="card stat">
+        <div class="val">100%</div>
+        <div class="lbl">of parameters trained</div>
+      </div>
+    </div>
+
+    <div class="warnbox">
+      <div class="ico">!</div>
+      <div class="txt">
+        <h5>Catastrophic Forgetting</h5>
+        <p>Aggressive updates overwrite general capabilities the base model already had — the model gets narrower as it specializes.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>03</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: LoRA -->
+<div class="slide s4">
+  <div class="content">
+    <div class="kicker">Method 02</div>
+    <h2>LoRA</h2>
+    <p class="desc">Low-Rank Adaptation. Freeze the base weights entirely — inject small trainable rank-decomposition matrices alongside them.</p>
+
+    <div class="card loradiagram">
+      <div class="frozen">
+        <div class="snow">❄</div>
+        <span>FROZEN BASE<br>WEIGHTS (W)</span>
+      </div>
+      <div class="plus">+</div>
+      <div class="lorapair">
+        <div class="matB"></div>
+        <div class="matA"></div>
+        <div class="ranklbl">B × A (rank r)</div>
+      </div>
+    </div>
+
+    <div class="card bigstat">
+      <div class="num">0.1%</div>
+      <div class="arrow">→</div>
+      <div class="num2">97%</div>
+      <div class="lbls">
+        <span>PARAMS TRAINED</span>
+        <span>QUALITY RETAINED</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px 18px;">
+      <p class="quote-line">"Train <span>0.1% of the parameters</span>, get <span>97% of full fine-tune quality</span>."</p>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>04</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: QLoRA -->
+<div class="slide s5">
+  <div class="content">
+    <div class="kicker">Method 03</div>
+    <h2>QLoRA</h2>
+    <p class="desc">Quantize the frozen base model to 4-bit precision, keep LoRA adapters in fp16. Same idea as LoRA — radically less memory.</p>
+
+    <div class="qlorasteps">
+      <div class="card qstep">
+        <div class="n">1</div>
+        <div class="t"><h5>Quantize base model → 4-bit (NF4)</h5><p>Frozen weights compressed 4x, near-zero quality loss</p></div>
+      </div>
+      <div class="card qstep">
+        <div class="n">2</div>
+        <div class="t"><h5>Attach LoRA adapters in fp16</h5><p>Only the small adapters stay in full precision</p></div>
+      </div>
+      <div class="card qstep">
+        <div class="n">3</div>
+        <div class="t"><h5>Double quantization + paged optimizers</h5><p>Squeezes out the last GBs of memory overhead</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:20px 18px 14px;">
+      <div class="gpucompare">
+        <div class="bar-wrap">
+          <div class="bar full"><span>780GB</span></div>
+          <div class="cap"><b>Full FT</b>70B params, fp16</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar q"><span>48GB</span></div>
+          <div class="cap"><b>QLoRA</b>single GPU, 4-bit</div>
+        </div>
+      </div>
+    </div>
+    <p class="quote-line" style="margin-top:14px;">"<span>70B on a single 48GB GPU.</span> That's the unlock."</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>05</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: RLHF -->
+<div class="slide s6">
+  <div class="content">
+    <div class="kicker">Method 04</div>
+    <h2>RLHF</h2>
+    <p class="desc">Reinforcement Learning from Human Feedback — the three-stage pipeline that aligns raw model output with human preference.</p>
+
+    <div class="rlhfflow">
+      <div class="card rstage">
+        <div class="dot">1</div>
+        <div class="body"><h5>SFT — Supervised Fine-Tuning</h5><p>Train on curated demonstrations of desired behavior to get a helpful baseline.</p></div>
+      </div>
+      <div class="rconnector"></div>
+      <div class="card rstage">
+        <div class="dot">2</div>
+        <div class="body"><h5>Reward Model</h5><p>Humans rank output pairs; a separate model learns to score "quality" like a human would.</p></div>
+      </div>
+      <div class="rconnector"></div>
+      <div class="card rstage">
+        <div class="dot">3</div>
+        <div class="body"><h5>PPO Optimization</h5><p>Policy model is tuned via reinforcement learning to maximize the reward model's score.</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px 18px;margin-top:16px;">
+      <p class="quote-line">"This is <span>how ChatGPT learned to be helpful</span> — not just fluent."</p>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>06</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: DPO -->
+<div class="slide s7">
+  <div class="content">
+    <div class="kicker">Method 05</div>
+    <h2>DPO</h2>
+    <p class="desc">Direct Preference Optimization. Skip the reward model and RL loop — optimize directly on preference pairs.</p>
+
+    <div class="versus">
+      <div class="card col old">
+        <h5>RLHF PIPELINE</h5>
+        <div class="steps">
+          <div class="strike">Train reward model</div>
+          <div class="strike">Run PPO rollouts</div>
+          <div class="strike">Tune RL hyperparams</div>
+          <div class="strike">Stabilize training</div>
+        </div>
+      </div>
+      <div class="card col new">
+        <h5>DPO PIPELINE</h5>
+        <div class="steps">
+          <div>Preference pairs</div>
+          <div>Single loss function</div>
+          <div>Direct backprop</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prefpair">
+      <div class="card opt win">
+        <div class="lbl mono">PREFERRED (y+)</div>
+        <p>Clear, cited, concise answer to the question.</p>
+      </div>
+      <div class="card opt">
+        <div class="lbl mono">REJECTED (y-)</div>
+        <p>Verbose, hedging, off-topic answer.</p>
+      </div>
+    </div>
+
+    <p class="quote-line">"<span>Simpler, more stable</span> — and it reaches the same results."</p>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>07</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: COMPARISON MATRIX -->
+<div class="slide s8">
+  <div class="content">
+    <div class="kicker" style="margin-left:10px;">At a glance</div>
+    <h2>Comparison Matrix</h2>
+    <p class="desc">Five methods, five trade-offs. Pick by constraint, not by hype.</p>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>METHOD</th>
+          <th>GPU</th>
+          <th>TIME</th>
+          <th>DATA</th>
+          <th>QUALITY</th>
+          <th>COMPLEX</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="method">Full FT</td>
+          <td><span class="tag bad">Very High</span></td>
+          <td>Days–Wks</td>
+          <td>Large</td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></td>
+        </tr>
+        <tr>
+          <td class="method">LoRA</td>
+          <td><span class="tag warn">Moderate</span></td>
+          <td>Hours</td>
+          <td>Small–Med</td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></td>
+        </tr>
+        <tr>
+          <td class="method">QLoRA</td>
+          <td><span class="tag good">Low</span></td>
+          <td>Hours</td>
+          <td>Small–Med</td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></td>
+        </tr>
+        <tr>
+          <td class="method">RLHF</td>
+          <td><span class="tag bad">Very High</span></td>
+          <td>Weeks</td>
+          <td>Pref pairs</td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></td>
+        </tr>
+        <tr>
+          <td class="method">DPO</td>
+          <td><span class="tag warn">Moderate</span></td>
+          <td>Days</td>
+          <td>Pref pairs</td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></td>
+          <td><div class="dotscale"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>08</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: DECISION FRAMEWORK -->
+<div class="slide s9">
+  <div class="content">
+    <div class="kicker">Choose wisely</div>
+    <h2>Decision Framework</h2>
+    <p class="desc">Four questions narrow five methods down to one — walk the flow top to bottom.</p>
+
+    <div class="flow">
+      <div class="fnode q">How much labeled data do you have?<span class="sub">&lt;1k examples vs 10k+ examples</span></div>
+      <div class="fbranch">
+        <div class="leaf">&lt;1K → Prompting / RAG first</div>
+        <div class="leaf">10K+ → Fine-tuning viable</div>
+      </div>
+      <div class="fline"></div>
+      <div class="fnode q">Do you have preference pairs?<span class="sub">Ranked "better vs worse" responses</span></div>
+      <div class="fbranch">
+        <div class="leaf">No → LoRA / QLoRA on SFT data</div>
+        <div class="leaf">Yes → DPO or RLHF</div>
+      </div>
+      <div class="fline"></div>
+      <div class="fnode q">Need deep safety &amp; alignment control?<span class="sub">High-stakes, user-facing behavior</span></div>
+      <div class="fbranch">
+        <div class="leaf">No → DPO (simpler, stable)</div>
+        <div class="leaf">Yes → Full RLHF pipeline</div>
+      </div>
+      <div class="fline"></div>
+      <div class="fnode q">What's the GPU budget?<span class="sub">Single card vs multi-node cluster</span></div>
+      <div class="fresult"><b>Tight budget →</b> QLoRA is almost always the right default starting point.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>09</em> / 10</div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide s10">
+  <div class="content">
+    <div class="kicker">Takeaway</div>
+    <p class="bigquote">"The best fine-tuning strategy depends on <span>your data</span>, not <span>your budget</span>."</p>
+    <p class="sub">Start with the constraint that's actually scarce — labeled examples, preference pairs, or alignment risk — and let the method follow.</p>
+
+    <div class="recap">
+      <div class="item"><div class="chk">✓</div>Full FT for maximum control, if you can afford it</div>
+      <div class="item"><div class="chk">✓</div>LoRA / QLoRA for efficient, near-parity adaptation</div>
+      <div class="item"><div class="chk">✓</div>RLHF / DPO for aligning behavior, not just facts</div>
+    </div>
+
+    <div class="follow card">
+      <div class="av">VP</div>
+      <div class="txt">
+        <h5>Vijay Pradeep</h5>
+        <p>Senior AI Architect — follow for the next deep dive</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="line"></div>
+    <div class="author"><b>Vijay Pradeep</b> · Senior AI Architect</div>
+    <div class="num"><em>10</em> / 10</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

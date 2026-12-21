@@ -1,0 +1,804 @@
+<title>Edge AI — Running Intelligence Without the Cloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #F59E0B;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 44px 0;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .slide-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(245,158,11,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 12px;
+  }
+
+  .example-box {
+    background: rgba(245,158,11,0.06);
+    border-left: 3px solid rgba(245,158,11,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .example-box p { font-size: 13px; color: rgba(248,250,252,0.65); line-height: 1.55; }
+  .example-box strong { color: #F59E0B; }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+  .danger-box p { font-size: 13px; color: rgba(248,250,252,0.65); line-height: 1.55; }
+  .danger-box strong { color: #EF4444; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .stat-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #F8FAFC;
+    line-height: 1.1;
+  }
+
+  .stat-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(248,250,252,0.03);
+    border-radius: 6px;
+  }
+
+  .check-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+  .check-item p { font-size: 13px; line-height: 1.45; }
+  .check-item strong { color: #F8FAFC; }
+
+  .author-block { display: flex; align-items: center; gap: 12px; }
+
+  .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #0B0F15;
+    flex-shrink: 0;
+  }
+
+  .author-name { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC; }
+  .author-title { font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4); }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    background: #F59E0B;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    border-radius: 24px;
+    border: none;
+  }
+
+  .divider { width: 60px; height: 3px; background: #F59E0B; border-radius: 2px; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    background: rgba(248,250,252,0.03);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.55);
+    min-width: 118px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: rgba(248,250,252,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: #0B0F15;
+    white-space: nowrap;
+  }
+
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  .matrix th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.4);
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(248,250,252,0.1);
+  }
+  .matrix td {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(248,250,252,0.75);
+    padding: 8px 8px;
+    border-bottom: 1px solid rgba(248,250,252,0.05);
+  }
+  .matrix td.dot { text-align: center; font-size: 14px; }
+
+  .pipeline-row { display: flex; align-items: stretch; gap: 8px; margin: 8px 0; }
+
+  .pipeline-card {
+    flex: 1;
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .pipeline-card .p-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.4);
+    margin-bottom: 6px;
+  }
+  .pipeline-card .p-value { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: #F8FAFC; }
+  .pipeline-card .p-desc { font-family: 'DM Sans', sans-serif; font-size: 11px; color: rgba(248,250,252,0.45); margin-top: 4px; }
+
+  .device-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .device-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .device-name { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC; }
+  .device-sub { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.45); margin-top: 2px; }
+  .device-tops {
+    margin-left: auto;
+    text-align: right;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #F59E0B;
+    flex-shrink: 0;
+  }
+  .device-tops span { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 9px; color: rgba(248,250,252,0.4); margin-top: 2px; }
+
+  .funnel { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 10px 0; }
+  .funnel-stage {
+    width: 100%;
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #F8FAFC;
+  }
+
+  .arch-split { display: flex; gap: 10px; margin: 12px 0; }
+  .arch-col {
+    flex: 1;
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid rgba(248,250,252,0.08);
+  }
+  .arch-col h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .arch-col ul { list-style: none; }
+  .arch-col li {
+    font-size: 12px;
+    color: rgba(248,250,252,0.7);
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(248,250,252,0.08);
+  }
+  .arch-col li:last-child { border-bottom: none; }
+
+  .footer {
+    margin-top: auto;
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+  .footer-line {
+    width: 100%;
+    height: 1px;
+    background: rgba(245,158,11,0.25);
+    margin-bottom: 10px;
+  }
+  .footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.45);
+  }
+  .footer-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.25);
+  }
+</style>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:48px;padding:40px 20px;background:#1a1a2e;">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Cover</span>
+    <div class="slide">
+      <span class="tag">EDGE AI</span>
+      <h1 style="font-size:32px;margin-bottom:16px;">Edge AI —<br>Running Intelligence<br>Without the Cloud</h1>
+      <p style="font-size:16px;color:rgba(248,250,252,0.55);line-height:1.6;margin-bottom:20px;">No API calls. No round trip.<br>The model runs where the data is born —<br>on the phone, the chip, the camera.</p>
+      <p style="font-size:14px;color:rgba(248,250,252,0.45);line-height:1.6;">This is the shift from renting intelligence<br>to owning it, one device at a time.</p>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <div class="author-block">
+            <div class="author-avatar">VP</div>
+            <div>
+              <div class="author-name">Vijay Pradeep</div>
+              <div class="author-title">Senior AI Architect</div>
+            </div>
+          </div>
+          <span class="footer-num">1 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: WHY EDGE -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Why Edge</span>
+    <div class="slide">
+      <span class="slide-num">01</span>
+      <span class="eyebrow">WHY EDGE?</span>
+      <h2>Four reasons to stop<br>calling the cloud</h2>
+      <p style="font-size:14px;margin-bottom:16px;">Every cloud inference call costs latency, money, and control. Edge AI trades a bit of raw power for four things cloud can't match.</p>
+
+      <div class="checklist">
+        <div class="check-item">
+          <span class="check-icon" style="color:#10B981;">&#x26A1;</span>
+          <p><strong>Latency &lt;10ms</strong> — no network hop. Decisions happen in the same frame they're needed.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon" style="color:#10B981;">&#x1F512;</span>
+          <p><strong>Privacy by design</strong> — raw data never leaves the device. Nothing to intercept, breach, or subpoena.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon" style="color:#10B981;">&#x1F4B0;</span>
+          <p><strong>No API bills</strong> — one inference or ten million, the marginal cost after deployment is $0.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon" style="color:#10B981;">&#x1F4E1;</span>
+          <p><strong>Works offline</strong> — a subway, a factory floor, a rural clinic. No connectivity, no problem.</p>
+        </div>
+      </div>
+
+      <div class="example-box" style="margin-top:14px;">
+        <p>The pattern: <strong>edge for reflexes, cloud for reasoning.</strong> Fast, private, cheap decisions live on-device.</p>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">2 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: HARDWARE LANDSCAPE -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Hardware</span>
+    <div class="slide">
+      <span class="slide-num">02</span>
+      <span class="eyebrow">HARDWARE LANDSCAPE</span>
+      <h2>Silicon built to think<br>without a data center</h2>
+      <p style="font-size:14px;margin-bottom:14px;">Every major chipmaker now ships a dedicated neural accelerator. TOPS (trillion operations/sec) is the new clock speed.</p>
+
+      <div class="device-card">
+        <div class="device-icon" style="background:rgba(139,92,246,0.15);color:#A78BFA;">&#x1F4F1;</div>
+        <div>
+          <div class="device-name">Apple Neural Engine</div>
+          <div class="device-sub">iPhone / iPad / Mac — Core ML</div>
+        </div>
+        <div class="device-tops">18<span>TOPS</span></div>
+      </div>
+
+      <div class="device-card">
+        <div class="device-icon" style="background:rgba(59,130,246,0.15);color:#60A5FA;">&#x1F4E1;</div>
+        <div>
+          <div class="device-name">Qualcomm Hexagon NPU</div>
+          <div class="device-sub">Snapdragon — Android flagships</div>
+        </div>
+        <div class="device-tops">45<span>TOPS</span></div>
+      </div>
+
+      <div class="device-card">
+        <div class="device-icon" style="background:rgba(16,185,129,0.15);color:#10B981;">&#x1F916;</div>
+        <div>
+          <div class="device-name">NVIDIA Jetson Orin</div>
+          <div class="device-sub">Robotics / autonomous systems</div>
+        </div>
+        <div class="device-tops">275<span>TOPS</span></div>
+      </div>
+
+      <p style="font-size:13px;color:rgba(248,250,252,0.45);margin-top:8px;">Three years ago none of these existed at this scale. Now a mid-range phone outperforms a 2018 workstation GPU on inference.</p>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">3 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: MODEL COMPRESSION -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Compression</span>
+    <div class="slide">
+      <span class="slide-num">03</span>
+      <span class="eyebrow">MODEL COMPRESSION</span>
+      <h2>Shrinking a model<br>without breaking it</h2>
+      <p style="font-size:14px;margin-bottom:14px;">Three techniques make a cloud-scale model fit on a chip — each trades a bit of accuracy for a lot of size and speed.</p>
+
+      <div class="bar-row">
+        <span class="bar-label">Pruning</span>
+        <div class="bar-track"><div class="bar-fill" style="width:55%;background:#F59E0B;">−40% params</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Quantization</span>
+        <div class="bar-track"><div class="bar-fill" style="width:80%;background:#F59E0B;">FP32 → INT4, −75% size</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Distillation</span>
+        <div class="bar-track"><div class="bar-fill" style="width:65%;background:#F59E0B;">10x smaller student model</div></div>
+      </div>
+
+      <div class="stat-grid" style="margin-top:14px;">
+        <div class="stat-card">
+          <div class="value" style="color:#EF4444;">FP32</div>
+          <div class="label">Full precision · 100% size · baseline accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" style="color:#10B981;">INT4</div>
+          <div class="label">Quantized · ~12% size · ~2-4% accuracy drop</div>
+        </div>
+      </div>
+
+      <div class="example-box" style="margin-top:10px;">
+        <p><strong>Rule of thumb:</strong> quantize first (cheap, big win), prune second, distill only if you need a purpose-built tiny model.</p>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">4 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: ON-DEVICE LLMs -->
+  <div class="slide-wrapper">
+    <span class="slide-label">On-Device LLMs</span>
+    <div class="slide">
+      <span class="slide-num">04</span>
+      <span class="eyebrow">ON-DEVICE LLMs</span>
+      <h2>Small models,<br>surprisingly sharp</h2>
+      <p style="font-size:14px;margin-bottom:14px;">Sub-4B parameter models now run entirely on a phone's NPU — and they're closer to GPT-3.5 than most people expect.</p>
+
+      <table class="matrix">
+        <tr><th>Model</th><th>Params</th><th>Footprint</th></tr>
+        <tr><td>Phi-3 Mini</td><td>3.8B</td><td>~2.2GB (INT4)</td></tr>
+        <tr><td>Gemma 2</td><td>2B</td><td>~1.5GB (INT4)</td></tr>
+        <tr><td>Llama 3.2</td><td>1B / 3B</td><td>~0.7 / 1.8GB</td></tr>
+      </table>
+
+      <div class="example-box">
+        <p>"A well-tuned <strong>3B model on a phone</strong> rivals GPT-3.5 on everyday reasoning, summarization, and chat — with zero network latency."</p>
+      </div>
+
+      <p style="font-size:13px;color:rgba(248,250,252,0.45);margin-top:10px;">These aren't toys anymore — they power offline copilots, on-device summarizers, and private assistants that never phone home.</p>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">5 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: TINYML -->
+  <div class="slide-wrapper">
+    <span class="slide-label">TinyML</span>
+    <div class="slide">
+      <span class="slide-num">05</span>
+      <span class="eyebrow">TINYML</span>
+      <h2>AI on a $5 chip</h2>
+      <p style="font-size:14px;margin-bottom:14px;">The smallest tier of edge AI runs on microcontrollers with kilobytes of RAM — no OS, no GPU, sometimes no battery beyond a coin cell.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="value" style="color:#F59E0B;">&lt;1MB</div>
+          <div class="label">Typical TinyML model size</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" style="color:#10B981;">$5</div>
+          <div class="label">Target hardware cost</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" style="color:#3B82F6;">mW</div>
+          <div class="label">Power budget, not watts</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" style="color:#A78BFA;">KB</div>
+          <div class="label">RAM available, not GB</div>
+        </div>
+      </div>
+
+      <p style="font-size:14px;margin:12px 0 8px;">Runs on:</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 10px;background:rgba(245,158,11,0.12);color:#F59E0B;border-radius:4px;">Arduino Nano 33</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 10px;background:rgba(16,185,129,0.12);color:#10B981;border-radius:4px;">ESP32</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 10px;background:rgba(59,130,246,0.12);color:#60A5FA;border-radius:4px;">TensorFlow Lite Micro</span>
+      </div>
+
+      <div class="danger-box">
+        <p>Wildlife sensors, wearable fall-detection, keyword-spotting mics — all running <strong>real inference on hardware cheaper than a coffee.</strong></p>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">6 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: FRAMEWORKS -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Frameworks</span>
+    <div class="slide">
+      <span class="slide-num">06</span>
+      <span class="eyebrow">FRAMEWORKS</span>
+      <h2>One model,<br>many runtimes</h2>
+      <p style="font-size:14px;margin-bottom:12px;">Picking the right runtime depends entirely on the target platform. Here's how the major ones line up.</p>
+
+      <table class="matrix">
+        <tr><th>Framework</th><th>iOS</th><th>Android</th><th>Embedded</th></tr>
+        <tr><td>ONNX Runtime</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td></tr>
+        <tr><td>TensorFlow Lite</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td></tr>
+        <tr><td>Core ML</td><td class="dot">&#x2705;</td><td class="dot">&#x2014;</td><td class="dot">&#x2014;</td></tr>
+        <tr><td>MediaPipe</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td><td class="dot">&#x2014;</td></tr>
+        <tr><td>llama.cpp</td><td class="dot">&#x2705;</td><td class="dot">&#x2705;</td><td class="dot">&#x26A0;&#xFE0F;</td></tr>
+        <tr><td>MLX (Apple Silicon)</td><td class="dot">&#x2014;</td><td class="dot">&#x2014;</td><td class="dot">&#x2014;</td></tr>
+      </table>
+
+      <div class="example-box">
+        <p><strong>Pick by target:</strong> Core ML for Apple-only, TF Lite / ONNX for cross-platform, llama.cpp for quick local LLM prototyping, MLX for Apple Silicon research.</p>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">7 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: REAL-WORLD APPS -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Applications</span>
+    <div class="slide">
+      <span class="slide-num">07</span>
+      <span class="eyebrow">REAL-WORLD APPLICATIONS</span>
+      <h2>Where edge AI<br>already ships</h2>
+      <p style="font-size:14px;margin-bottom:14px;">This isn't a future state — it's running in production, today, in devices most people use daily.</p>
+
+      <div class="pipeline-row">
+        <div class="pipeline-card">
+          <div class="p-label">Smart Cameras</div>
+          <div class="p-value" style="color:#10B981;">&lt;5ms</div>
+          <div class="p-desc">Object detection</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="p-label">Voice Assistants</div>
+          <div class="p-value" style="color:#F59E0B;">On-device</div>
+          <div class="p-desc">Wake-word + ASR</div>
+        </div>
+      </div>
+
+      <div class="checklist" style="margin-top:8px;">
+        <div class="check-item">
+          <span class="check-icon">&#x1F4F7;</span>
+          <p><strong>Smart cameras</strong> — face/object detection under 5ms, no cloud round-trip for a doorbell alert.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">&#x1F399;&#xFE0F;</span>
+          <p><strong>Voice assistants</strong> — wake-word detection and short commands processed fully offline.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">&#x2699;&#xFE0F;</span>
+          <p><strong>Predictive maintenance</strong> — vibration/thermal sensors flag failures on the factory floor in real time.</p>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">&#x1F697;</span>
+          <p><strong>Autonomous vehicles</strong> — perception and control loops that cannot wait on a network round trip.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">8 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: HYBRID EDGE-CLOUD -->
+  <div class="slide-wrapper">
+    <span class="slide-label">Architecture</span>
+    <div class="slide">
+      <span class="slide-num">08</span>
+      <span class="eyebrow">HYBRID EDGE-CLOUD</span>
+      <h2>Split the work,<br>not the intelligence</h2>
+      <p style="font-size:14px;margin-bottom:12px;">The winning architecture isn't edge-only or cloud-only — it's a router that sends simple work to the device and hard work upstream.</p>
+
+      <div class="funnel">
+        <div class="funnel-stage" style="background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.35);">Sensor / user input</div>
+        <div class="funnel-stage" style="background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.35);">On-device model — fast triage</div>
+      </div>
+
+      <div class="arch-split">
+        <div class="arch-col" style="background:rgba(16,185,129,0.05);border-color:rgba(16,185,129,0.2);">
+          <h4 style="color:#10B981;">STAYS ON DEVICE</h4>
+          <ul>
+            <li>Wake-word / keyword spotting</li>
+            <li>Face &amp; object detection</li>
+            <li>Simple classification</li>
+            <li>Sensor anomaly checks</li>
+          </ul>
+        </div>
+        <div class="arch-col" style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2);">
+          <h4 style="color:#F59E0B;">ESCALATES TO CLOUD</h4>
+          <ul>
+            <li>Multi-turn reasoning</li>
+            <li>Large-context generation</li>
+            <li>Cross-device aggregation</li>
+            <li>Heavy model fine-tuning</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <span class="footer-name">Vijay Pradeep · Senior AI Architect</span>
+          <span class="footer-num">9 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: CTA -->
+  <div class="slide-wrapper">
+    <span class="slide-label">CTA</span>
+    <div class="slide" style="align-items:center;justify-content:center;text-align:center;">
+      <span class="tag" style="margin-left:auto;margin-right:auto;">EDGE AI</span>
+      <div class="divider" style="margin:0 auto 20px;"></div>
+      <h2 style="font-size:24px;line-height:1.4;max-width:420px;margin:0 auto 20px;">"The future of AI isn't in the cloud —<br>it's in your pocket."</h2>
+      <div class="divider" style="margin:0 auto 24px;"></div>
+
+      <p style="font-size:14px;color:rgba(248,250,252,0.55);line-height:1.6;max-width:380px;margin:0 auto 28px;">Faster, more private, and free to run —<br>edge AI is quietly becoming the default,<br>not the exception.</p>
+
+      <div class="follow-btn" style="margin-bottom:28px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="8" y1="4" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="4" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Follow for more
+      </div>
+
+      <div class="footer" style="width:100%;">
+        <div class="footer-line"></div>
+        <div class="footer-row">
+          <div class="author-block" style="margin:0 auto;">
+            <div class="author-avatar">VP</div>
+            <div style="text-align:left;">
+              <div class="author-name">Vijay Pradeep</div>
+              <div class="author-title">Senior AI Architect</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:6px;">
+          <span class="footer-num">10 / 10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

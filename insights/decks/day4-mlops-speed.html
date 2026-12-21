@@ -1,0 +1,594 @@
+﻿<title>AI Deployment Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F15;
+    --accent: #06B6D4;
+    --text: #F8FAFC;
+    --text-dim: rgba(248,250,252,0.5);
+    --text-faint: rgba(248,250,252,0.2);
+    --red: #EF4444;
+    --green: #22C55E;
+    --card-bg: rgba(248,250,252,0.04);
+    --card-border: rgba(248,250,252,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 32px 0;
+    background: #111;
+  }
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    color: var(--text);
+    padding: 48px 44px 44px;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .counter {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-faint);
+  }
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; line-height: 1.6; }
+  .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Slide 1 — Cover */
+  .s1 { justify-content: center; align-items: flex-start; }
+  .s1 .big-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 128px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .s1 h1 { font-size: 30px; line-height: 1.3; margin-bottom: 24px; }
+  .s1 .author-block {
+    margin-top: auto;
+    margin-bottom: 16px;
+  }
+  .s1 .author-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .s1 .author-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Slide 2 — Problem */
+  .s2 h2 { font-size: 26px; margin-bottom: 16px; }
+  .s2 .problem-text {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+  .chaos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+    align-content: center;
+  }
+  .chaos-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 14px 12px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    position: relative;
+  }
+  .chaos-box.disconnected {
+    border-color: rgba(239,68,68,0.3);
+    border-style: dashed;
+  }
+  .chaos-box .x-mark {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 16px;
+    height: 16px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* Slide 3 — Fix 1 */
+  .fix-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .s3 h2, .s4 h2, .s5 h2, .s6 h2 { font-size: 24px; margin-bottom: 20px; line-height: 1.3; }
+  .pipeline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .pipe-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pipe-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .pipe-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .pipe-arrow {
+    width: 44px;
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  .pipe-arrow svg { width: 16px; height: 24px; }
+
+  /* Slide 4 — Checklist */
+  .checklist {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    padding: 8px 0;
+  }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1.5px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .check-box.checked {
+    background: var(--accent);
+  }
+  .check-box.checked svg { display: block; }
+  .check-box svg { display: none; width: 12px; height: 12px; }
+  .check-dots {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    padding-left: 32px;
+  }
+
+  /* Slide 5 — Registry */
+  .registry-visual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .reg-entry {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+  .reg-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+  .reg-version {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(6,182,212,0.1);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .reg-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .reg-status.active {
+    color: var(--green);
+    background: rgba(34,197,94,0.1);
+  }
+  .reg-status.drift {
+    color: #F59E0B;
+    background: rgba(245,158,11,0.1);
+  }
+  .reg-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: rgba(6,182,212,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Slide 6 — Model Card */
+  .card-outline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .mc-block {
+    border-left: 2px solid rgba(6,182,212,0.3);
+    padding: 10px 0 10px 16px;
+  }
+  .mc-block-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .mc-block-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Slide 7 — Results */
+  .results-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-content: center;
+  }
+  .result-col {
+    border-radius: 10px;
+    padding: 20px 16px;
+  }
+  .result-col.before {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+  .result-col.after {
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+  .result-col h3 {
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .result-col.before h3 { color: var(--red); }
+  .result-col.after h3 { color: var(--green); }
+  .result-item {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .result-item .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .result-col.before .dot { background: var(--red); }
+  .result-col.after .dot { background: var(--green); }
+
+  /* Slide 8 — CTA */
+  .s8 { justify-content: center; align-items: center; text-align: center; }
+  .s8 .cta-quote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.4;
+    margin-bottom: 32px;
+    max-width: 400px;
+  }
+  .s8 .cta-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+  .follow-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 12px 36px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .s8 .gradient-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #06B6D4, #22C55E);
+  }
+</style>
+
+<div class="wrapper">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide s1">
+    <div class="label" style="margin-bottom: 24px;">MLOPS CASE STUDY</div>
+    <div class="big-num">40%</div>
+    <h1>How We Cut AI<br>Deployment Time</h1>
+    <p style="font-size: 15px; color: var(--text-dim); margin-bottom: auto;">The unsexy truth about faster model shipping.</p>
+    <div class="author-block">
+      <div class="author-name">Vijay Pradeep</div>
+      <div class="author-title">Senior AI Architect</div>
+    </div>
+    <div class="counter">1 / 8</div>
+  </div>
+
+  <!-- SLIDE 2: THE PROBLEM -->
+  <div class="slide s2">
+    <div class="label" style="margin-bottom: 16px;">THE PROBLEM</div>
+    <h2>Everyone Did It<br>Their Own Way</h2>
+    <p class="problem-text">Every team had its own process. Different pipelines. Different monitoring. Different docs. Some had none.</p>
+    <div class="chaos-grid">
+      <div class="chaos-box disconnected">Pipeline A<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Custom CI/CD<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">No Monitoring<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Ad-hoc Deploy<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Manual Tests<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">No Docs<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Local Scripts<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Tribal Knowledge<div class="x-mark">x</div></div>
+      <div class="chaos-box disconnected">Email Alerts<div class="x-mark">x</div></div>
+    </div>
+    <div class="counter">2 / 8</div>
+  </div>
+
+  <!-- SLIDE 3: FIX 1 -->
+  <div class="slide s3">
+    <div class="fix-num">FIX 01</div>
+    <h2>Standardized MLOps<br>Pipeline Template</h2>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-icon">&#9881;</div>
+        <div class="pipe-label">Data Validation &amp; Preprocessing</div>
+      </div>
+      <div class="pipe-arrow"><svg viewBox="0 0 16 24"><path d="M8 0v18M3 14l5 6 5-6" fill="none" stroke="#06B6D4" stroke-width="1.5"/></svg></div>
+      <div class="pipe-step">
+        <div class="pipe-icon">&#9733;</div>
+        <div class="pipe-label">Training &amp; Evaluation</div>
+      </div>
+      <div class="pipe-arrow"><svg viewBox="0 0 16 24"><path d="M8 0v18M3 14l5 6 5-6" fill="none" stroke="#06B6D4" stroke-width="1.5"/></svg></div>
+      <div class="pipe-step">
+        <div class="pipe-icon">&#9745;</div>
+        <div class="pipe-label">Automated Testing Suite</div>
+      </div>
+      <div class="pipe-arrow"><svg viewBox="0 0 16 24"><path d="M8 0v18M3 14l5 6 5-6" fill="none" stroke="#06B6D4" stroke-width="1.5"/></svg></div>
+      <div class="pipe-step">
+        <div class="pipe-icon">&#9654;</div>
+        <div class="pipe-label">Staged Rollout (Canary &rarr; Prod)</div>
+      </div>
+      <div class="pipe-arrow"><svg viewBox="0 0 16 24"><path d="M8 0v18M3 14l5 6 5-6" fill="none" stroke="#06B6D4" stroke-width="1.5"/></svg></div>
+      <div class="pipe-step">
+        <div class="pipe-icon">&#9673;</div>
+        <div class="pipe-label">Monitoring &amp; Alerting</div>
+      </div>
+    </div>
+    <div class="counter">3 / 8</div>
+  </div>
+
+  <!-- SLIDE 4: FIX 2 -->
+  <div class="slide s4">
+    <div class="fix-num">FIX 02</div>
+    <h2>17-Item Deployment<br>Checklist</h2>
+    <div class="checklist">
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Model performance benchmarked against baseline</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Data drift detection configured</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Rollback procedure documented &amp; tested</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Resource limits &amp; autoscaling rules set</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Model card approved by stakeholder</span>
+      </div>
+      <div class="check-item">
+        <div class="check-box checked"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" fill="none" stroke="#0B0F15" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Logging &amp; audit trail enabled</span>
+      </div>
+      <div class="check-dots">+ 11 more items in the full checklist</div>
+    </div>
+    <div class="counter">4 / 8</div>
+  </div>
+
+  <!-- SLIDE 5: FIX 3 -->
+  <div class="slide s5">
+    <div class="fix-num">FIX 03</div>
+    <h2>Shared Model Registry +<br>Automated Drift Detection</h2>
+    <div class="registry-visual">
+      <div class="reg-entry">
+        <div class="reg-icon">&#128300;</div>
+        <div class="reg-name">churn-predictor</div>
+        <div class="reg-version">v3.2.1</div>
+        <div class="reg-status active">HEALTHY</div>
+      </div>
+      <div class="reg-entry">
+        <div class="reg-icon">&#128202;</div>
+        <div class="reg-name">demand-forecast</div>
+        <div class="reg-version">v2.8.0</div>
+        <div class="reg-status drift">DRIFT</div>
+      </div>
+      <div class="reg-entry">
+        <div class="reg-icon">&#129302;</div>
+        <div class="reg-name">nlu-classifier</div>
+        <div class="reg-version">v5.1.4</div>
+        <div class="reg-status active">HEALTHY</div>
+      </div>
+      <div class="reg-entry">
+        <div class="reg-icon">&#128064;</div>
+        <div class="reg-name">anomaly-detector</div>
+        <div class="reg-version">v1.4.0</div>
+        <div class="reg-status active">HEALTHY</div>
+      </div>
+    </div>
+    <div class="counter">5 / 8</div>
+  </div>
+
+  <!-- SLIDE 6: FIX 4 -->
+  <div class="slide s6">
+    <div class="fix-num">FIX 04</div>
+    <h2>Mandatory Model Cards</h2>
+    <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 24px;">Every model ships with a standardized card covering:</p>
+    <div class="card-outline">
+      <div class="mc-block">
+        <div class="mc-block-title">01 &mdash; Model Overview</div>
+        <div class="mc-block-desc">Purpose, architecture, training data summary</div>
+      </div>
+      <div class="mc-block">
+        <div class="mc-block-title">02 &mdash; Performance Metrics</div>
+        <div class="mc-block-desc">Accuracy, latency, throughput benchmarks</div>
+      </div>
+      <div class="mc-block">
+        <div class="mc-block-title">03 &mdash; Intended Use &amp; Limitations</div>
+        <div class="mc-block-desc">Scope, known failure modes, edge cases</div>
+      </div>
+      <div class="mc-block">
+        <div class="mc-block-title">04 &mdash; Ethical Considerations</div>
+        <div class="mc-block-desc">Bias assessment, fairness metrics, mitigations</div>
+      </div>
+      <div class="mc-block">
+        <div class="mc-block-title">05 &mdash; Operational Runbook</div>
+        <div class="mc-block-desc">Monitoring, alerting thresholds, escalation</div>
+      </div>
+      <div class="mc-block">
+        <div class="mc-block-title">06 &mdash; Ownership &amp; Versioning</div>
+        <div class="mc-block-desc">Team, SLA, deprecation policy, changelog</div>
+      </div>
+    </div>
+    <div class="counter">6 / 8</div>
+  </div>
+
+  <!-- SLIDE 7: THE RESULT -->
+  <div class="slide s7">
+    <div class="label" style="margin-bottom: 16px;">THE RESULT</div>
+    <h2 style="font-size: 24px; margin-bottom: 20px;">Before vs. After</h2>
+    <div class="results-grid">
+      <div class="result-col before">
+        <h3>BEFORE</h3>
+        <div class="result-item"><div class="dot"></div><span>Weeks to deploy a single model</span></div>
+        <div class="result-item"><div class="dot"></div><span>3-5 production incidents per quarter</span></div>
+        <div class="result-item"><div class="dot"></div><span>No audit trail for model decisions</span></div>
+        <div class="result-item"><div class="dot"></div><span>Knowledge locked in individuals</span></div>
+        <div class="result-item"><div class="dot"></div><span>Manual, error-prone rollbacks</span></div>
+      </div>
+      <div class="result-col after">
+        <h3>AFTER</h3>
+        <div class="result-item"><div class="dot"></div><span>40% faster deployment cycle</span></div>
+        <div class="result-item"><div class="dot"></div><span>Incidents dropped by 60%</span></div>
+        <div class="result-item"><div class="dot"></div><span>Full audit-ready documentation</span></div>
+        <div class="result-item"><div class="dot"></div><span>Any engineer can deploy any model</span></div>
+        <div class="result-item"><div class="dot"></div><span>One-click automated rollback</span></div>
+      </div>
+    </div>
+    <div class="counter">7 / 8</div>
+  </div>
+
+  <!-- SLIDE 8: CTA -->
+  <div class="slide s8">
+    <div class="cta-quote">The boring work is usually the most impactful.</div>
+    <p class="cta-sub">Standardize before you optimize.<br>Document before you scale.</p>
+    <button class="follow-btn">FOLLOW FOR MORE</button>
+    <div style="margin-top: 32px;">
+      <span class="author-name" style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px;">Vijay Pradeep</span><br>
+      <span class="author-title" style="font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text-dim);">Senior AI Architect</span>
+    </div>
+    <div class="gradient-bar"></div>
+    <div class="counter">8 / 8</div>
+  </div>
+
+</div>

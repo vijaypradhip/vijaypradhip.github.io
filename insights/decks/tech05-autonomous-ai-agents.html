@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Autonomous AI Agents — ReAct, Tool Use & Multi-Agent Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #06B6D4;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 40px 0;
+  }
+
+  /* ---------- footer (every slide) ---------- */
+  .footer {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    bottom: 0;
+    padding-bottom: 18px;
+  }
+
+  .footer-line {
+    height: 1px;
+    background: linear-gradient(90deg, #06B6D4 0%, rgba(6,182,212,0.06) 100%);
+    margin-bottom: 10px;
+  }
+
+  .footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-author {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+    letter-spacing: 0.2px;
+  }
+
+  .footer-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.3);
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 60px;
+  }
+
+  /* ---------- typography ---------- */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 23px;
+    line-height: 1.22;
+    margin-bottom: 14px;
+  }
+
+  h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #06B6D4;
+    border: 1px solid rgba(6,182,212,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 44px;
+    color: rgba(6,182,212,0.10);
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  /* ---------- reusable card / list bits ---------- */
+  .vs-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .vs-card {
+    flex: 1;
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .vs-card.accent {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.25);
+  }
+
+  .vs-card h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.5);
+    margin-bottom: 10px;
+  }
+
+  .vs-card.accent h4 { color: #06B6D4; }
+
+  .vs-card ul { list-style: none; }
+  .vs-card ul li {
+    padding: 5px 0;
+    font-size: 12.5px;
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+  }
+  .vs-card ul li .dot {
+    color: #06B6D4;
+    flex-shrink: 0;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .stat-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .stat-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #F8FAFC;
+    line-height: 1.1;
+  }
+
+  .stat-card .value.warn { color: #F59E0B; }
+  .stat-card .value.bad { color: #EF4444; }
+
+  .stat-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.4);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .stat-card .desc {
+    font-size: 12px;
+    color: rgba(248,250,252,0.5);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* ReAct loop */
+  .react-loop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 18px;
+    gap: 0;
+  }
+
+  .react-node {
+    width: 100%;
+    background: rgba(6,182,212,0.07);
+    border: 1px solid rgba(6,182,212,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .react-node .idx {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #06B6D4;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(6,182,212,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .react-node .txt h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14.5px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .react-node .txt p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+    line-height: 1.4;
+  }
+
+  .react-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(6,182,212,0.4);
+    font-size: 16px;
+    padding: 4px 0;
+  }
+
+  .loop-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(6,182,212,0.55);
+  }
+
+  .loop-back::before, .loop-back::after {
+    content: "";
+    height: 1px;
+    width: 40px;
+    background: rgba(6,182,212,0.3);
+  }
+
+  /* tool grid */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .tool-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .tool-card .ic {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #06B6D4;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(6,182,212,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .tool-card h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 4px;
+  }
+
+  .tool-card p {
+    font-size: 11.5px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.4;
+  }
+
+  .code-box {
+    background: #0d1420;
+    border: 1px solid rgba(248,250,252,0.08);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #06B6D4; }
+  .code-box .str { color: #A3E635; }
+  .code-box .com { color: rgba(248,250,252,0.3); }
+
+  /* memory stack */
+  .mem-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .mem-tier {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-left: 3px solid #06B6D4;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .mem-tier.t2 { border-left-color: #22C55E; }
+  .mem-tier.t3 { border-left-color: #F59E0B; }
+
+  .mem-tier .mnum {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: rgba(248,250,252,0.35);
+    width: 20px;
+  }
+
+  .mem-tier .mtxt h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #F8FAFC;
+    margin-bottom: 2px;
+  }
+
+  .mem-tier .mtxt p {
+    font-size: 12px;
+    color: rgba(248,250,252,0.55);
+  }
+
+  /* planning strategy grid */
+  .strat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .strat-card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .strat-card .snum {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #06B6D4;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .strat-card h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #F8FAFC;
+    margin-bottom: 6px;
+  }
+
+  .strat-card p {
+    font-size: 11.5px;
+    color: rgba(248,250,252,0.5);
+    line-height: 1.4;
+  }
+
+  /* multi-agent diagrams */
+  .agent-diagrams {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .agent-col {
+    flex: 1;
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .agent-col h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.5);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .agent-node {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #F8FAFC;
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.3);
+    border-radius: 5px;
+    padding: 6px 8px;
+    text-align: center;
+    margin: 0 auto 6px;
+  }
+
+  .agent-node.lead {
+    background: rgba(6,182,212,0.22);
+    border-color: #06B6D4;
+    width: 80%;
+  }
+
+  .agent-node.sub { width: 92%; }
+
+  .peer-ring {
+    position: relative;
+    width: 150px;
+    height: 130px;
+    margin: 6px auto 0;
+  }
+
+  .peer-node {
+    position: absolute;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: #F8FAFC;
+    background: rgba(6,182,212,0.15);
+    border: 1px solid rgba(6,182,212,0.35);
+    border-radius: 5px;
+    padding: 5px 7px;
+    text-align: center;
+  }
+
+  /* framework comparison table */
+  .fw-table {
+    margin-top: 14px;
+    border: 1px solid rgba(248,250,252,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .fw-row {
+    display: flex;
+    border-bottom: 1px solid rgba(248,250,252,0.06);
+  }
+
+  .fw-row:last-child { border-bottom: none; }
+
+  .fw-row.head {
+    background: rgba(6,182,212,0.08);
+  }
+
+  .fw-cell {
+    flex: 1;
+    padding: 9px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: rgba(248,250,252,0.7);
+    border-right: 1px solid rgba(248,250,252,0.06);
+    line-height: 1.35;
+  }
+
+  .fw-cell:last-child { border-right: none; }
+
+  .fw-cell.name {
+    flex: 0 0 78px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    color: #06B6D4;
+    font-size: 10.5px;
+  }
+
+  .fw-row.head .fw-cell {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.5);
+    font-weight: 500;
+  }
+
+  .fw-row.highlight { background: rgba(6,182,212,0.04); }
+
+  /* CTA slide */
+  .quote-mark {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px;
+    color: rgba(6,182,212,0.25);
+    line-height: 1;
+  }
+
+  .follow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.35);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #06B6D4;
+    letter-spacing: 0.5px;
+    margin-top: 22px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AUTONOMOUS AI AGENTS</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">From Chatbots<br>to Action Takers</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 420px;">
+        A single reply is a chatbot. Planning, calling tools, remembering state, and looping until the job is done — that's an agent.
+      </p>
+      <div class="code-box" style="margin-top: 28px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">ReAct</span> · <span class="kw">Tool Use</span> · <span class="kw">Memory</span> · <span class="kw">Planning</span> · <span class="kw">Multi-Agent</span>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">1 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — CHATBOT VS AGENT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE DISTINCTION</div>
+      <h2>Chatbot vs. Agent</h2>
+      <p style="margin-bottom: 4px;">The difference isn't the model. It's the loop around it.</p>
+      <div class="vs-row">
+        <div class="vs-card">
+          <h4>Chatbot</h4>
+          <ul>
+            <li><span class="dot">—</span>Single turn, text in / text out</li>
+            <li><span class="dot">—</span>No tools, no execution</li>
+            <li><span class="dot">—</span>No persistent state</li>
+            <li><span class="dot">—</span>Human drives every step</li>
+          </ul>
+        </div>
+        <div class="vs-card accent">
+          <h4>Agent</h4>
+          <ul>
+            <li><span class="dot">✓</span>Multi-step planning loop</li>
+            <li><span class="dot">✓</span>Calls tools & APIs directly</li>
+            <li><span class="dot">✓</span>Maintains state across steps</li>
+            <li><span class="dot">✓</span>Decides when it's "done"</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mem-stack" style="margin-top: 22px;">
+        <div class="mem-tier">
+          <span class="mnum mono">in</span>
+          <div class="mtxt"><h4>User goal</h4><p>"Book me the cheapest flight to SFO next Tuesday"</p></div>
+        </div>
+      </div>
+      <div style="text-align:center; font-family:'IBM Plex Mono', monospace; color:rgba(6,182,212,0.5); font-size:14px; padding:6px 0;">↓ agent plans → searches → compares → books ↓</div>
+      <div class="mem-stack">
+        <div class="mem-tier t2">
+          <span class="mnum mono">out</span>
+          <div class="mtxt"><h4>Completed outcome</h4><p>Not just an answer — a finished task</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">2 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — REACT PATTERN ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">CORE PATTERN</div>
+      <h2>ReAct: Think Before You Act</h2>
+      <p style="margin-bottom: 4px;">Reasoning + Acting, interleaved. The model narrates its own thinking, then acts on it.</p>
+      <div class="react-loop">
+        <div class="react-node">
+          <div class="idx">T</div>
+          <div class="txt"><h4>Thought</h4><p>"I need current flight prices — I should search."</p></div>
+        </div>
+        <div class="react-arrow">↓</div>
+        <div class="react-node">
+          <div class="idx">A</div>
+          <div class="txt"><h4>Action</h4><p>call search_flights(dest="SFO", date="Tue")</p></div>
+        </div>
+        <div class="react-arrow">↓</div>
+        <div class="react-node">
+          <div class="idx">O</div>
+          <div class="txt"><h4>Observation</h4><p>Tool returns 4 flights, prices $210–$340</p></div>
+        </div>
+        <div class="loop-back">REPEAT UNTIL GOAL MET</div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">3 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — TOOL USE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">TOOL USE</div>
+      <h2>Function Calling &<br>Structured Output</h2>
+      <p style="margin-bottom: 4px;">The model doesn't "do" anything — it emits a structured call, your code executes it, the result comes back as an observation.</p>
+      <div class="tool-grid">
+        <div class="tool-card"><div class="ic">⌕</div><h4>Search</h4><p>Web, docs, internal knowledge bases</p></div>
+        <div class="tool-card"><div class="ic">&lt;/&gt;</div><h4>Code Exec</h4><p>Sandboxed interpreter for computation</p></div>
+        <div class="tool-card"><div class="ic">↔</div><h4>APIs</h4><p>Payments, calendars, third-party services</p></div>
+        <div class="tool-card"><div class="ic">▤</div><h4>Databases</h4><p>Structured reads, writes, queries</p></div>
+      </div>
+      <div class="code-box">
+        <span class="com">// model emits →</span><br>
+        <span class="kw">{</span> "tool": <span class="str">"search_flights"</span>,<br>
+        &nbsp;&nbsp;"args": { "dest": <span class="str">"SFO"</span> } <span class="kw">}</span>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">4 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — MEMORY ARCHITECTURE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">MEMORY ARCHITECTURE</div>
+      <h2>A Three-Tier Memory Stack</h2>
+      <p style="margin-bottom: 4px;">Agents forget by default. Memory is bolted on, deliberately, in layers.</p>
+      <div class="mem-stack" style="margin-top: 18px;">
+        <div class="mem-tier">
+          <span class="mnum mono">01</span>
+          <div class="mtxt"><h4>Short-Term (Buffer)</h4><p>The current conversation / task window — raw, recent, in-context</p></div>
+        </div>
+        <div class="mem-tier t2">
+          <span class="mnum mono">02</span>
+          <div class="mtxt"><h4>Long-Term (Vector Store)</h4><p>Embedded facts & documents, retrieved by semantic similarity</p></div>
+        </div>
+        <div class="mem-tier t3">
+          <span class="mnum mono">03</span>
+          <div class="mtxt"><h4>Episodic (Task Summaries)</h4><p>Compressed records of past tasks — "what worked last time"</p></div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">RETRIEVAL</div>
+          <div class="desc">Pull only what's relevant per step — not the whole history</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">CONSOLIDATION</div>
+          <div class="desc">Periodically summarize buffer → episodic to avoid bloat</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">5 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — PLANNING STRATEGIES ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">PLANNING STRATEGIES</div>
+      <h2>Four Ways Agents Plan</h2>
+      <p style="margin-bottom: 4px;">Not every task needs the same planning depth — pick the strategy for the failure mode you're avoiding.</p>
+      <div class="strat-grid">
+        <div class="strat-card">
+          <div class="snum">01 · REACTIVE</div>
+          <h4>Zero-Shot ReAct</h4>
+          <p>Plan one step at a time, react to each observation. Fast, cheap, can wander.</p>
+        </div>
+        <div class="strat-card">
+          <div class="snum">02 · UPFRONT</div>
+          <h4>Plan-Then-Execute</h4>
+          <p>Draft the full plan first, then execute steps. Predictable, less adaptive.</p>
+        </div>
+        <div class="strat-card">
+          <div class="snum">03 · SEARCH</div>
+          <h4>Tree of Thoughts</h4>
+          <p>Explore multiple reasoning branches, prune the weak ones. Expensive, thorough.</p>
+        </div>
+        <div class="strat-card">
+          <div class="snum">04 · SELF-CORRECT</div>
+          <h4>Reflexion</h4>
+          <p>Critique its own failed attempt, retry with the lesson learned.</p>
+        </div>
+      </div>
+      <div class="code-box" style="margin-top: 16px;">
+        <span class="com">// rule of thumb</span><br>
+        low-stakes → <span class="kw">ReAct</span>&nbsp;&nbsp;|&nbsp;&nbsp;high-stakes → <span class="kw">Plan+Reflexion</span>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">6 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — MULTI-AGENT SYSTEMS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">MULTI-AGENT SYSTEMS</div>
+      <h2>One Agent Doesn't<br>Have to Do It All</h2>
+      <p style="margin-bottom: 4px;">Split roles — Researcher, Coder, Reviewer, Planner — and coordinate them instead of overloading one context window.</p>
+      <div class="agent-diagrams">
+        <div class="agent-col">
+          <h4>Hierarchical</h4>
+          <div class="agent-node lead">Planner</div>
+          <div class="react-arrow" style="text-align:center; padding:2px 0;">↓</div>
+          <div class="agent-node sub">Researcher</div>
+          <div class="agent-node sub">Coder</div>
+          <div class="agent-node sub">Reviewer</div>
+        </div>
+        <div class="agent-col">
+          <h4>Peer-to-Peer</h4>
+          <div class="peer-ring">
+            <div class="peer-node" style="top:0; left:30px;">Researcher</div>
+            <div class="peer-node" style="top:45px; left:0;">Planner</div>
+            <div class="peer-node" style="top:45px; right:0;">Coder</div>
+            <div class="peer-node" style="bottom:0; left:30px;">Reviewer</div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top: 14px; font-size: 12px; color: rgba(248,250,252,0.5);">Hierarchical = one router, clear accountability. Peer-to-peer = agents message each other directly, more flexible, harder to debug.</p>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">7 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — FRAMEWORKS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">FRAMEWORKS</div>
+      <h2>Picking a Framework</h2>
+      <p style="margin-bottom: 4px;">They all implement the same loop — the difference is abstraction level and control.</p>
+      <div class="fw-table">
+        <div class="fw-row head">
+          <div class="fw-cell name">Framework</div>
+          <div class="fw-cell">Model</div>
+          <div class="fw-cell">Best for</div>
+        </div>
+        <div class="fw-row">
+          <div class="fw-cell name">LangGraph</div>
+          <div class="fw-cell">Explicit state graph</div>
+          <div class="fw-cell">Fine-grained control, complex flows</div>
+        </div>
+        <div class="fw-row">
+          <div class="fw-cell name">CrewAI</div>
+          <div class="fw-cell">Role-based crew</div>
+          <div class="fw-cell">Fast prototyping, hierarchical teams</div>
+        </div>
+        <div class="fw-row">
+          <div class="fw-cell name">AutoGen</div>
+          <div class="fw-cell">Conversable agents</div>
+          <div class="fw-cell">Research, peer-to-peer dialogue</div>
+        </div>
+        <div class="fw-row highlight">
+          <div class="fw-cell name">Claude Agent SDK</div>
+          <div class="fw-cell">Native tool loop</div>
+          <div class="fw-cell">Production-grade, minimal scaffolding</div>
+        </div>
+      </div>
+      <p style="margin-top: 14px; font-size: 12px; color: rgba(248,250,252,0.5);">Start with the least abstraction that solves your problem — every layer added is a layer to debug later.</p>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">8 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — PRODUCTION CHALLENGES ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">PRODUCTION CHALLENGES</div>
+      <h2>The Demo Isn't the Hard Part</h2>
+      <p style="margin-bottom: 4px;">Agents fail in ways single-turn LLM calls never do — and they're expensive when they do.</p>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="value bad">20–40%</div>
+          <div class="label">TASK FAILURE RATE</div>
+          <div class="desc">Multi-step tasks compound errors at every hop</div>
+        </div>
+        <div class="stat-card">
+          <div class="value warn">10–50x</div>
+          <div class="label">TOKEN COST</div>
+          <div class="desc">Loops, retries & context re-reads add up fast</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">Safety</div>
+          <div class="label">GUARDRAILS</div>
+          <div class="desc">Tool access = real-world side effects, sandbox it</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">Eval</div>
+          <div class="label">MEASUREMENT</div>
+          <div class="desc">No single "accuracy" score — outcomes are trajectories</div>
+        </div>
+      </div>
+      <div class="code-box" style="margin-top: 14px;">
+        <span class="com">// what actually helps</span><br>
+        step limits · human checkpoints · replayable traces
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">9 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div class="quote-mark">"</div>
+      <h1 style="font-size: 25px; max-width: 420px; margin-top: -10px;">The agent revolution isn't about smarter models —</h1>
+      <h1 style="font-size: 25px; max-width: 420px; color: #06B6D4; margin-top: 10px;">it's about better orchestration.</h1>
+      <div class="follow-pill">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 28px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(6,182,212,0.15); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #06B6D4;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-row">
+        <span class="footer-author">Vijay Pradeep · Senior AI Architect</span>
+        <span class="footer-num">10 / 10</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

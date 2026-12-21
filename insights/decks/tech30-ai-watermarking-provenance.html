@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Watermarking &amp; Provenance — Can We Still Tell What's Real?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #8B5CF6;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 40px 0;
+  }
+
+  /* footer */
+  .footer { position: absolute; left: 40px; right: 40px; bottom: 0; padding-bottom: 18px; }
+  .footer-line { height: 1px; background: linear-gradient(90deg, #8B5CF6 0%, rgba(139,92,246,0.06) 100%); margin-bottom: 10px; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; }
+  .footer-author { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px; color: rgba(248,250,252,0.55); letter-spacing: 0.2px; }
+  .footer-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: rgba(248,250,252,0.3); }
+
+  .content { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 58px; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; line-height: 1.15; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; font-size: 23px; line-height: 1.22; margin-bottom: 10px; }
+  h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #F8FAFC; }
+
+  p, li { font-family: 'DM Sans', sans-serif; font-weight: 400; color: rgba(248,250,252,0.75); font-size: 14px; line-height: 1.5; }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #A78BFA;
+    border: 1px solid rgba(139,92,246,0.4);
+    padding: 4px 12px; border-radius: 3px; margin-bottom: 14px; width: fit-content;
+  }
+
+  .slide-num-mark {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px;
+    color: rgba(139,92,246,0.14); position: absolute; top: 28px; right: 40px; line-height: 1;
+  }
+
+  /* generic card */
+  .card {
+    background: rgba(248,250,252,0.03);
+    border: 1px solid rgba(248,250,252,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .card.accent { background: rgba(139,92,246,0.07); border-color: rgba(139,92,246,0.35); }
+  .card h4 { font-size: 14px; margin-bottom: 3px; }
+  .card p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+
+  .lbl {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: rgba(248,250,252,0.5);
+  }
+  .lbl.acc { color: #A78BFA; }
+
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; }
+
+  .code-box {
+    background: #0d1420; border: 1px solid rgba(248,250,252,0.08); border-radius: 8px;
+    padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    line-height: 1.6; color: rgba(248,250,252,0.65);
+  }
+  .code-box .kw { color: #A78BFA; }
+  .code-box .com { color: rgba(248,250,252,0.35); }
+  .code-box .ok { color: #4ADE80; }
+
+  .arrow { font-family: 'IBM Plex Mono', monospace; color: rgba(167,139,250,0.7); font-size: 14px; text-align: center; line-height: 1; padding: 4px 0; }
+
+  .chip {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(139,92,246,0.14); border: 1px solid rgba(139,92,246,0.4); color: #C4B5FD;
+  }
+
+  .follow-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.45); border-radius: 999px;
+    padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #C4B5FD; letter-spacing: 0.5px;
+  }
+
+  /* ---- slide-specific additions ---- */
+  .tok-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tok { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 4px; background: rgba(248,250,252,0.06); color: rgba(248,250,252,0.5); border: 1px solid rgba(248,250,252,0.08); }
+  .tok.g { background: rgba(139,92,246,0.25); color: #E9E1FF; border-color: #8B5CF6; }
+
+  .flow { display: flex; align-items: stretch; gap: 4px; }
+  .flow .step { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; background: rgba(248,250,252,0.04); border: 1px solid rgba(248,250,252,0.1); }
+  .flow .step.hl { background: rgba(139,92,246,0.18); border-color: #8B5CF6; }
+  .flow .step b { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #F8FAFC; display: block; margin-bottom: 2px; }
+  .flow .step span { font-family: 'DM Sans', sans-serif; font-size: 11px; color: rgba(248,250,252,0.55); line-height: 1.25; display: block; }
+  .flow .fa { align-self: center; font-family: 'IBM Plex Mono', monospace; color: rgba(167,139,250,0.8); font-size: 13px; }
+
+  .vs { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid rgba(248,250,252,0.1); border-radius: 8px; overflow: hidden; }
+  .vs th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 10px; color: rgba(248,250,252,0.5); background: rgba(248,250,252,0.04); }
+  .vs th.acc { color: #A78BFA; background: rgba(139,92,246,0.12); }
+  .vs td { font-family: 'DM Sans', sans-serif; font-size: 12.5px; line-height: 1.35; color: rgba(248,250,252,0.78); padding: 9px 10px; border-top: 1px solid rgba(248,250,252,0.07); vertical-align: top; }
+  .vs td.k { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12.5px; color: #F8FAFC; width: 84px; }
+
+  .check { display: flex; gap: 12px; align-items: flex-start; }
+  .check .n { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(139,92,246,0.18); border: 1px solid rgba(139,92,246,0.5); color: #C4B5FD; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .check h4 { font-size: 14px; margin-bottom: 2px; }
+  .check p { font-size: 12px; color: rgba(248,250,252,0.6); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 — TITLE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center;">
+      <div class="tag">AI WATERMARKING</div>
+      <h1 style="font-size: 34px; margin-bottom: 18px;">AI Watermarking &amp;<br>Provenance — Can We<br>Still Tell What's Real?</h1>
+      <p style="font-size: 15.5px; color: rgba(248,250,252,0.6); line-height: 1.6; max-width: 430px;">
+        Synthetic media is now cheap and convincing. Guessing by eye no longer works, so the industry is building ways to mark and prove content origin.
+      </p>
+      <div class="code-box" style="margin-top: 26px; width: fit-content;">
+        <span class="com">// this deck covers</span><br>
+        <span class="kw">Detectors</span> · <span class="kw">Watermarks</span> · <span class="kw">Provenance</span> · <span class="kw">Limits</span> · <span class="kw">Actions</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">01 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 2 — THE PROBLEM ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">02</div>
+    <div class="content">
+      <div class="tag">THE PROBLEM</div>
+      <h2>Fakes Got Cheap and Convincing</h2>
+      <p style="margin-bottom: 12px;">Realistic AI images, cloned voices and synthetic video can now be produced at low cost, by almost anyone.</p>
+      <div class="card accent" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 8px;">The cost of making a fake</div>
+        <div class="row" style="align-items: center;">
+          <div style="flex:1;">
+            <div class="lbl" style="margin-bottom: 4px;">Before</div>
+            <div style="height: 14px; border-radius: 7px; background: rgba(248,250,252,0.07); overflow: hidden;"><i style="display:block; height:100%; width:88%; background: rgba(248,250,252,0.35);"></i></div>
+            <p style="font-size: 11.5px; margin-top: 4px; color: rgba(248,250,252,0.55);">Skilled editors, time, budget</p>
+          </div>
+          <div style="flex:1;">
+            <div class="lbl acc" style="margin-bottom: 4px;">Now</div>
+            <div style="height: 14px; border-radius: 7px; background: rgba(248,250,252,0.07); overflow: hidden;"><i style="display:block; height:100%; width:14%; background: #8B5CF6;"></i></div>
+            <p style="font-size: 11.5px; margin-top: 4px; color: rgba(248,250,252,0.55);">A prompt or a short audio sample</p>
+          </div>
+        </div>
+        <p style="font-size: 11px; margin-top: 6px; color: rgba(248,250,252,0.4);"><span class="mono" style="color:#A78BFA;">ILLUSTRATIVE</span> &nbsp;Conceptual, not measured.</p>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Deepfake fraud</h4><p>Cloned voices and faces used to pressure staff into moving money or sharing access.</p></div>
+        <div class="card"><h4>Misinformation</h4><p>Fabricated images and clips can spread widely before anyone checks them.</p></div>
+        <div class="card"><h4>Impersonation</h4><p>Executives, public figures and ordinary people can be convincingly copied.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">02 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3 — DETECTORS FALL SHORT ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">03</div>
+    <div class="content">
+      <div class="tag">THE OBVIOUS FIX</div>
+      <h2>Why "AI Detectors" Fall Short</h2>
+      <p style="margin-bottom: 12px;">Classifiers that look at content and guess "AI or human?" are not a dependable foundation.</p>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 8px;">A detector only outputs a guess</div>
+        <div class="flow">
+          <div class="step"><b>Content</b><span>image · text · audio</span></div>
+          <div class="fa">→</div>
+          <div class="step hl"><b>Classifier</b><span>statistical guess</span></div>
+          <div class="fa">→</div>
+          <div class="step"><b>"Probably AI"</b><span>not proof</span></div>
+        </div>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>False positives</h4><p>Genuine human writing can be flagged as AI, which has led to unfair accusations, notably in education.</p></div>
+        <div class="card"><h4>False negatives</h4><p>Lightly edited or newer AI output can slip through undetected.</p></div>
+        <div class="card"><h4>A moving target</h4><p>As generative models improve, the telltale artifacts detectors learned from fade away.</p></div>
+        <div class="card accent"><h4>The takeaway</h4><p>A detector's score is a hint, not evidence. We need signals attached to content from the start.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">03 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4 — INVISIBLE WATERMARKS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">04</div>
+    <div class="content">
+      <div class="tag">APPROACH 1 · WATERMARKS</div>
+      <h2>Invisible Watermarks</h2>
+      <p style="margin-bottom: 12px;">A signal is embedded into the pixels or audio as the content is generated. People can't see or hear it, but software can detect it.</p>
+      <div class="flow" style="margin-bottom: 12px;">
+        <div class="step"><b>Generate</b><span>model creates image or audio</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>Embed</b><span>hidden signal woven in</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Share</b><span>looks and sounds normal</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>Detect</b><span>software finds signal</span></div>
+      </div>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 8px;">Same to the eye, different to a detector</div>
+        <svg viewBox="0 0 440 74" width="100%" height="74" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plain pixel grid next to a grid with a faint hidden pattern">
+          <g>
+            <rect x="0" y="4" width="200" height="64" rx="6" fill="rgba(248,250,252,0.05)" stroke="rgba(248,250,252,0.12)"/>
+            <g fill="rgba(248,250,252,0.22)">
+              <rect x="14" y="14" width="22" height="20" rx="2"/><rect x="42" y="14" width="22" height="20" rx="2"/><rect x="70" y="14" width="22" height="20" rx="2"/><rect x="98" y="14" width="22" height="20" rx="2"/><rect x="126" y="14" width="22" height="20" rx="2"/><rect x="154" y="14" width="22" height="20" rx="2"/>
+              <rect x="14" y="40" width="22" height="20" rx="2"/><rect x="42" y="40" width="22" height="20" rx="2"/><rect x="70" y="40" width="22" height="20" rx="2"/><rect x="98" y="40" width="22" height="20" rx="2"/><rect x="126" y="40" width="22" height="20" rx="2"/><rect x="154" y="40" width="22" height="20" rx="2"/>
+            </g>
+          </g>
+          <text x="220" y="42" fill="#A78BFA" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">≈</text>
+          <g transform="translate(240,0)">
+            <rect x="0" y="4" width="200" height="64" rx="6" fill="rgba(248,250,252,0.05)" stroke="rgba(139,92,246,0.5)"/>
+            <g fill="rgba(248,250,252,0.22)">
+              <rect x="14" y="14" width="22" height="20" rx="2"/><rect x="42" y="14" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/><rect x="70" y="14" width="22" height="20" rx="2"/><rect x="98" y="14" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/><rect x="126" y="14" width="22" height="20" rx="2"/><rect x="154" y="14" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/>
+              <rect x="14" y="40" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/><rect x="42" y="40" width="22" height="20" rx="2"/><rect x="70" y="40" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/><rect x="98" y="40" width="22" height="20" rx="2"/><rect x="126" y="40" width="22" height="20" rx="2" fill="rgba(167,139,250,0.4)"/><rect x="154" y="40" width="22" height="20" rx="2"/>
+            </g>
+          </g>
+        </svg>
+        <div style="display:flex; justify-content: space-between; margin-top: 4px;"><span class="lbl">unmarked</span><span class="lbl acc">hidden pattern (exaggerated)</span></div>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Example: SynthID</h4><p>Google DeepMind's SynthID embeds imperceptible watermarks in AI-generated images, audio, video and text.</p></div>
+        <div class="card accent"><h4>Partial resilience</h4><p>Designed to survive some edits such as resizing or compression, but not all transformations.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">04 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5 — TEXT WATERMARKING ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">05</div>
+    <div class="content">
+      <div class="tag">APPROACH 1 · TEXT</div>
+      <h2>Watermarking Text</h2>
+      <p style="margin-bottom: 12px;">There are no pixels to hide a signal in, so the model's word choices carry it. A secret key nudges which tokens it prefers.</p>
+      <div class="lbl" style="margin-bottom: 5px;">Key splits the vocabulary at each step</div>
+      <div class="card" style="margin-bottom: 8px;">
+        <div class="tok-row">
+          <span class="tok g">the</span><span class="tok">a</span><span class="tok g">quick</span><span class="tok">fast</span><span class="tok g">report</span><span class="tok">memo</span><span class="tok g">shows</span><span class="tok">notes</span><span class="tok">that</span><span class="tok g">results</span>
+        </div>
+        <p style="font-size: 11.5px; margin-top: 8px; color: rgba(248,250,252,0.55);"><span style="color:#C4B5FD;">Purple</span> = "green list" tokens. The model is gently biased toward them.</p>
+      </div>
+      <div class="arrow">↓ detector, holding the key ↓</div>
+      <div class="card accent" style="margin-bottom: 12px;">
+        <div class="lbl acc" style="margin-bottom: 4px;">Statistical test</div>
+        <p style="font-size: 12.5px; color: rgba(248,250,252,0.75);">Count green tokens. Far more than chance would give suggests the text was watermarked.</p>
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Paraphrasing weakens it</h4><p>Rewriting the text replaces tokens and dilutes the signal.</p></div>
+        <div class="card"><h4>Short texts are hard</h4><p>Too few tokens means too little statistical evidence either way.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">05 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 6 — PROVENANCE / C2PA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">06</div>
+    <div class="content">
+      <div class="tag">APPROACH 2 · PROVENANCE</div>
+      <h2>C2PA &amp; Content Credentials</h2>
+      <p style="margin-bottom: 12px;">Instead of detecting fakes, record where content came from. Cryptographically signed metadata says who or what created it and how it was edited.</p>
+      <div class="flow" style="margin-bottom: 12px;">
+        <div class="step"><b>Capture</b><span>camera or AI app</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>Manifest</b><span>signed claims</span></div>
+        <div class="fa">→</div>
+        <div class="step"><b>Edits</b><span>appended, re-signed</span></div>
+        <div class="fa">→</div>
+        <div class="step hl"><b>Verify</b><span>viewer checks chain</span></div>
+      </div>
+      <div class="code-box" style="margin-bottom: 12px;">
+        <span class="com">// simplified manifest</span><br>
+        <span class="kw">created_by</span>: camera / AI tool<br>
+        <span class="kw">edits</span>: crop, color adjust<br>
+        <span class="kw">signature</span>: <span class="ok">valid</span> · tamper-evident
+      </div>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Open standard</h4><p>C2PA is an open technical standard; "Content Credentials" is the user-facing label built on it.</p></div>
+        <div class="card accent"><h4>Tamper-evident history</h4><p>If the content or its record is altered after signing, verification fails, so changes can't be hidden silently.</p></div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">06 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 7 — WATERMARK VS PROVENANCE ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">07</div>
+    <div class="content">
+      <div class="tag">COMPARISON</div>
+      <h2>Watermark vs. Provenance</h2>
+      <p style="margin-bottom: 12px;">Different tools with different strengths. They are complementary, not rivals.</p>
+      <table class="vs">
+        <tr><th></th><th>Watermark</th><th class="acc">Provenance</th></tr>
+        <tr><td class="k">Where</td><td>Inside the content itself</td><td>Attached metadata (signed)</td></tr>
+        <tr><td class="k">Proves</td><td>Likely made by a specific AI system</td><td>Who or what made it, and the edit history</td></tr>
+        <tr><td class="k">Richness</td><td>A signal, little detail</td><td>Rich, structured history</td></tr>
+        <tr><td class="k">Copying</td><td>Can survive some copying and edits</td><td>Can be stripped when re-saved or re-uploaded</td></tr>
+        <tr><td class="k">Needs</td><td>Detector access, often vendor-specific</td><td>Signing at source, support in tools</td></tr>
+      </table>
+      <div class="card accent" style="margin-top: 12px;">
+        <h4>Best together</h4>
+        <p>Provenance gives the rich story when it's present. A watermark can still hint at origin when metadata is lost.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">07 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 8 — LIMITS ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">08</div>
+    <div class="content">
+      <div class="tag">LIMITS</div>
+      <h2>Where It Breaks Down</h2>
+      <p style="margin-bottom: 12px;">Neither approach is a silver bullet. Know the gaps before you rely on them.</p>
+      <div class="col" style="gap: 8px;">
+        <div class="card"><h4>Metadata stripping</h4><p>Many platforms and tools remove metadata on upload or export, taking the credentials with it.</p></div>
+        <div class="card"><h4>Screenshots and re-recording</h4><p>Capturing the screen or re-recording audio creates a fresh file with no history attached.</p></div>
+        <div class="card"><h4>Adversarial removal</h4><p>Determined attackers can try to degrade or erase watermarks, or forge signals.</p></div>
+        <div class="card"><h4>Unmarked models</h4><p>Open-source or self-hosted models may not embed any watermark at all.</p></div>
+      </div>
+      <div class="card accent" style="margin-top: 12px; border-left: 3px solid #8B5CF6;">
+        <h4>No label is not proof</h4>
+        <p>Content without a mark or credential isn't necessarily real, and isn't necessarily fake. Absence proves nothing.</p>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">08 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 9 — WHAT ORGANIZATIONS SHOULD DO ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 10</div>
+  <div class="slide">
+    <div class="slide-num-mark">09</div>
+    <div class="content">
+      <div class="tag">ACTION PLAN</div>
+      <h2>What Organizations Should Do</h2>
+      <p style="margin-bottom: 14px;">Layer practical defenses. Don't wait for a perfect technical fix.</p>
+      <div class="col" style="gap: 10px;">
+        <div class="card check"><div class="n">1</div><div><h4>Sign official media</h4><p>Attach Content Credentials to your own images, video and releases so authentic material can be verified.</p></div></div>
+        <div class="card check"><div class="n">2</div><div><h4>Label AI-generated content</h4><p>Disclose synthetic media clearly and keep any watermarks and credentials intact.</p></div></div>
+        <div class="card check"><div class="n">3</div><div><h4>Verify before you share</h4><p>Check credentials, trace the original source, and look for independent confirmation.</p></div></div>
+        <div class="card check"><div class="n">4</div><div><h4>Train staff on deepfake fraud</h4><p>Teach the pattern: urgent requests that rely on a familiar voice or face.</p></div></div>
+      </div>
+      <div class="code-box" style="margin-top: 12px;">
+        <span class="com">// voice-clone payment request?</span><br>
+        <span class="kw">hang up</span> → <span class="ok">call back on a known number</span>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">09 / 10</span></div></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 10 — CTA ============ -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 10 / 10</div>
+  <div class="slide">
+    <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-size:64px; line-height:1; color:rgba(139,92,246,0.3);">"</div>
+      <h1 style="font-size: 26px; max-width: 420px; margin-top: -10px;">We can't detect our way out of deepfakes.</h1>
+      <h1 style="font-size: 26px; max-width: 420px; color: #A78BFA; margin-top: 8px;">We have to prove what's real.</h1>
+      <p style="margin-top: 16px; font-size: 13px; color: rgba(248,250,252,0.55);">Watermarks · Provenance · Verification habits</p>
+      <div class="follow-pill" style="margin-top: 22px;">↳ FOLLOW FOR MORE ON AI SYSTEMS</div>
+      <div style="margin-top: 26px; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(139,92,246,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: #A78BFA;">VP</div>
+        <div style="text-align: left;">
+          <div style="font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 14px; color: #F8FAFC;">Vijay Pradeep</div>
+          <div style="font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(248,250,252,0.4);">Senior AI Architect</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><div class="footer-line"></div><div class="footer-row"><span class="footer-author">Vijay Pradeep · Senior AI Architect</span><span class="footer-num">10 / 10</span></div></div>
+  </div>
+</div>
+
+</body>
+</html>

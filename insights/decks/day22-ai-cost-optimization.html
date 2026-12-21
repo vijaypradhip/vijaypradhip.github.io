@@ -1,0 +1,775 @@
+<title>Day 22 — How We Cut LLM Costs by 10x Without Losing Quality</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 48px;
+  }
+
+  .slide-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(248,250,252,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide {
+    width: 540px;
+    height: 675px;
+    background: #0B0F15;
+    border-top: 3px solid #10B981;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 44px 40px;
+  }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.2);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    color: #F8FAFC;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p, li {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: rgba(248,250,252,0.75);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .strategy-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    color: rgba(16,185,129,0.15);
+    position: absolute;
+    top: 36px;
+    right: 40px;
+    line-height: 1;
+  }
+
+  .strategy-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 12px;
+  }
+
+  .accent-box {
+    background: rgba(16,185,129,0.06);
+    border-left: 3px solid rgba(16,185,129,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-top: auto;
+  }
+
+  .accent-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .accent-box strong {
+    color: #10B981;
+  }
+
+  .danger-box {
+    background: rgba(239,68,68,0.06);
+    border-left: 3px solid rgba(239,68,68,0.4);
+    padding: 14px 16px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .danger-box p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.55;
+  }
+
+  .danger-box strong {
+    color: #EF4444;
+  }
+
+  /* Strategy detail cards */
+  .detail-card {
+    background: rgba(16,185,129,0.05);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .detail-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #10B981;
+    margin-bottom: 6px;
+  }
+
+  .detail-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.65);
+    line-height: 1.45;
+  }
+
+  .detail-card .metric {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(248,250,252,0.4);
+    margin-top: 4px;
+  }
+
+  /* Before/After comparison */
+  .compare-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .compare-col {
+    flex: 1;
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .compare-col.before {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .compare-col.after {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+  }
+
+  .compare-col h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .compare-col.before h3 { color: #EF4444; }
+  .compare-col.after h3 { color: #10B981; }
+
+  .compare-col ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .compare-col ul li {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 3px 0;
+    color: rgba(248,250,252,0.65);
+  }
+
+  .compare-col ul li::before {
+    content: ">";
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(248,250,252,0.25);
+    margin-right: 6px;
+  }
+
+  /* Tier routing cards */
+  .tier-card {
+    background: rgba(16,185,129,0.05);
+    border: 1px solid rgba(16,185,129,0.15);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tier-card .arrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: rgba(16,185,129,0.5);
+    flex-shrink: 0;
+  }
+
+  .tier-card p {
+    font-size: 13px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.4;
+  }
+
+  .tier-card .model-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #10B981;
+    font-weight: 500;
+  }
+
+  /* Metrics dashboard */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .metric-card {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .metric-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  .metric-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #10B981;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-card .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(248,250,252,0.45);
+    line-height: 1.4;
+  }
+
+  .metric-card.danger {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .metric-card.danger .value {
+    color: #EF4444;
+  }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.5);
+    width: 110px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 18px;
+    background: rgba(248,250,252,0.04);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.6);
+  }
+
+  .bar-fill.green { background: rgba(16,185,129,0.7); }
+  .bar-fill.red { background: rgba(239,68,68,0.6); }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #10B981;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item p {
+    font-size: 13.5px;
+    color: rgba(248,250,252,0.7);
+    line-height: 1.45;
+  }
+
+  .check-item strong {
+    color: #F8FAFC;
+    font-weight: 500;
+  }
+
+  /* CTA */
+  .cta-quote {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: rgba(248,250,252,0.85);
+    line-height: 1.55;
+    font-style: italic;
+    border-left: 3px solid #10B981;
+    padding-left: 20px;
+    margin-bottom: 28px;
+  }
+
+  .follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #10B981;
+    color: #0B0F15;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+  }
+
+  .author-line {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(248,250,252,0.6);
+    margin-top: 8px;
+  }
+
+  .author-line strong {
+    color: #F8FAFC;
+  }
+
+  .stat-callout {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    color: #10B981;
+    line-height: 1;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: rgba(16,185,129,0.3);
+    margin: 16px 0;
+  }
+
+  /* Code snippet style */
+  .code-block {
+    background: rgba(16,185,129,0.04);
+    border: 1px solid rgba(16,185,129,0.12);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(248,250,252,0.6);
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  .code-block .key { color: #10B981; }
+  .code-block .comment { color: rgba(248,250,252,0.3); }
+
+  /* Savings highlight */
+  .savings-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #10B981;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 4px;
+    padding: 4px 10px;
+    margin-top: 8px;
+  }
+</style>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 1 / 9</div>
+  <div class="slide">
+    <div class="tag">AI IN PRACTICE</div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="stat-callout" style="font-size:56px; margin-bottom:8px;">10x</div>
+      <h1 style="font-size:28px; margin-bottom:16px;">How We Cut LLM Costs<br>Without Losing Quality</h1>
+      <div class="divider"></div>
+      <p style="font-size:16px; color:rgba(248,250,252,0.6); margin-top:12px;">From $47K/month to $4.2K/month<br>across 3 clinical AI applications.</p>
+    </div>
+    <div class="author-line"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">01 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 2 / 9</div>
+  <div class="slide">
+    <div class="strategy-tag">THE PROBLEM</div>
+    <h2 style="font-size:22px; margin-bottom:16px;">$47K/Month in LLM Costs.<br>For 3 Apps.</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:20px;">We were running GPT-4 for everything. Every query. Every task. No discrimination.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="detail-card">
+        <h3>Clinical Note Summarization</h3>
+        <p>Summarizing patient visit notes for physician review</p>
+        <div class="metric">$18K/mo &middot; 420K calls/mo &middot; GPT-4 for all</div>
+      </div>
+      <div class="detail-card">
+        <h3>Diagnostic Decision Support</h3>
+        <p>Differential diagnosis suggestions from symptoms and lab results</p>
+        <div class="metric">$21K/mo &middot; 180K calls/mo &middot; GPT-4 for all</div>
+      </div>
+      <div class="detail-card">
+        <h3>Patient Intake Automation</h3>
+        <p>ICD-10 coding, appointment scheduling, insurance verification</p>
+        <div class="metric">$8K/mo &middot; 650K calls/mo &middot; GPT-4 for all</div>
+      </div>
+    </div>
+    <div class="danger-box" style="margin-top:12px;">
+      <p><strong>The root cause:</strong> No cost awareness in the architecture. Every task, regardless of complexity, hit the most expensive model.</p>
+    </div>
+    <div class="slide-counter">02 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: STRATEGY 1 — PROMPT CACHING -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 3 / 9</div>
+  <div class="slide">
+    <div class="strategy-num">01</div>
+    <div class="strategy-tag">STRATEGY #1</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Prompt Caching</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Our clinical note summarizer sent the same 2,400-token system prompt with every single request. That's pure waste.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="detail-card">
+        <h3>What We Cached</h3>
+        <p>System prompts for clinical note summarization &mdash; medical terminology rules, output format, HIPAA-compliant language constraints</p>
+      </div>
+      <div class="detail-card">
+        <h3>How It Works</h3>
+        <p>Cached prompts are stored server-side. Subsequent calls reference the cache ID instead of resending 2,400 tokens every time.</p>
+      </div>
+      <div class="code-block">
+        <span class="comment">// Before: 2,400 tokens per call</span><br>
+        <span class="key">system_prompt</span>: "You are a clinical summarizer..."<br><br>
+        <span class="comment">// After: cached, ~10 tokens reference</span><br>
+        <span class="key">cached_prompt_id</span>: "clin_summ_v3"
+      </div>
+    </div>
+    <div class="savings-badge">-60% cost on repeated contexts</div>
+    <div class="slide-counter">03 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: STRATEGY 2 — MODEL TIERING -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 4 / 9</div>
+  <div class="slide">
+    <div class="strategy-num">02</div>
+    <div class="strategy-tag">STRATEGY #2</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Model Tiering</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Not every task needs the smartest model. We built a routing layer that matches task complexity to model capability.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:8px; justify-content:center;">
+      <div class="tier-card">
+        <span class="arrow">&rarr;</span>
+        <div>
+          <p>ICD-10 code lookup, appointment scheduling, insurance verification</p>
+          <span class="model-name">Haiku / GPT-3.5 &middot; $0.001/1K tokens</span>
+        </div>
+      </div>
+      <div class="tier-card">
+        <span class="arrow">&rarr;</span>
+        <div>
+          <p>Clinical note summarization, lab result interpretation</p>
+          <span class="model-name">Sonnet / GPT-4o-mini &middot; $0.01/1K tokens</span>
+        </div>
+      </div>
+      <div class="tier-card">
+        <span class="arrow">&rarr;</span>
+        <div>
+          <p>Differential diagnosis, complex drug interaction analysis</p>
+          <span class="model-name">Opus / GPT-4 &middot; $0.06/1K tokens</span>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Result:</strong> 72% of our queries didn't need GPT-4. A simple classifier routes each request to the right tier in &lt;5ms.</p>
+    </div>
+    <div class="slide-counter">04 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: STRATEGY 3 — SEMANTIC CACHING -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 5 / 9</div>
+  <div class="slide">
+    <div class="strategy-num">03</div>
+    <div class="strategy-tag">STRATEGY #3</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Semantic Caching</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Patients ask similar questions. "What are the side effects of metformin?" doesn't need a fresh LLM call every time.</p>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="detail-card">
+        <h3>How It Works</h3>
+        <p>Embed incoming queries, compare against cached embeddings with cosine similarity. If similarity &gt; 0.95, return cached response.</p>
+      </div>
+      <div class="detail-card">
+        <h3>Cache Strategy</h3>
+        <p>TTL-based expiration per clinical domain. Medication info: 7 days. Dosing guidelines: 24 hours. Scheduling queries: 1 hour.</p>
+      </div>
+      <div class="bar-chart">
+        <p style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(248,250,252,0.35); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">Cache Hit Rate by Category</p>
+        <div class="bar-row">
+          <span class="bar-label">Medication FAQ</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:62%;">62%</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Scheduling</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:48%;">48%</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Lab results</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:28%;">28%</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Diagnosis</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:12%;">12%</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="savings-badge">40% avg cache hit rate</div>
+    <div class="slide-counter">05 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: STRATEGY 4 — BATCH PROCESSING -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 6 / 9</div>
+  <div class="slide">
+    <div class="strategy-num">04</div>
+    <div class="strategy-tag">STRATEGY #4</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Batch Processing</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Not everything needs a real-time response. We identified tasks that could wait and batched them.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="compare-row" style="flex:1;">
+        <div class="compare-col before">
+          <h3>Real-Time (Before)</h3>
+          <ul>
+            <li>Discharge summaries</li>
+            <li>Lab result narratives</li>
+            <li>Post-visit instructions</li>
+            <li>Referral letter drafts</li>
+          </ul>
+          <p style="font-size:11px; color:rgba(239,68,68,0.6); margin-top:8px; font-family:'IBM Plex Mono',monospace;">Each call: full API price</p>
+        </div>
+        <div class="compare-col after">
+          <h3>Batched (After)</h3>
+          <ul>
+            <li>Queued every 15 min</li>
+            <li>Batch API endpoint</li>
+            <li>Results within 1 hour</li>
+            <li>50% cheaper per token</li>
+          </ul>
+          <p style="font-size:11px; color:rgba(16,185,129,0.6); margin-top:8px; font-family:'IBM Plex Mono',monospace;">Batch pricing: half cost</p>
+        </div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>Key insight:</strong> Physicians don't need discharge summaries in 200ms. A 30-minute SLA is perfectly fine &mdash; and 50% cheaper.</p>
+    </div>
+    <div class="slide-counter">06 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: STRATEGY 5 — OUTPUT TOKEN OPTIMIZATION -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 7 / 9</div>
+  <div class="slide">
+    <div class="strategy-num">05</div>
+    <div class="strategy-tag">STRATEGY #5</div>
+    <h2 style="font-size:20px; margin-bottom:16px;">Output Token Optimization</h2>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Output tokens cost 3-4x more than input tokens. We were generating 800-token responses when 200 tokens conveyed the same clinical information.</p>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+      <div class="detail-card">
+        <h3>Structured Output Schemas</h3>
+        <p>Force JSON response format with defined fields. No prose, no filler. Just the clinical data the downstream system needs.</p>
+      </div>
+      <div class="detail-card">
+        <h3>max_tokens Limits</h3>
+        <p>Set per-endpoint caps. ICD-10 coding: 50 tokens. Note summary: 300 tokens. Diagnosis support: 500 tokens.</p>
+      </div>
+      <div class="detail-card">
+        <h3>Stop Sequences</h3>
+        <p>Custom stop tokens prevent the model from generating boilerplate disclaimers and repetitive sign-offs on every clinical response.</p>
+      </div>
+    </div>
+    <div class="savings-badge">800 &rarr; 200 avg output tokens</div>
+    <div class="slide-counter">07 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: RESULTS DASHBOARD -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 8 / 9</div>
+  <div class="slide">
+    <div class="strategy-tag">THE RESULTS</div>
+    <h2 style="font-size:22px; margin-bottom:8px;">Before &amp; After</h2>
+    <p style="font-size:13px; color:rgba(248,250,252,0.5); margin-bottom:16px;">Same 3 clinical AI apps. Same quality benchmarks. Radically different cost profile.</p>
+    <div class="metrics-grid" style="flex:1; align-content:center;">
+      <div class="metric-card danger">
+        <div class="value">$47K</div>
+        <div class="label">Before<br>Monthly Cost</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">$4.2K</div>
+        <div class="label">After<br>Monthly Cost</div>
+      </div>
+      <div class="metric-card danger">
+        <div class="value">$0.12</div>
+        <div class="label">Before<br>Cost Per Query</div>
+      </div>
+      <div class="metric-card">
+        <div class="value">$0.008</div>
+        <div class="label">After<br>Cost Per Query</div>
+      </div>
+      <div class="metric-card wide">
+        <div class="value">91.2%</div>
+        <div class="label">Clinical Accuracy Maintained &middot; Validated by Medical Review Board</div>
+      </div>
+    </div>
+    <div class="accent-box" style="margin-top:12px;">
+      <p><strong>$513K saved annually</strong> &mdash; without degrading any clinical outcome metric. Quality was non-negotiable.</p>
+    </div>
+    <div class="slide-counter">08 / 09</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: TAKEAWAYS + CTA -->
+<div class="slide-wrapper">
+  <div class="slide-label">Slide 9 / 9</div>
+  <div class="slide">
+    <div class="strategy-tag">KEY TAKEAWAYS</div>
+    <h2 style="font-size:20px; margin-bottom:20px;">5 Rules for LLM<br>Cost Optimization</h2>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Not every task needs GPT-4</strong> &mdash; classify complexity and route to the cheapest model that meets quality thresholds.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Cache aggressively</strong> &mdash; prompt caching + semantic caching can eliminate 40-60% of redundant calls.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Batch what can wait</strong> &mdash; if the SLA allows 30 minutes, don't pay real-time prices for it.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Control your outputs</strong> &mdash; structured schemas and token limits cut output costs by 75%.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">&#x2713;</div>
+        <p><strong>Measure cost per query</strong> &mdash; make it a first-class metric alongside latency and accuracy.</p>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <p style="font-size:14px; color:rgba(248,250,252,0.55); margin-bottom:16px;">Follow for more practical AI engineering from the trenches.</p>
+    <div><span class="follow-btn">+ Follow</span></div>
+    <div class="author-line" style="margin-top:12px;"><strong>Vijay Pradeep</strong> &middot; Senior AI Architect</div>
+    <div class="slide-counter">09 / 09</div>
+  </div>
+</div>
